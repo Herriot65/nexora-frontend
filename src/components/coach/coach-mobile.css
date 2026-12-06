@@ -1,3 +1,92 @@
+/* A single-row composer, expanding only when the draft needs another line. */
+.coach-input-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / .14);
+  border-radius: 32px;
+  background: #222;
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .08), 0 2px 8px rgb(0 0 0 / .08);
+}
+.coach-input-bar:focus-within { border-color: hsl(var(--primary)); }
+.coach-input-bar .coach-prompt-field {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  min-height: 44px;
+  max-height: 160px;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  padding: 10px 4px;
+  background: transparent;
+  color: #fafafa;
+  font-size: 16px;
+  line-height: 24px;
+  box-shadow: none;
+  overflow-y: auto;
+  opacity: 1;
+}
+.coach-input-bar .coach-prompt-field:disabled { background: transparent; color: #fafafa; }
+.coach-prompt-field::placeholder { color: #a1a1aa; }
+.coach-input-bar .coach-input-action,
+.coach-input-bar .coach-input-primary {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fafafa;
+  background: transparent;
+  box-shadow: none;
+}
+.coach-input-bar .coach-input-action:hover { background: rgb(255 255 255 / .09); }
+.coach-input-bar .coach-input-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.coach-input-bar .coach-input-primary:hover { background: color-mix(in srgb, hsl(var(--primary)) 90%, black); }
+.coach-input-bar .coach-input-primary:disabled { opacity: .85; cursor: not-allowed; color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); }
+.coach-input-bar .coach-input-action:disabled { opacity: .4; color: #fafafa; background: transparent; }
+.coach-input-bar .coach-input-action svg,
+.coach-input-bar .coach-input-primary svg { width: 22px; height: 22px; }
+
+.coach-message { max-width: 100%; }
+.coach-message-user { max-width: min(95%, 42rem); margin-left: auto; }
+.coach-user-bubble {
+  padding: 13px 17px;
+  border: 1px solid hsl(var(--primary) / .18);
+  border-radius: 22px 22px 6px 22px;
+  background: linear-gradient(140deg, hsl(var(--primary) / .12), hsl(var(--primary) / .045));
+  box-shadow: 0 5px 18px hsl(var(--primary) / .055), inset 0 1px 0 rgb(255 255 255 / .18);
+}
+.coach-user-context { color: hsl(var(--primary) / .75); }
+.coach-message-actions {
+  position: absolute;
+  top: -43px;
+  right: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.coach-message-actions > button {
+  border: 1px solid hsl(var(--border) / .65);
+  border-radius: 999px;
+  background: hsl(var(--background) / .82);
+  box-shadow: 0 2px 8px rgb(0 0 0 / .06);
+}
+.coach-message:not(.coach-message-user) .coach-message-actions { right: auto; left: 0; justify-content: flex-start; }
+.coach-message[data-actions-visible="true"] .coach-message-actions,
+.coach-message:focus-within .coach-message-actions { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+@media (hover: hover) and (pointer: fine) {
+  .coach-message:hover .coach-message-actions { opacity: 1; pointer-events: auto; transform: translateY(0); }
+}
+
 /* Phones use page scrolling instead of squeezing the conversation between
    three fixed-height toolbars. Desktop retains its independent chat scroller. */
 @media (max-width: 639px) {
@@ -23,15 +112,12 @@
     padding: 10px 12px max(10px, env(safe-area-inset-bottom));
     box-shadow: 0 -5px 18px rgb(0 0 0 / 0.04);
   }
-  .coach-composer textarea {
-    min-height: 64px;
-    max-height: 140px;
-    resize: none;
-    font-size: 16px;
-  }
+  .coach-composer button[data-size="icon-sm"] { min-width: 44px; }
+
   .coach-workspace button, .coach-dialog button {
     min-height: var(--coach-touch-target, 44px);
   }
+  .coach-message-actions button { min-width: 44px; min-height: 44px; }
   .coach-workspace input, .coach-workspace select,
   .coach-dialog input, .coach-dialog select, .coach-dialog textarea {
     font-size: 16px;

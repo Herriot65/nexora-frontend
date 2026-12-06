@@ -8,6 +8,7 @@ try{
  for(const width of [390,1280]){
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4238/tests/trade-form.html?custom=1');
+  await page.getByRole('combobox',{name:'Side',exact:true}).click();await page.getByRole('option',{name:'BUY',exact:true}).click();
   async function menu(label){await page.getByRole('button',{name:`Property settings for ${label}`,exact:true}).click();return page.getByRole('menu');}
   if(width>=640){const alwaysDraggable=page.getByRole('button',{name:'Reorder field Side',exact:true});await alwaysDraggable.focus();await page.keyboard.press('ArrowUp');assert.equal(await page.locator('[data-trade-field]').first().getAttribute('data-trade-field'),'side');await page.keyboard.press('ArrowDown');}else assert.equal(await page.getByRole('button',{name:'Reorder field Side',exact:true}).isVisible(),false);
   const assetLabel=page.getByRole('button',{name:'Property settings for Asset',exact:true});assert.match(await assetLabel.innerText(),/Asset/i);assert.equal(await assetLabel.locator('svg').count(),0,'Field name itself must open the menu, without a three-dot icon');

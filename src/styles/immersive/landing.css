@@ -1,70 +1,70 @@
 /* Design from experiment/nezora-3d-motion; scoped so Classic retains its styles. */
-:where(html[data-design="3d"]) .nx-immersive-landing { background: hsl(var(--background)); color: hsl(var(--foreground)); overflow: clip; }
+:where(html[data-design-layout="3d"]) .nx-immersive-landing { background: hsl(var(--background)); color: hsl(var(--foreground)); overflow: clip; }
 
-:where(html[data-design="3d"]) .nx-market .nx-immersive-hero { padding-top: 150px; padding-bottom: 80px; }
-:where(html[data-design="3d"]) .nx-hero-atmosphere { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 45% 35% at 78% 20%, rgb(var(--gain-rgb) / .1), transparent), linear-gradient(transparent, rgb(var(--gain-rgb) / .02), transparent); }
-:where(html[data-design="3d"]) .nx-immersive-layout { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 25px; position: relative; }
-:where(html[data-design="3d"]) .nx-hero-copy { position: relative; z-index: 2; }
-:where(html[data-design="3d"]) .nx-immersive-landing .nx-hero-copy h1 { font-size: clamp(42px, 5.2vw, 72px); line-height: 1.04; letter-spacing: -.06em; font-weight: 500; }
-:where(html[data-design="3d"]) .nx-immersive-landing .nx-hero-copy h1 span { color: var(--gain); }
-:where(html[data-design="3d"]) .nx-hero-description { max-width: 430px; margin-top: 27px; font-size: 14px; line-height: 1.9; color: var(--text-secondary); }
-:where(html[data-design="3d"]) .nx-hero-copy .nx-eyebrow { font-size: 9px; letter-spacing: .15em; }
-:where(html[data-design="3d"]) .nx-immersive-scene { position: relative; height: 510px; min-width: 0; perspective: 1000px; --look-x: 0deg; --look-y: 0deg; }
-:where(html[data-design="3d"]) .nx-motion-toggle { position: absolute; z-index: 3; right: 4px; top: 0; display: flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid rgb(var(--gain-rgb) / .17); border-radius: 20px; font-size: 10px; color: var(--text-secondary); background: hsl(var(--background) / .5); }
-:where(html[data-design="3d"]) .nx-motion-toggle:focus-visible { outline: 2px solid var(--gain); outline-offset: 4px; }
-:where(html[data-design="3d"]) .nx-scene-art { position: absolute; inset: 0; pointer-events: none; perspective: 1000px; }
-:where(html[data-design="3d"]) .nx-orbit-camera { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--look-x)) rotateY(var(--look-y)); transition: transform 450ms ease-out; }
-:where(html[data-design="3d"]) .nx-orbit-glow { position: absolute; inset: 60px -30px; background: radial-gradient(ellipse, rgb(var(--gain-rgb) / .15), transparent 65%); }
-:where(html[data-design="3d"]) .nx-orbit-system { position: absolute; left: 50%; top: 47%; width: 310px; height: 310px; margin: -155px; transform-style: preserve-3d; transform: rotateX(60deg) rotateZ(-25deg); }
-:where(html[data-design="3d"]) .nx-orbit-ring { position: absolute; inset: 0; border: 2px solid rgb(var(--gain-rgb) / .4); border-radius: 50%; transform-style: preserve-3d; box-shadow: 0 0 14px rgb(var(--gain-rgb) / .08), inset 0 0 12px rgb(var(--gain-rgb) / .08); }
-:where(html[data-design="3d"]) .nx-orbit-ring::after { content: ''; position: absolute; inset: 6px; border: 1px solid rgb(var(--gain-rgb) / .12); border-radius: 50%; }
-:where(html[data-design="3d"]) .nx-orbit-ring i { position: absolute; left: calc(50% - 5px); top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #c5ffe6; box-shadow: 0 0 18px var(--gain); }
-:where(html[data-design="3d"]) .nx-ring-two { transform: rotateX(65deg) rotateY(30deg); border-color: rgb(var(--gain-rgb) / .25); }
-:where(html[data-design="3d"]) .nx-ring-three { inset: -35px; transform: rotateY(65deg) rotateX(-30deg); border-width: 1px; border-style: dashed; border-color: rgb(var(--gain-rgb) / .22); }
-:where(html[data-design="3d"]) .nx-core-float { position: absolute; left: 50%; top: 47%; width: 100px; height: 100px; margin: -50px; transform-style: preserve-3d; }
-:where(html[data-design="3d"]) .nx-brand-core { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-17deg) rotateY(-28deg) rotateZ(5deg); }
-:where(html[data-design="3d"]) .nx-core-face { position: absolute; inset: 0; border: 1px solid #7ef5c2; background: linear-gradient(135deg, #2e8d6d, #103e32); }
-:where(html[data-design="3d"]) .nx-core-front { transform: translateZ(50px); display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#102c25,#080e11); box-shadow: inset 0 0 25px rgb(94 234 176 / .15); }
-:where(html[data-design="3d"]) .nx-core-front img { width: 65px; height: 65px; border-radius: 16px; }
-:where(html[data-design="3d"]) .nx-core-back { transform: rotateY(180deg) translateZ(50px); }
-:where(html[data-design="3d"]) .nx-core-left { transform: rotateY(-90deg) translateZ(50px); }
-:where(html[data-design="3d"]) .nx-core-right { transform: rotateY(90deg) translateZ(50px); }
-:where(html[data-design="3d"]) .nx-core-top { transform: rotateX(90deg) translateZ(50px); background: linear-gradient(135deg,#baffdf,#36af81); }
-:where(html[data-design="3d"]) .nx-core-bottom { transform: rotateX(-90deg) translateZ(50px); }
-:where(html[data-design="3d"]) .nx-float-panel { position: absolute; display: flex; gap: 12px; align-items: center; padding: 16px; border: 1px solid rgb(var(--gain-rgb) / .24); border-radius: 12px; background: linear-gradient(135deg, #152722ed, #0c1518f5); box-shadow: 0 20px 45px #0005, inset 0 1px 0 #ffffff0b; color: #8befc4; font-size: 10px; }
-:where(html[data-design="3d"]).light .nx-float-panel { background: linear-gradient(135deg,#fffffff5,#e7f4eff5); color: #187452; box-shadow: 0 20px 40px #173d2820; }
-:where(html[data-design="3d"]) .nx-panel-chart { right: -4px; top: 60px; width: 200px; display: block; transform: translateZ(80px) rotateY(-16deg) rotateZ(5deg); }
-:where(html[data-design="3d"]) .nx-panel-chart > span { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
-:where(html[data-design="3d"]) .nx-panel-chart svg:not(:first-child) { width: 100%; }
-:where(html[data-design="3d"]) .nx-panel-journal { bottom: 80px; left: -8px; transform: translateZ(100px) rotateY(14deg) rotateZ(-5deg); }
-:where(html[data-design="3d"]) .nx-panel-journal strong { display: block; color: #e6f6ee; font-weight: 500; font-size: 11px; }
-:where(html[data-design="3d"]).light .nx-panel-journal strong { color: #173d28; }
-:where(html[data-design="3d"]) .nx-panel-journal span { display: block; color: #9badab; font-size: 9px; margin-top: 5px; }
-:where(html[data-design="3d"]).light .nx-panel-journal span { color: #506a61; }
-:where(html[data-design="3d"]) .nx-panel-journal i { width: 5px; height: 5px; background: var(--gain); border-radius: 50%; margin-left: 8px; }
-:where(html[data-design="3d"]) .nx-panel-coach { top: 66px; left: 0; padding: 10px 13px; transform: translateZ(35px) rotateZ(-9deg); }
-:where(html[data-design="3d"]) .nx-orbit-floor { position: absolute; width: 80%; height: 100px; bottom: 18px; left: 10%; border-radius: 50%; background: radial-gradient(ellipse, rgb(var(--gain-rgb) / .12), transparent 70%); transform: rotateX(65deg); }
-:where(html[data-design="3d"]) .nx-scene-caption { position: absolute; bottom: 0; text-align: center; width: 100%; font-size: 9px; color: var(--text-tertiary); letter-spacing: .18em; text-transform: uppercase; }
-:where(html[data-design="3d"]) .nx-preview-stage { perspective: 1400px; }
-:where(html[data-design="3d"]) .nx-immersive-landing .nx-product-preview { overflow: hidden; box-shadow: 0 40px 100px #0005, 0 -10px 70px rgb(var(--gain-rgb) / .07); border-color: rgb(var(--gain-rgb) / .22); }
-:where(html[data-design="3d"]) .nx-immersive-landing #features article { background: linear-gradient(145deg,rgb(var(--gain-rgb) / .045),transparent),hsl(var(--card)); transition: border-color 250ms, box-shadow 250ms, translate 500ms, opacity 500ms; }
-:where(html[data-design="3d"]) .nx-immersive-landing #features article:hover { border-color: rgb(var(--gain-rgb) / .35); box-shadow: 0 12px 40px rgb(var(--gain-rgb) / .07); }
+:where(html[data-design-layout="3d"]) .nx-market .nx-immersive-hero { padding-top: 150px; padding-bottom: 80px; }
+:where(html[data-design-layout="3d"]) .nx-hero-atmosphere { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 45% 35% at 78% 20%, rgb(var(--gain-rgb) / .1), transparent), linear-gradient(transparent, rgb(var(--gain-rgb) / .02), transparent); }
+:where(html[data-design-layout="3d"]) .nx-immersive-layout { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 25px; position: relative; }
+:where(html[data-design-layout="3d"]) .nx-hero-copy { position: relative; z-index: 2; }
+:where(html[data-design-layout="3d"]) .nx-immersive-landing .nx-hero-copy h1 { font-size: clamp(42px, 5.2vw, 72px); line-height: 1.04; letter-spacing: -.06em; font-weight: 500; }
+:where(html[data-design-layout="3d"]) .nx-immersive-landing .nx-hero-copy h1 span { color: var(--gain); }
+:where(html[data-design-layout="3d"]) .nx-hero-description { max-width: 430px; margin-top: 27px; font-size: 14px; line-height: 1.9; color: var(--text-secondary); }
+:where(html[data-design-layout="3d"]) .nx-hero-copy .nx-eyebrow { font-size: 9px; letter-spacing: .15em; }
+:where(html[data-design-layout="3d"]) .nx-immersive-scene { position: relative; height: 510px; min-width: 0; perspective: 1000px; --look-x: 0deg; --look-y: 0deg; }
+:where(html[data-design-layout="3d"]) .nx-motion-toggle { position: absolute; z-index: 3; right: 4px; top: 0; display: flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid rgb(var(--gain-rgb) / .17); border-radius: 20px; font-size: 10px; color: var(--text-secondary); background: hsl(var(--background) / .5); }
+:where(html[data-design-layout="3d"]) .nx-motion-toggle:focus-visible { outline: 2px solid var(--gain); outline-offset: 4px; }
+:where(html[data-design-layout="3d"]) .nx-scene-art { position: absolute; inset: 0; pointer-events: none; perspective: 1000px; }
+:where(html[data-design-layout="3d"]) .nx-orbit-camera { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--look-x)) rotateY(var(--look-y)); transition: transform 450ms ease-out; }
+:where(html[data-design-layout="3d"]) .nx-orbit-glow { position: absolute; inset: 60px -30px; background: radial-gradient(ellipse, rgb(var(--gain-rgb) / .15), transparent 65%); }
+:where(html[data-design-layout="3d"]) .nx-orbit-system { position: absolute; left: 50%; top: 47%; width: 310px; height: 310px; margin: -155px; transform-style: preserve-3d; transform: rotateX(60deg) rotateZ(-25deg); }
+:where(html[data-design-layout="3d"]) .nx-orbit-ring { position: absolute; inset: 0; border: 2px solid rgb(var(--gain-rgb) / .4); border-radius: 50%; transform-style: preserve-3d; box-shadow: 0 0 14px rgb(var(--gain-rgb) / .08), inset 0 0 12px rgb(var(--gain-rgb) / .08); }
+:where(html[data-design-layout="3d"]) .nx-orbit-ring::after { content: ''; position: absolute; inset: 6px; border: 1px solid rgb(var(--gain-rgb) / .12); border-radius: 50%; }
+:where(html[data-design-layout="3d"]) .nx-orbit-ring i { position: absolute; left: calc(50% - 5px); top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #c5ffe6; box-shadow: 0 0 18px var(--gain); }
+:where(html[data-design-layout="3d"]) .nx-ring-two { transform: rotateX(65deg) rotateY(30deg); border-color: rgb(var(--gain-rgb) / .25); }
+:where(html[data-design-layout="3d"]) .nx-ring-three { inset: -35px; transform: rotateY(65deg) rotateX(-30deg); border-width: 1px; border-style: dashed; border-color: rgb(var(--gain-rgb) / .22); }
+:where(html[data-design-layout="3d"]) .nx-core-float { position: absolute; left: 50%; top: 47%; z-index: 1; width: 100px; height: 100px; margin: -50px; transform: translateZ(60px); transform-style: preserve-3d; }
+:where(html[data-design-layout="3d"]) .nx-brand-core { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-17deg) rotateY(-28deg) rotateZ(5deg); }
+:where(html[data-design-layout="3d"]) .nx-core-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; border: 1px solid #7ef5c2; background: linear-gradient(135deg, #2e8d6d, #103e32); }
+:where(html[data-design-layout="3d"]) .nx-core-front { transform: translateZ(50px); display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#102c25,#080e11); box-shadow: inset 0 0 25px rgb(94 234 176 / .15); }
+:where(html[data-design-layout="3d"]) .nx-core-front img { width: 65px; height: 65px; border-radius: 16px; }
+:where(html[data-design-layout="3d"]) .nx-core-back { transform: rotateY(180deg) translateZ(50px); }
+:where(html[data-design-layout="3d"]) .nx-core-left { transform: rotateY(-90deg) translateZ(50px); }
+:where(html[data-design-layout="3d"]) .nx-core-right { transform: rotateY(90deg) translateZ(50px); }
+:where(html[data-design-layout="3d"]) .nx-core-top { transform: rotateX(90deg) translateZ(50px); background: linear-gradient(135deg,#baffdf,#36af81); }
+:where(html[data-design-layout="3d"]) .nx-core-bottom { transform: rotateX(-90deg) translateZ(50px); }
+:where(html[data-design-layout="3d"]) .nx-float-panel { position: absolute; display: flex; gap: 12px; align-items: center; padding: 16px; border: 1px solid rgb(var(--gain-rgb) / .24); border-radius: 12px; background: linear-gradient(135deg, #152722ed, #0c1518f5); box-shadow: 0 20px 45px #0005, inset 0 1px 0 #ffffff0b; color: #8befc4; font-size: 10px; }
+:where(html[data-design-layout="3d"]).light .nx-float-panel { background: linear-gradient(135deg,#fffffff5,#e7f4eff5); color: #187452; box-shadow: 0 20px 40px #173d2820; }
+:where(html[data-design-layout="3d"]) .nx-panel-chart { right: -4px; top: 60px; width: 200px; display: block; transform: translateZ(80px) rotateY(-16deg) rotateZ(5deg); }
+:where(html[data-design-layout="3d"]) .nx-panel-chart > span { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+:where(html[data-design-layout="3d"]) .nx-panel-chart svg:not(:first-child) { width: 100%; }
+:where(html[data-design-layout="3d"]) .nx-panel-journal { bottom: 80px; left: -8px; transform: translateZ(100px) rotateY(14deg) rotateZ(-5deg); }
+:where(html[data-design-layout="3d"]) .nx-panel-journal strong { display: block; color: #e6f6ee; font-weight: 500; font-size: 11px; }
+:where(html[data-design-layout="3d"]).light .nx-panel-journal strong { color: #173d28; }
+:where(html[data-design-layout="3d"]) .nx-panel-journal span { display: block; color: #9badab; font-size: 9px; margin-top: 5px; }
+:where(html[data-design-layout="3d"]).light .nx-panel-journal span { color: #506a61; }
+:where(html[data-design-layout="3d"]) .nx-panel-journal i { width: 5px; height: 5px; background: var(--gain); border-radius: 50%; margin-left: 8px; }
+:where(html[data-design-layout="3d"]) .nx-panel-coach { top: 66px; left: 0; padding: 10px 13px; transform: translateZ(35px) rotateZ(-9deg); }
+:where(html[data-design-layout="3d"]) .nx-orbit-floor { position: absolute; width: 80%; height: 100px; bottom: 18px; left: 10%; border-radius: 50%; background: radial-gradient(ellipse, rgb(var(--gain-rgb) / .12), transparent 70%); transform: rotateX(65deg); }
+:where(html[data-design-layout="3d"]) .nx-scene-caption { position: absolute; bottom: 0; text-align: center; width: 100%; font-size: 9px; color: var(--text-tertiary); letter-spacing: .18em; text-transform: uppercase; }
+:where(html[data-design-layout="3d"]) .nx-preview-stage { perspective: 1400px; }
+:where(html[data-design-layout="3d"]) .nx-immersive-landing .nx-product-preview { overflow: hidden; box-shadow: 0 40px 100px #0005, 0 -10px 70px rgb(var(--gain-rgb) / .07); border-color: rgb(var(--gain-rgb) / .22); }
+:where(html[data-design-layout="3d"]) .nx-immersive-landing #features article { background: linear-gradient(145deg,rgb(var(--gain-rgb) / .045),transparent),hsl(var(--card)); transition: border-color 250ms, box-shadow 250ms, translate 500ms, opacity 500ms; }
+:where(html[data-design-layout="3d"]) .nx-immersive-landing #features article:hover { border-color: rgb(var(--gain-rgb) / .35); box-shadow: 0 12px 40px rgb(var(--gain-rgb) / .07); }
 @media (prefers-reduced-motion: no-preference) {
-  :where(html[data-design="3d"]) .nx-orbit-system { animation: nx-orbit-turn 24s linear infinite; }
-  :where(html[data-design="3d"]) .nx-core-float { animation: nx-core-hover 6s ease-in-out infinite; }
-  :where(html[data-design="3d"]) .nx-panel-chart { animation: nx-panel-drift 7s ease-in-out infinite; }
-  :where(html[data-design="3d"]) .nx-panel-journal { animation: nx-panel-drift 8s ease-in-out -3s infinite; }
-  :where(html[data-design="3d"]) .nx-panel-coach { animation: nx-panel-drift 6s ease-in-out -2s infinite; }
-  :where(html[data-design="3d"]) .nx-chart-trace { stroke-dasharray: 1; animation: nx-trace 5s ease-in-out infinite; }
-  :where(html[data-design="3d"]) .nx-immersive-scene[data-running="false"] * { animation-play-state: paused !important; }
-  :where(html[data-design="3d"]) .nx-hero-copy > * { animation: nx-copy-in 700ms both; }
-  :where(html[data-design="3d"]) .nx-hero-copy > :nth-child(2) { animation-delay: 80ms; }
-  :where(html[data-design="3d"]) .nx-hero-copy > :nth-child(3) { animation-delay: 160ms; }
-  :where(html[data-design="3d"]) .nx-hero-copy > :nth-child(4) { animation-delay: 240ms; }
-  :where(html[data-design="3d"]) .nx-immersive-landing[data-reveal-ready="true"] [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 650ms, translate 650ms cubic-bezier(.2,.7,.2,1); }
-  :where(html[data-design="3d"]) .nx-immersive-landing[data-reveal-ready="true"] [data-revealed="true"] { opacity: 1; translate: 0 0; }
+  :where(html[data-design-layout="3d"]) .nx-orbit-system { animation: nx-orbit-turn 24s linear infinite; }
+  :where(html[data-design-layout="3d"]) .nx-core-float { animation: nx-core-hover 6s ease-in-out infinite; }
+  :where(html[data-design-layout="3d"]) .nx-panel-chart { animation: nx-panel-drift 7s ease-in-out infinite; }
+  :where(html[data-design-layout="3d"]) .nx-panel-journal { animation: nx-panel-drift 8s ease-in-out -3s infinite; }
+  :where(html[data-design-layout="3d"]) .nx-panel-coach { animation: nx-panel-drift 6s ease-in-out -2s infinite; }
+  :where(html[data-design-layout="3d"]) .nx-chart-trace { stroke-dasharray: 1; animation: nx-trace 5s ease-in-out infinite; }
+  :where(html[data-design-layout="3d"]) .nx-immersive-scene[data-running="false"] * { animation-play-state: paused !important; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy > * { animation: nx-copy-in 700ms both; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(2) { animation-delay: 80ms; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(3) { animation-delay: 160ms; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(4) { animation-delay: 240ms; }
+  :where(html[data-design-layout="3d"]) .nx-immersive-landing[data-reveal-ready="true"] [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 650ms, translate 650ms cubic-bezier(.2,.7,.2,1); }
+  :where(html[data-design-layout="3d"]) .nx-immersive-landing[data-reveal-ready="true"] [data-revealed="true"] { opacity: 1; translate: 0 0; }
   @supports (animation-timeline: view()) {
-    :where(html[data-design="3d"]) .nx-preview-stage .nx-product-preview { animation: nx-preview-unfold linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    :where(html[data-design-layout="3d"]) .nx-preview-stage .nx-product-preview { animation: nx-preview-unfold linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   }
 }
 @keyframes nx-orbit-turn { from { transform: rotateX(60deg) rotateZ(-25deg); } to { transform: rotateX(60deg) rotateZ(335deg); } }
@@ -74,24 +74,34 @@
 @keyframes nx-copy-in { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
 @keyframes nx-preview-unfold { from { transform: rotateX(14deg) scale(.93); } to { transform: rotateX(0) scale(1); } }
 @media (max-width: 1000px) {
-  :where(html[data-design="3d"]) .nx-immersive-layout { grid-template-columns: 1fr; gap: 35px; }
-  :where(html[data-design="3d"]) .nx-market .nx-immersive-hero { padding-top: 120px; }
-  :where(html[data-design="3d"]) .nx-hero-copy { max-width: 650px; }
-  :where(html[data-design="3d"]) .nx-immersive-scene { width: min(100%,500px); justify-self: center; }
-  :where(html[data-design="3d"]) .nx-hero-description { max-width: 550px; }
+  :where(html[data-design-layout="3d"]) .nx-immersive-layout { grid-template-columns: 1fr; gap: 35px; }
+  :where(html[data-design-layout="3d"]) .nx-market .nx-immersive-hero { padding-top: 120px; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy { max-width: 650px; }
+  :where(html[data-design-layout="3d"]) .nx-immersive-scene { width: min(100%,500px); justify-self: center; }
+  :where(html[data-design-layout="3d"]) .nx-hero-description { max-width: 550px; }
 }
 @media (max-width: 520px) {
-  :where(html[data-design="3d"]) .nx-immersive-scene { height: 410px; }
-  :where(html[data-design="3d"]) .nx-scene-art { width: 440px; left: calc(50% - 220px); scale: .7; transform-origin: center; }
-  :where(html[data-design="3d"]) .nx-immersive-landing .nx-hero-copy h1 { font-size: clamp(37px,10vw,50px); }
-  :where(html[data-design="3d"]) .nx-hero-description { font-size: 13px; }
-  :where(html[data-design="3d"]) .nx-immersive-landing .nx-product-preview { max-height: none; }
-  :where(html[data-design="3d"]) .nx-scene-caption { bottom: 12px; font-size: 8px; }
+  :where(html[data-design-layout="3d"]) .nx-immersive-scene { height: 480px; }
+  :where(html[data-design-layout="3d"]) .nx-scene-art { width: 440px; left: calc(50% - 220px); scale: .7; transform-origin: center; }
+  /* Keep the analytics card above the cube on narrow screens. The scene art is
+     scaled as a whole, so a small vertical offset prevents the animated panel
+     from drifting across the cube while retaining the desktop composition. */
+  :where(html[data-design-layout="3d"]) .nx-panel-chart { top: 0; right: 8px; }
+  /* Give the workspace card its own clear space beneath the orbit. */
+  :where(html[data-design-layout="3d"]) .nx-panel-journal { bottom: -25px; left: 50%; transform: translateZ(160px) translateX(-50%) rotateZ(-2deg); }
+  :where(html[data-design-layout="3d"]) .nx-immersive-landing .nx-hero-copy h1 { font-size: clamp(37px,10vw,50px); }
+  :where(html[data-design-layout="3d"]) .nx-hero-description { font-size: 13px; }
+  :where(html[data-design-layout="3d"]) .nx-immersive-landing .nx-product-preview { max-height: none; }
+  :where(html[data-design-layout="3d"]) .nx-scene-caption { bottom: -26px; font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(html[data-design="3d"]) .nx-immersive-landing *, :where(html[data-design="3d"]) .nx-immersive-landing *::before, :where(html[data-design="3d"]) .nx-immersive-landing *::after { animation: none !important; transition: none !important; }
-  :where(html[data-design="3d"]) .nx-orbit-camera { transform: none; }
-  :where(html[data-design="3d"]) .nx-motion-toggle { display: none; }
+  :where(html[data-design-layout="3d"]) .nx-immersive-landing *, :where(html[data-design-layout="3d"]) .nx-immersive-landing *::before, :where(html[data-design-layout="3d"]) .nx-immersive-landing *::after { animation: none !important; transition: none !important; }
+  :where(html[data-design-layout="3d"]) .nx-orbit-camera { transform: none; }
+  :where(html[data-design-layout="3d"]) .nx-motion-toggle { display: none; }
 }
 
-:where(html[data-design="3d"]) .nx-immersive-landing .nx-product-preview img { height: clamp(260px, 50vw, 620px); object-fit: cover; object-position: top; }
+:where(html[data-design-layout="3d"]) .nx-immersive-landing .nx-product-preview img { height: clamp(260px, 50vw, 620px); object-fit: cover; object-position: top; }
+
+/* The landing preview is a dark captured workspace. Re-map its neutral UI
+   tones for light mode while preserving the green/red status color direction. */
+html.light .nx-product-preview img { filter: invert(1) hue-rotate(180deg); }

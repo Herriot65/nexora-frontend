@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/useLanguage";
 import { Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 
@@ -13,8 +14,9 @@ const Coach = lazy(() => import("./pages/Coach"));
 const Journal = lazy(() => import("./pages/Journal"));
 
 export default function App() {
+  const { t } = useLanguage();
   return (
-    <Suspense fallback={<main className="min-h-screen bg-background p-8" role="status" aria-label="Loading page"><div className="h-8 w-48 animate-pulse rounded bg-muted" /></main>}>
+    <Suspense fallback={<main className="min-h-screen bg-background p-8" role="status" aria-label={t("Loading page")}><div className="h-8 w-48 animate-pulse rounded bg-muted" /></main>}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />

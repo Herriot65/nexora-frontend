@@ -9,13 +9,26 @@ export const LANGUAGES = [
 function supported(value) {
   return LANGUAGES.some((option) => option.value === value);
 }
+function browserLanguage() {
+  if (typeof navigator === "undefined") return "en-US";
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const locale of preferences) {
+    const base = typeof locale === "string" ? locale.toLowerCase().split(/[-_]/)[0] : "";
+    if (base === "fr") return "fr-FR";
+    if (base === "en") return "en-US";
+  }
+  return "en-US";
+}
+let explicitLanguage;
 function readLanguage() {
+  if (supported(explicitLanguage)) return explicitLanguage;
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    return supported(saved) ? saved : "en-US";
+    if (supported(saved)) return saved;
   } catch {
-    return "en-US";
+    // Browser detection also works when storage is unavailable.
   }
+  return browserLanguage();
 }
 let language = readLanguage();
 const listeners = new Set();
@@ -35,6 +48,7 @@ function applyLanguage(value) {
 }
 export function setLanguage(value) {
   if (!supported(value)) return;
+  explicitLanguage = value;
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, value);
   } catch {
@@ -53,7 +67,9 @@ if (typeof window !== "undefined") {
   applyLanguage(language);
   window.addEventListener("storage", (event) => {
     if (event.key === LANGUAGE_STORAGE_KEY || event.key === null) {
-      applyLanguage(supported(event.newValue) ? event.newValue : "en-US");
+      explicitLanguage = supported(event.newValue) ? event.newValue : undefined;
+      applyLanguage(readLanguage());
     }
   });
+  window.addEventListener("languagechange", () => applyLanguage(readLanguage()));
 }

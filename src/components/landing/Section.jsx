@@ -19,7 +19,7 @@ export function SectionHeader({ eyebrow, title, description, className, align = 
 
   return (
     <div className={cn("mb-10 md:mb-12", alignClass, className)}>
-      {eyebrow && <p className="nx-eyebrow mb-4">{eyebrow}</p>}
+      {eyebrow && <p className="nx-eyebrow mb-4">{t(eyebrow)}</p>}
       <h2 className="nx-section-heading text-3xl font-medium tracking-[-0.04em] text-foreground sm:text-4xl">
         {t(title)}
       </h2>

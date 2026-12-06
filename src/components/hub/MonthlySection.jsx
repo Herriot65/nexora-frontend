@@ -19,7 +19,7 @@ export default function MonthlySection({ selectedMonth, onMonthSelect }) {
           <CalendarDays className="size-4 text-zinc-600" />
           <CardTitle className="text-sm font-medium">{t("Monthly Performance")}</CardTitle>
         </div>
-        <span className="text-xs text-zinc-700">Heatmap coloring — Phase 2</span>
+        <span className="text-xs text-zinc-700">{t("Heatmap coloring — Phase 2")}</span>
       </CardHeader>
 
       <CardContent className="px-6 pb-6">
@@ -36,7 +36,7 @@ export default function MonthlySection({ selectedMonth, onMonthSelect }) {
                     : "border-zinc-800/60 bg-zinc-900/60 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300"
                 }`}
               >
-                <span className="font-medium">{month}</span>
+                <span className="font-medium">{t(month)}</span>
                 {/* Placeholder bar — will become a P&L indicator */}
                 <div
                   className={`h-8 w-full rounded-sm transition-colors ${

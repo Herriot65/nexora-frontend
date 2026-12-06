@@ -286,7 +286,7 @@ export default function TradePanel({
       setExitPending(false);
       pendingExit.current = null;
       setCustomizingSection(null);
-      setConfigurationNotice({message:configurationScope === "future" ? "Layout saved for this journal and future journals." : "Layout saved for this journal."});
+      setConfigurationNotice({message:t(configurationScope === "future" ? "Layout saved for this journal and future journals." : "Layout saved for this journal.")});
       action?.();
     }
   };
@@ -688,7 +688,7 @@ export default function TradePanel({
         >
           <div
             role="separator"
-            aria-label="Resize trade form"
+            aria-label={t("Resize trade form")}
             aria-orientation="vertical"
             onPointerDown={startResize}
             onPointerMove={(event) => resizing && resizePanel(event)}
@@ -964,7 +964,7 @@ export default function TradePanel({
                 {/* ── Setup ── */}
                 <section>
                   {!flatEntry && <EntrySectionHeader section="setup" title={t("Setup")} active={customizingSection !== null} onToggle={toggleCustomization} />}
-                  {customizingSection !== null && <p className="mb-3 text-xs text-zinc-500">Edit names and choices, or remove fields from your entry.</p>}
+                  {customizingSection !== null && <p className="mb-3 text-xs text-zinc-500">{t("Edit names and choices, or remove fields from your entry.")}</p>}
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-4 gap-y-4">
                     {entryFields.visible("reference_timeframe") && (<F label={entryFields.label("reference_timeframe", t("Reference TF"))} id="trade-reference_timeframe" action={<EntryFieldActions active={customizingSection !== null} id="reference_timeframe" label={t("Reference TF")} settings={entryFields} onEditOptions={() => setManageOptions("timeframes")} />}>
                       <Controller
@@ -1138,7 +1138,7 @@ export default function TradePanel({
                 {/* ── Psychology ── */}
                 <section>
                   {!flatEntry && <EntrySectionHeader section="psychology" title={t("Psychology")} active={customizingSection !== null} onToggle={toggleCustomization} />}
-                  {customizingSection !== null && <p className="mb-3 text-xs text-zinc-500">Edit names and choices, or remove fields from your entry.</p>}
+                  {customizingSection !== null && <p className="mb-3 text-xs text-zinc-500">{t("Edit names and choices, or remove fields from your entry.")}</p>}
                   <div className="space-y-3">
                     {entryFields.visible("emotions") && (<F
                       label={entryFields.label("emotions", t("Emotion"))}
@@ -1274,25 +1274,25 @@ export default function TradePanel({
       <Dialog open={saveConfigurationOpen} onOpenChange={value => {if (!value) dismissConfiguration();}}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{exitPending ? "Unsaved layout changes" : "Save entry configuration"}</DialogTitle>
-            <DialogDescription>{exitPending ? "Save your layout before leaving, or discard your layout changes. Trade values are kept separate." : entryFields.accountBacked ? "Save your field names and visibility to your account." : "Save your field names and visibility in this browser."}</DialogDescription>
+            <DialogTitle>{t(exitPending ? "Unsaved layout changes" : "Save entry configuration")}</DialogTitle>
+            <DialogDescription>{t(exitPending ? "Save your layout before leaving, or discard your layout changes. Trade values are kept separate." : entryFields.accountBacked ? "Save your field names and visibility to your account." : "Save your field names and visibility in this browser.")}</DialogDescription>
           </DialogHeader>
           <fieldset disabled={entryFields.saving} className="space-y-3">
-            <legend className="sr-only">Apply configuration to</legend>
+            <legend className="sr-only">{t("Apply configuration to")}</legend>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3">
               <input type="radio" name="configuration-scope" value="journal" checked={configurationScope === "journal"} onChange={() => setConfigurationScope("journal")} className="mt-1 accent-emerald-400" />
-              <span><span className="block text-sm font-medium">This journal only</span><span className="text-xs text-muted-foreground">Reuse this layout for every trade in this journal.</span></span>
+              <span><span className="block text-sm font-medium">{t("This journal only")}</span><span className="text-xs text-muted-foreground">{t("Reuse this layout for every trade in this journal.")}</span></span>
             </label>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3">
               <input type="radio" name="configuration-scope" value="future" checked={configurationScope === "future"} onChange={() => setConfigurationScope("future")} className="mt-1 accent-emerald-400" />
-              <span><span className="block text-sm font-medium">This journal and all future journals</span><span className="text-xs text-muted-foreground">Use as your default. Other existing journals keep their layouts.</span></span>
+              <span><span className="block text-sm font-medium">{t("This journal and all future journals")}</span><span className="text-xs text-muted-foreground">{t("Use as your default. Other existing journals keep their layouts.")}</span></span>
             </label>
           </fieldset>
           {entryFields.error && <p role="alert" className="text-sm text-red-400">{entryFields.error}</p>}
           <DialogFooter className="sm:flex-wrap">
-            <Button type="button" variant="outline" disabled={entryFields.saving} onClick={dismissConfiguration}>Keep editing</Button>
-            {exitPending && <Button type="button" variant="outline" disabled={entryFields.saving} onClick={discardConfiguration}>Discard layout changes</Button>}
-            <Button type="button" disabled={entryFields.saving} onClick={saveConfiguration}>{entryFields.saving ? "Saving…" : "Save configuration"}</Button>
+            <Button type="button" variant="outline" disabled={entryFields.saving} onClick={dismissConfiguration}>{t("Keep editing")}</Button>
+            {exitPending && <Button type="button" variant="outline" disabled={entryFields.saving} onClick={discardConfiguration}>{t("Discard layout changes")}</Button>}
+            <Button type="button" disabled={entryFields.saving} onClick={saveConfiguration}>{t(entryFields.saving ? "Saving…" : "Save configuration")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,6 +1,6 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
-import { Box, LayoutTemplate, Monitor, Moon, Sun } from "lucide-react";
+import { Box, Layers, LayoutTemplate, Monitor, Moon, Sun } from "lucide-react";
 import { DropdownMenu as Menu } from "radix-ui";
 import { useTheme } from "@/lib/theme";
 import { useDesign } from "@/lib/design";
@@ -21,7 +21,7 @@ export default function ThemeToggle() {
           type="button"
           variant="outline"
           aria-label={t("Theme")}
-          title={`${t("Theme")}: ${design === "3d" ? "3D" : t("Classic")} · ${t(labels[theme])}`}
+          title={`${t("Theme")}: ${t(design === "graphite" ? "Graphite" : design === "3d" ? "3D" : "Classic")} · ${t(labels[theme])}`}
           className="h-9 w-9 shrink-0 px-0"
         >
           <Icon aria-hidden="true" className="size-4" />
@@ -30,7 +30,7 @@ export default function ThemeToggle() {
       <DropdownMenuContent align="end">
         <Menu.Label className="px-3 py-2 text-xs text-muted-foreground">{t("Design")}</Menu.Label>
         <Menu.RadioGroup aria-label={t("Design")} value={design} onValueChange={setDesign}>
-          {[["classic", "Classic", LayoutTemplate], ["3d", "3D", Box]].map(([value, label, DesignIcon]) => (
+          {[["classic", "Classic", LayoutTemplate], ["3d", "3D", Box], ["graphite", "Graphite", Layers]].map(([value, label, DesignIcon]) => (
             <Menu.RadioItem key={value} value={value} className="flex cursor-default items-center gap-2 rounded-md px-3 py-2 text-sm outline-none focus:bg-primary/10 focus:text-primary data-[state=checked]:bg-primary/10 data-[state=checked]:text-primary">
               <DesignIcon aria-hidden="true" className="size-4" />{t(label)}
             </Menu.RadioItem>

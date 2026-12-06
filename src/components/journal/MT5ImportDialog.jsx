@@ -180,8 +180,7 @@ export function MT5ImportDialog({ open, onClose, journal, onSuccess }) {
               ) : (
                 <p className="text-sm text-zinc-500">{t("Click to select an")}{" "}
                   <span className="text-zinc-300">.html</span>{" " + t("or")}{" "}
-                  <span className="text-zinc-300">.htm</span> file
-                </p>
+                  <span className="text-zinc-300">.htm</span> {t("file")} </p>
               )}
             </div>
 

@@ -1,3 +1,4 @@
+import { getLanguage, translate as t } from "@/i18n/language";
 import { getUserTimezone } from "@/lib/timezone";
 
 export const SECTION_OPTIONS = [["statistics", "Statistics"], ["strengths", "What went well"], ["mistakes", "Mistakes & patterns"], ["goals", "Goal progress"], ["actions", "Next actions"]];
@@ -29,25 +30,25 @@ export const TASK_TEMPLATES = [
 export function scopeSummary(value) {
   if (value.trade_id) return `Trade #${value.trade_id}`;
   const period = value.period === "custom" ? `${value.start_date || "Start"} – ${value.end_date || "End"}` : PERIODS.find(([key]) => key === value.period)?.[1];
-  return [period, TRADE_SCOPES.find(([key]) => key === (value.trade_status || "all"))?.[1], value.instrument].filter(Boolean).join(" · ");
+  return [period, TRADE_SCOPES.find(([key]) => key === (value.trade_status || "all"))?.[1], value.instrument].filter(Boolean).map(part => t(part)).join(" · ");
 }
 export function configurationError(value) {
   if (value.period !== "custom") return "";
-  if (!value.start_date || !value.end_date) return "Choose both dates for your analysis.";
-  if (value.end_date < value.start_date) return "The end date must be on or after the start date.";
-  if ((Date.parse(value.end_date) - Date.parse(value.start_date)) / 86400000 > 366) return "Choose a date range of one year or less.";
+  if (!value.start_date || !value.end_date) return t("Choose both dates for your analysis.");
+  if (value.end_date < value.start_date) return t("The end date must be on or after the start date.");
+  if ((Date.parse(value.end_date) - Date.parse(value.start_date)) / 86400000 > 366) return t("Choose a date range of one year or less.");
   return "";
 }
 export function scheduleSummary(task) {
   const date = new Date(`${task.start_date}T12:00:00Z`);
-  if (!Number.isFinite(+date)) return "Choose a start date to preview your schedule.";
-  const weekday = date.toLocaleDateString(undefined, { weekday: "long", timeZone: "UTC" });
+  if (!Number.isFinite(+date)) return t("Choose a start date to preview your schedule.");
+  const weekday = date.toLocaleDateString(getLanguage(), { weekday: "long", timeZone: "UTC" });
   const day = date.getUTCDate();
-  const timing = task.frequency === "once" ? `Once on ${task.start_date}` : task.frequency === "daily" ? "Every day, including weekends" : task.frequency === "weekly" ? `Every ${weekday}` : `Monthly on day ${day}${day > 28 ? " (or the last day of a shorter month)" : ""}`;
-  return `${timing} at ${(task.local_time || "18:00").slice(0, 5)} · ${task.timezone}`;
+  const timing = task.frequency === "once" ? t("Once on {date}", { date: task.start_date }) : task.frequency === "daily" ? t("Every day, including weekends") : task.frequency === "weekly" ? t("Every {weekday}", { weekday }) : t("Monthly on day {day}", { day }) + (day > 28 ? t(" (or the last day of a shorter month)") : "");
+  return t("{timing} at {time} · {timezone}", { timing, time: (task.local_time || "18:00").slice(0, 5), timezone: task.timezone });
 }
 export const apiError = (error) => {
-  if (error?.response?.status === 429) return "You've reached the request limit for now. Please try again later.";
+  if (error?.response?.status === 429) return t("You've reached the request limit for now. Please try again later.");
   const providerErrors = {
     coach_provider_auth: "The AI provider rejected the coach's key or permissions. Your message is saved here; the AI connection needs attention.",
     coach_provider_quota: "The AI provider's quota or rate limit has been reached. Check the API project's quota and billing, then try again.",
@@ -57,14 +58,14 @@ export const apiError = (error) => {
     coach_provider_timeout: "The AI provider took too long. Try a shorter question or a narrower period.",
     coach_provider_unavailable: "The AI provider is temporarily unavailable. Your question is still here; try again shortly.",
   };
-  if (error?.response?.status === 503 && Object.hasOwn(providerErrors, error.response.data?.code)) return providerErrors[error.response.data.code];
-  if (error?.response?.status === 503 && error.response.data?.detail?.includes("AI coach is not connected yet")) return "The AI coach isn't connected yet. Your message is still here. Ask your administrator to finish AI setup, then try again.";
-  if (error?.response?.status === 503) return "Your coach is temporarily unavailable. Your question is still here—please try again shortly.";
-  if (error?.code === "ECONNABORTED") return "This is taking longer than expected. Your question is still here; try a narrower question or a shorter period.";
+  if (error?.response?.status === 503 && Object.hasOwn(providerErrors, error.response.data?.code)) return t(providerErrors[error.response.data.code]);
+  if (error?.response?.status === 503 && error.response.data?.detail?.includes("AI coach is not connected yet")) return t("The AI coach isn't connected yet. Your message is still here. Ask your administrator to finish AI setup, then try again.");
+  if (error?.response?.status === 503) return t("Your coach is temporarily unavailable. Your question is still here—please try again shortly.");
+  if (error?.code === "ECONNABORTED") return t("This is taking longer than expected. Your question is still here; try a narrower question or a shorter period.");
   const data = error?.response?.data;
-  if (typeof data === "string") return "The coach's server couldn't finish this request. Your question is still here; please try again shortly.";
-  if (!data) return "We couldn't connect. Check your connection and try again.";
-  if (typeof data.detail === "string") return data.detail;
+  if (typeof data === "string") return t("The coach's server couldn't finish this request. Your question is still here; please try again shortly.");
+  if (!data) return t("We couldn't connect. Check your connection and try again.");
+  if (typeof data.detail === "string") return t(data.detail);
   function messages(value) { return typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(messages) : value && typeof value === "object" ? Object.values(value).flatMap(messages) : []; }
-  return messages(data).join(" ") || "Something went wrong. Please try again.";
+  return messages(data).map(message => t(message)).join(" ") || t("Something went wrong. Please try again.");
 };
