@@ -2,7 +2,7 @@ import { getLanguage, translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BookOpen, ChevronRight, Plus, Trash2, Sparkles, ArrowUpRight } from "lucide-react";
+import { BookOpen, ChevronRight, Plus, Trash2, Layers3, FlaskConical, Sparkles, ArrowUpRight } from "lucide-react";
 import DepthScene from "@/components/motion/DepthScene";
 import { useDesign } from "@/lib/design";
 
@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import JournalFormDialog from "@/components/dashboard/JournalFormDialog";
-import AllJournalsOverview from "@/components/dashboard/AllJournalsOverview";
 import AppShell from "@/components/layout/AppShell";
 
 const JOURNAL_TYPE_LABEL = {
@@ -135,9 +134,8 @@ export default function Dashboard() {
   const immersive = design !== "classic";
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { journals, loading, error: journalsError, refetchJournals, createJournal, deleteJournal } = useJournal();
+  const { journals, loading, createJournal, deleteJournal } = useJournal();
   const [createOpen, setCreateOpen] = useState(false);
-  const [manageOpen,setManageOpen]=useState(false);
   const [journalToDelete, setJournalToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
@@ -173,11 +171,10 @@ export default function Dashboard() {
               <p className={immersive ? "nx-hero-tag" : "nx-eyebrow mb-3"}>{immersive && <span />}{t("Your trading workspace")}</p>
               {immersive && <p className="nx-welcome">{user?.first_name ? t("Welcome back, {name}.", { name: user.first_name }) : t("Welcome back.")}</p>}
               <h1 className="nx-page-title">
-                {t("All journals")}
+                {t("Trading accounts")}
               </h1>
-              <p className="nx-subtitle">{t("Combined statistics across all your journals.")}</p>
+              <p className="nx-subtitle">{t("Choose an account to review your performance or manage your trades.")}</p>
               {immersive && <div className="nx-hero-actions">
-                <Button variant="outline" onClick={()=>setManageOpen(true)}>{t("Manage journals")}</Button>
                 <Button onClick={() => setCreateOpen(true)}><Plus className="size-4" />{t("New Journal")}</Button>
                 <Button variant="ghost" onClick={() => navigate("/coach")}><Sparkles className="size-4" />{t("AI Coach")}<ArrowUpRight className="size-3.5" /></Button>
               </div>}
@@ -197,22 +194,32 @@ export default function Dashboard() {
         )}
 
         {/* Onboarding — shown only on first visit with no journals */}
-        {!loading && !journalsError && journals.length === 0 && (
+        {!loading && journals.length === 0 && (
           <OnboardingHero userName={user?.first_name} onCreateClick={() => setCreateOpen(true)} />
         )}
 
-        {journalsError&&<div role="alert" className="nx-surface p-6"><p>{t("Failed to load journals")}</p><Button variant="outline" className="mt-4" onClick={refetchJournals}>{t("Retry")}</Button></div>}
-        {hasJournals&&<>
-          {!immersive&&<div className="flex justify-end"><Button variant="outline" onClick={()=>setManageOpen(true)}>{t("Manage journals")}</Button></div>}
-          <AllJournalsOverview journalCount={journals.length}/>
-        </>}
+        {/* Journal grid — shown only when journals exist */}
+        {hasJournals && (
+          <div>
+            {immersive && <div className="nx-workspace-stats">
+              {[[Layers3, "Total accounts", journals.length], [BookOpen, "Trading accounts", journals.filter(j => j.journalType === "trading").length], [FlaskConical, "Backtest accounts", journals.filter(j => j.journalType === "backtest").length]].map(([Icon, label, value]) => <div key={label}><span className="nx-stat-icon"><Icon className="size-4" /></span><div><p>{t(label)}</p><strong>{value}</strong></div></div>)}
+            </div>}
+            <h2 className="nx-eyebrow mb-4 !text-muted-foreground">{t("Your Journals")}</h2>
+            <div className="nx-account-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {journals.map((j) => (
+                <div key={j.id}>
+                  <JournalCard
+                    journal={j}
+                    onDelete={setJournalToDelete}
+                    onOpen={() => navigate(`/journal/${j.id}?tab=overview`)}
+                  />
+                </div>
+              ))}
+              {immersive && <button type="button" className="nx-new-account" onClick={() => setCreateOpen(true)}><span><Plus className="size-5" /></span><strong>{t("New Journal")}</strong><p>{t("Set your starting capital, currency, and break-even method.")}</p></button>}
+            </div>
+          </div>
+        )}
       </div>
-
-      <Dialog open={manageOpen} onOpenChange={setManageOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader><DialogTitle>{t("Manage journals")}</DialogTitle><DialogDescription>{t("Open a journal or manage your trading accounts.")}</DialogDescription></DialogHeader>
-        <div className="grid gap-4 sm:grid-cols-2">{journals.map(journal=><JournalCard key={journal.id} journal={journal} onDelete={value=>{setManageOpen(false);setJournalToDelete(value);}} onOpen={()=>navigate(`/journal/${journal.id}?tab=overview`)}/>)}</div>
-        <DialogFooter><Button onClick={()=>{setManageOpen(false);setCreateOpen(true);}}><Plus className="size-4"/>{t("New Journal")}</Button></DialogFooter>
-      </DialogContent></Dialog>
 
       <JournalFormDialog open={createOpen} onOpenChange={setCreateOpen} onSubmit={handleCreate} />
 

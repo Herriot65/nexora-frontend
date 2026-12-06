@@ -1,14 +1,5 @@
 // English source strings are stable keys; API values and user content stay unchanged.
 export default {
-  "Manage journals": "Gérer les journaux",
-  "Combined statistics across all your journals.": "Statistiques combinées de tous vos journaux.",
-  "Combined performance from {count} journals · R multiples": "Performance combinée de {count} journaux · multiples R",
-  "Loading combined performance": "Chargement de la performance combinée",
-  "Unable to load combined performance.": "Impossible de charger la performance combinée.",
-  "Across all journals": "Tous les journaux confondus",
-  "Recent trades across all journals": "Trades récents de tous les journaux",
-  "Choose a journal to record trades, or try a longer date range.": "Choisissez un journal pour enregistrer des trades ou une période plus longue.",
-  "Open a journal or manage your trading accounts.": "Ouvrez un journal ou gérez vos comptes de trading.",
   "Colors": "Couleurs", "Description": "Description", "Default": "Par défaut",
   "Gray": "Gris", "Brown": "Marron", "Orange": "Orange", "Yellow": "Jaune",
   "Green": "Vert", "Blue": "Bleu", "Purple": "Violet", "Pink": "Rose", "Red": "Rouge",

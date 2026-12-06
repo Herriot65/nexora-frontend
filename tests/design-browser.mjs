@@ -66,10 +66,10 @@ try {
  await page.screenshot({animations:'disabled',path:'artifacts/design/mobile-3d.png'});
  // Verified account routes keep the same data, form state and portal theme.
  signedIn=true;await page.setViewportSize({width:1440,height:1000});await page.goto(origin+'/dashboard');
- await page.getByRole('heading',{name:'All journals',exact:true}).waitFor();await page.locator('.nx-depth-scene').waitFor();
+ await page.getByRole('heading',{name:'Trading accounts',exact:true}).waitFor();await page.locator('.nx-depth-scene').waitFor();
  await page.getByRole('button',{name:'Theme',exact:true}).click();assert.equal(await page.getByRole('menuitemradio',{name:'3D',exact:true}).getAttribute('aria-checked'),'true');await page.keyboard.press('Escape');
  await page.screenshot({animations:'disabled',path:'artifacts/design/dashboard-3d.png'});
- await choose(page,'Classic');assert.equal(await page.locator('.nx-depth-scene').count(),0);assert.equal(await page.getByRole('button',{name:'Design journal',exact:true}).count(),0);await page.getByRole('button',{name:'Manage journals',exact:true}).click();await page.getByRole('dialog',{name:'Manage journals',exact:true}).getByRole('button',{name:'Design journal',exact:true}).waitFor();await page.keyboard.press('Escape');
+ await choose(page,'Classic');assert.equal(await page.locator('.nx-depth-scene').count(),0);assert.equal(await page.getByRole('button',{name:'Design journal',exact:true}).count(),1);
  await page.getByRole('button',{name:'New Journal',exact:true}).last().click();
  const dialog=page.getByRole('dialog');await dialog.waitFor();
  const input=dialog.locator('input').first();await input.fill('Keep this draft');
