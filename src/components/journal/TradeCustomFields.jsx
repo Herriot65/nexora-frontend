@@ -6,12 +6,14 @@ import { Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import EntryFieldActions from "./EntryFieldActions";
+import TradeFieldDragHandle from "./TradeFieldDragHandle";
+import PropertyComment from "./PropertyComment";
 import OptionCombobox from "./OptionCombobox";
 import SelectField from "@/components/ui/select-field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, customFieldOptions } from "@/lib/tradeCustomFields";
 
-function AddField({section,onCreate,onClose,allowSection=false}) {
+function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
   useLanguage();
   const [label,setLabel]=useState("");
   const [type,setType]=useState("text");
@@ -32,7 +34,7 @@ function AddField({section,onCreate,onClose,allowSection=false}) {
     finally {setBusy(false);}
   }
   return <DialogContent className="max-h-[90dvh] max-w-[calc(100vw-24px)] overflow-y-auto border-zinc-800 bg-zinc-950 sm:max-w-sm">
-    <DialogHeader><DialogTitle>{t("Add field to") + " "}{t(sectionLabel)}</DialogTitle><DialogDescription>{t("Available on all trades in this journal. Its value is saved separately for each trade.")}</DialogDescription></DialogHeader>
+    <DialogHeader><DialogTitle>{flat ? t("Add custom field") : <>{t("Add field to") + " "}{t(sectionLabel)}</>}</DialogTitle><DialogDescription>{t("Available on all trades in this journal. Its value is saved separately for each trade.")}</DialogDescription></DialogHeader>
     <form onSubmit={submit} className="space-y-4">
       {allowSection&&<div className="space-y-1.5"><label htmlFor="custom-field-section" className="text-xs text-zinc-400">{t("Section")}</label><SelectField translateOptions id="custom-field-section" label={t("Section")} value={selectedSection} onValueChange={setSelectedSection} options={TRADE_SECTIONS.map(item=>({value:item.value,label:item.label}))} allowClear={false}/></div>}
       <div className="space-y-1.5"><label htmlFor="custom-field-label" className="text-xs text-zinc-400">{t("Field name")}</label><Input id="custom-field-label" autoFocus maxLength={80} value={label} onChange={event=>setLabel(event.target.value)} placeholder={t("e.g. Market condition")} className="h-10 border-zinc-800 bg-zinc-900/60"/></div>
@@ -44,12 +46,12 @@ function AddField({section,onCreate,onClose,allowSection=false}) {
   </DialogContent>;
 }
 
-export function AddCustomFieldButton({onCreate,disabled}) {
+export function AddCustomFieldButton({onCreate,disabled,flat=false}) {
   useLanguage();
   const [adding,setAdding]=useState(false);
   return <>
     <button type="button" disabled={disabled} onClick={()=>setAdding(true)} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-dashed border-zinc-800 px-3 text-xs text-zinc-500 transition-colors hover:border-zinc-600 hover:text-zinc-200 disabled:opacity-40"><Plus className="size-3.5"/>{t("Add custom field")}</button>
-    <Dialog open={adding} onOpenChange={setAdding}>{adding&&<AddField allowSection onCreate={onCreate} onClose={()=>setAdding(false)}/>}</Dialog>
+    <Dialog open={adding} onOpenChange={setAdding}>{adding&&<AddField allowSection={!flat} flat={flat} onCreate={onCreate} onClose={()=>setAdding(false)}/>}</Dialog>
   </>;
 }
 
@@ -64,27 +66,27 @@ export default function TradeCustomFields({section,fields,control,errors,onCreat
     try {await onRemove(definition.id);setDeleteTarget(null);} catch(error) {setRemoveError(error.message || "Failed to delete field.");}
     finally {setRemoving(null);}
   }
-  const definitions=fields.filter(field=>field.section===section);
+  const definitions=fields.filter(field=>section == null || field.section===section);
   const label=TRADE_SECTIONS.find(item=>item.value===section)?.label;
-  return <div className="mt-4 space-y-3">
+  return <div className="trade-custom-fields mt-4 space-y-3">
     {definitions.length>0&&<div className="trade-custom-fields-grid grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
-      {definitions.map(definition=><div key={definition.id} className="min-w-0 space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <label htmlFor={`custom-${definition.id}`} className="block text-xs font-medium text-zinc-400">{definition.label}</label>
-          <EntryFieldActions id={`custom-${definition.id}`} label={definition.label} active={active} disabled={disabled||removing!==null} maxNameLength={80}
-            onRename={name=>onRename(definition.id,name)} onRequestRemove={onRemove?()=>{setRemoveError("");setDeleteTarget(definition);}:undefined}/>
+      {definitions.map(definition=><div key={definition.id} className="trade-property min-w-0 space-y-1.5">
+        <div className="trade-property-heading flex items-center justify-between gap-2"><TradeFieldDragHandle/>
+          <label htmlFor={`custom-${definition.id}`} className="sr-only">{definition.label}</label>
+          <EntryFieldActions id={`custom-${definition.id}`} label={definition.label} triggerLabel={definition.label} active={active} disabled={disabled||removing!==null} maxNameLength={80}
+            onRename={name=>onRename(definition.id,name)} onRequestRemove={onRemove?()=>{setRemoveError("");setDeleteTarget(definition);}:undefined}/><PropertyComment/>
 
         </div>
-        <Controller name={`custom_fields.${definition.id}`} control={control} defaultValue="" render={({field})=>{
+        <div className="trade-property-value min-w-0"><Controller name={`custom_fields.${definition.id}`} control={control} defaultValue="" render={({field})=>{
           const props={id:`custom-${definition.id}`,"aria-label":definition.label,onBlur:field.onBlur,ref:field.ref};
           if(definition.field_type==="select") return <OptionCombobox {...props} label={definition.label} value={field.value} onChange={field.onChange} options={definition.options}
             onCreate={onUpdateOptions ? next=>onUpdateOptions(definition.id,[...definition.options,next]) : undefined}
             onUpdate={onUpdateOptions ? (old,next)=>onUpdateOptions(definition.id,definition.options.map(option=>option===old?next:option)) : undefined}
             onDelete={onUpdateOptions ? next=>onUpdateOptions(definition.id,definition.options.filter(option=>option!==next)) : undefined} placeholder={t("Select an option")}/>;
           if(definition.field_type==="boolean") return <OptionCombobox {...props} label={definition.label} value={field.value===""||field.value==null?"":String(field.value)} onChange={value=>field.onChange(value===""?null:value==="true")} translateOptions options={[{value:"true",label:"Yes"},{value:"false",label:"No"}]} placeholder={t("Select yes or no")}/>;
-          return <Input {...props} type={definition.field_type==="number"?"number":"text"} step={definition.field_type==="number"?"any":undefined} maxLength={definition.field_type==="text"?2000:undefined} value={field.value??""} onChange={event=>field.onChange(definition.field_type==="number"?(event.target.value===""?null:Number(event.target.value)):event.target.value)} className="h-10 border-zinc-800 bg-zinc-900/60 text-sm focus-visible:ring-zinc-400/40"/>;
-        }}/>
-        {errors?.custom_fields?.[definition.id]?.message&&<p className="text-xs text-red-400">{errors.custom_fields[definition.id].message}</p>}
+          return <Input {...props} placeholder="EMPTY" type={definition.field_type==="number"?"number":"text"} step={definition.field_type==="number"?"any":undefined} maxLength={definition.field_type==="text"?2000:undefined} value={field.value??""} onChange={event=>field.onChange(definition.field_type==="number"?(event.target.value===""?null:Number(event.target.value)):event.target.value)} className="h-10 border-zinc-800 bg-zinc-900/60 text-sm focus-visible:ring-zinc-400/40"/>;
+        }}/></div>
+        {errors?.custom_fields?.[definition.id]?.message&&<p className="trade-property-error text-xs text-red-400">{errors.custom_fields[definition.id].message}</p>}
       </div>)}
     </div>}
     <Dialog open={deleteTarget!==null} onOpenChange={open=>{if(!open&&removing===null)setDeleteTarget(null);}}>

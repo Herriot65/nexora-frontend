@@ -268,8 +268,7 @@ export default function TradeNotesEditor({ sections, onChange, onDeleteImage, on
 
   return (
     <div data-notes-editor>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs leading-5 text-muted-foreground">{t("Optional screenshots and commentary for before, during, and after your trade.")}</p>
+      <div className="mb-3 hidden items-center justify-end md:flex">
         {onToggleWide && <button type="button" aria-pressed={wide} onClick={onToggleWide} className="hidden min-h-10 shrink-0 items-center gap-2 rounded-md border border-border px-3 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground md:flex">
           {wide ? <Minimize2 aria-hidden="true" className="size-3.5"/> : <Maximize2 aria-hidden="true" className="size-3.5"/>}
           {wide ? t("Standard width") : t("Wide review")}

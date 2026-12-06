@@ -26,3 +26,130 @@
 }
 
 [data-wide-review="true"] .trade-panel-body > form { max-width: none; }
+
+/* A continuous property list on phones, with no section decisions. */
+.trade-panel-flat fieldset > .space-y-7 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.trade-panel-flat fieldset > .space-y-7 > * { margin-top: 0; }
+.trade-panel-flat section > .grid,
+.trade-panel-flat .trade-custom-fields-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.trade-panel-flat section > .trade-custom-fields:empty { display: none; }
+.trade-panel-flat section > .trade-custom-fields:has(.trade-custom-fields-grid) { margin-top: 16px; }
+.trade-panel-flat section > .trade-custom-fields:not(:has(.trade-custom-fields-grid)) { margin-top: 0; }
+.trade-panel-flat .trade-flat-custom-fields > button { margin-top: 16px; }
+.trade-panel-flat .trade-flat-custom-fields > .trade-custom-fields { margin-top: 0; }
+
+/* Notion-style property rows: labels and editable values share a baseline. */
+.trade-panel-body.trade-panel-flat section + section {
+  border-top: 0;
+  padding-top: 0;
+}
+.trade-panel-flat .trade-property:not(.trade-property-document) {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+  min-height: 44px;
+}
+.trade-panel-body.trade-panel-flat .trade-property > :not([hidden]) { margin-top: 0; margin-bottom: 0; }
+.trade-panel-flat .trade-property-heading {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px;
+}
+.trade-panel-flat .trade-property-heading > label {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.trade-panel-flat .trade-property-value { width: 100%; }
+.trade-panel-flat .trade-property-error { grid-column: 2; }
+.trade-panel-flat .trade-property-value input,
+.trade-panel-flat .trade-property-value > button,
+.trade-panel-flat .trade-property-value [role="combobox"] {
+  min-width: 0;
+  min-height: 44px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.trade-panel-flat .trade-property-value input:focus-visible,
+.trade-panel-flat .trade-property-value > button:hover,
+.trade-panel-flat .trade-property-value [role="combobox"]:hover {
+  background: hsl(var(--muted) / 0.35);
+}
+.trade-panel-flat .trade-property-document { margin-top: 12px; }
+.trade-panel-flat section > .grid,
+.trade-panel-flat .trade-custom-fields-grid { row-gap: 8px; }
+.trade-panel-flat fieldset > .space-y-7 { gap: 8px; }
+.trade-panel-body.trade-panel-flat fieldset > .space-y-7 > :not([hidden]) { margin-top: 0; margin-bottom: 0; }
+.trade-panel-flat .trade-property-value p {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.trade-field-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 16px; }
+.trade-field-slot.trade-field-wide { grid-column: 1 / -1; }
+.trade-field-slot > .trade-custom-fields,
+.trade-field-slot .trade-custom-fields-grid { margin: 0; }
+.trade-field-slot[data-field-drop-target="true"] { outline: 1px dashed hsl(var(--primary)); outline-offset: 4px; border-radius: 6px; }
+.trade-panel-body .trade-property-heading > label { text-transform: uppercase; }
+.trade-panel-body .trade-property-heading { flex-wrap: wrap; justify-content: flex-start; }
+@container (min-width: 460px) {
+  .trade-field-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.trade-panel-flat .trade-field-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.trade-field-slot .trade-custom-fields-grid { grid-template-columns: minmax(0, 1fr); }
+.trade-panel-flat .trade-property:has([data-multiple]) { align-items: start; }
+.trade-panel-flat .trade-property:has([data-multiple]) > .trade-property-heading { min-height: 44px; }
+
+/* Compact mobile properties keep the name and value on one clean row. */
+@media (max-width: 639px) {
+ .trade-panel-body .trade-field-drag-handle { display: none; }
+ .trade-panel-body.trade-panel-flat .trade-property-heading { flex-wrap: nowrap; gap: 4px; }
+ .trade-panel-flat .trade-property-label-actions { flex: 1; flex-wrap: nowrap; overflow: hidden; }
+ .trade-panel-flat .trade-property-trigger { width: 100%; font-weight: 400; letter-spacing: .015em; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+ .trade-panel-flat .trade-property:not(.trade-property-document) { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); column-gap: 8px; }
+ .trade-panel-flat .trade-field-list { gap: 2px; }
+ .trade-panel-flat .trade-property-value input,
+ .trade-panel-flat .trade-property-value > button,
+ .trade-panel-flat .trade-property-value [role="combobox"] { padding-left: 4px; padding-right: 4px; font-size: 14px; }
+ .trade-panel-flat .trade-property-value [data-option-picker] > button > svg { opacity: .45; }
+ .trade-panel-flat .trade-property-value [data-option-picker] > button:hover > svg { opacity: 1; }
+ .trade-panel-flat .trade-field-toolbar { margin-bottom: 12px; }
+ .option-mobile-sheet input, .option-mobile-sheet textarea { font-size: 16px; }
+ .option-mobile-sheet [data-option-row] { border-bottom: 1px solid rgb(255 255 255 / .04); }
+}
+
+@media (max-width: 639px) {
+ .trade-panel-flat .trade-property-value [data-option-picker] > button { min-height: 44px; border-color: transparent; background: transparent; box-shadow: none; padding-inline: 4px; font-size: 14px; }
+ .trade-panel-flat .trade-dollar-input > span { left: 4px; }
+ .trade-panel-flat .trade-property-value .trade-dollar-input > input { padding-left: 17px; }
+ .trade-panel-flat .trade-property-value input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+ .trade-panel-flat .trade-property-value input::-webkit-inner-spin-button,
+ .trade-panel-flat .trade-property-value input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+}
+
+@media (max-width: 639px) {
+ .trade-panel-flat .trade-property-value [data-option-picker] > button > svg { display: none; }
+ .trade-panel-flat .trade-property-value [data-option-picker][data-multiple]:has([data-selected-tags]) > button { display: none; }
+}
+
+.trade-panel-body .trade-dollar-input:has(input:placeholder-shown) > span { display: none; }
+.trade-panel-body .trade-dollar-input:has(input:placeholder-shown) > input { padding-left: 12px; }
+@media (max-width: 639px) {
+ .trade-panel-body.trade-panel-flat .trade-dollar-input:has(input:placeholder-shown) > input { padding-left: 4px; }
+}
+
+.trade-panel-body .trade-property-value [data-empty],
+.trade-panel-body input[placeholder="EMPTY"]::placeholder {
+  font-size: 12px;
+  font-weight: 400;
+}

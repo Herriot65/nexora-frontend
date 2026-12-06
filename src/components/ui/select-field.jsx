@@ -16,6 +16,7 @@ export default function SelectField({
   label,
   className,
   translateOptions = false,
+  showChevron = true,
   ...triggerProps
 }) {
   useLanguage();
@@ -43,16 +44,16 @@ export default function SelectField({
             <span className="text-zinc-500">{t(placeholder)}</span>
           )}
         </SelectPrimitive.Value>
-        <SelectPrimitive.Icon>
+        {showChevron && <SelectPrimitive.Icon>
           <ChevronDown className="size-3.5 shrink-0 text-zinc-500" />
-        </SelectPrimitive.Icon>
+        </SelectPrimitive.Icon>}
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
           position="popper"
           sideOffset={6}
           collisionPadding={12}
-          className="z-[80] max-h-[min(280px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-1 text-[13px] text-zinc-200 shadow-xl"
+          className="z-[110] max-h-[min(280px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-1 text-[13px] text-zinc-200 shadow-xl"
         >
           <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-zinc-500">
             <ChevronUp className="size-4" />

@@ -1,5 +1,18 @@
 // English source strings are stable keys; API values and user content stay unchanged.
 export default {
+  "Colors": "Couleurs", "Description": "Description", "Default": "Par défaut",
+  "Gray": "Gris", "Brown": "Marron", "Orange": "Orange", "Yellow": "Jaune",
+  "Green": "Vert", "Blue": "Bleu", "Purple": "Violet", "Pink": "Rose", "Red": "Rouge",
+  "Add a short description…": "Ajouter une courte description…",
+  "Capital conversion info": "Informations sur la conversion du capital",
+
+  "Exit reason": "Motif de sortie",
+  "Outcome / Status": "Résultat / Statut",
+  "Search for an option…": "Rechercher une option…",
+
+  "Manual Exit": "Sortie manuelle",
+  "Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date and PnL are recorded.": "Résultat calculé selon le PnL et le seuil de break-even du journal. Ouvert tant que la date de sortie et le PnL ne sont pas renseignés.",
+
   "AI Coach": "Coach IA",
   "Choose a provider, model and API key for all your journals and scheduled coaching tasks.": "Choisissez un fournisseur, un modèle et une clé API pour tous vos journaux et tâches de coaching planifiées.",
   "AI provider": "Fournisseur IA",

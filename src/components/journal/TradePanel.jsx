@@ -9,7 +9,7 @@ import { imageSectionOwners, restoreImageLayout, serializeImageLayout, serialize
 import { useEntryFieldPreferences } from "@/hooks/useEntryFieldPreferences";
 import { getLanguage, translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cloneElement, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./trade-panel.css";
 import TradeQualityInput from "./TradeQualityInput";
 import TradePnlInput from "./TradePnlInput";
@@ -30,6 +30,15 @@ import SetupOptionManager from "./SetupOptionManager";
 import { useSetupOptions } from "@/hooks/useSetupOptions";
 import TimeframeField from "./TimeframeField";
 import OptionCombobox from "./OptionCombobox";
+import TradeExitReason from "./TradeExitReason";
+import FieldInfo from "./FieldInfo";
+import TradeFieldList from "./TradeFieldList";
+import { FieldReorderContext } from "./fieldReorderContext";
+import PropertyComment from "./PropertyComment";
+import PropertyLabel from "./PropertyLabel";
+import TradeFieldDragHandle from "./TradeFieldDragHandle";
+import TradeSideField from "./TradeSideField";
+import { isExitReasonField, sideFieldDirection } from "@/lib/tradeCustomFields";
 import DateTimePicker from "@/components/ui/date-time-picker";
 import {
   toTradeDateTimeInput as toInputDt,
@@ -71,7 +80,7 @@ function tradeToDefaults(trade, timezone = "UTC") {
   if (!trade) {
     return {
       asset: "",
-      side: "BUY",
+      side: "",
       entry_datetime: "",
       exit_datetime: "",
       risk_percent: "",
@@ -166,18 +175,20 @@ function buildSections(screenshots = [], document = {}) {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 // Label row with optional action button on the right
-function F({ label, error, children, span2 = false, action, id }) {
+function F({ label, error, children, span2 = false, action, id, fullWidth = false, hint }) {
   useLanguage();
+  const property=useContext(FieldReorderContext);
   return (
-    <div className={span2 ? "min-w-0 col-span-full space-y-1.5" : "min-w-0 space-y-1.5"}>
-      <div className="flex min-h-6 items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-xs font-medium text-zinc-400">
-          {t(label)}
-        </label>
-        {action}
+    <div className={`trade-property min-w-0 space-y-1.5${span2 ? " col-span-full" : ""}${fullWidth ? " trade-property-document" : ""}`}>
+      <div className="trade-property-heading flex min-h-6 items-center justify-between gap-2">
+        <TradeFieldDragHandle/>
+        <label htmlFor={id} className="sr-only">{property?.displayLabel??t(label)}</label>
+        {action?cloneElement(action,{triggerLabel:property?.displayLabel??t(label)}):<EntryFieldActions id={property?.id??id} label={label} triggerLabel={property?.displayLabel??t(label)} onRename={property?.setLocalLabel}/>}
+        {hint && <FieldInfo label={`${String(label).replace(/\s*\*$/, "")} info`}>{hint}</FieldInfo>}
+        <PropertyComment/>
       </div>
-      {children}
-      {error && <p className="text-xs text-red-400">{t(error)}</p>}
+      <div className="trade-property-value min-w-0">{children}</div>
+      {error && <p className="trade-property-error text-xs text-red-400">{t(error)}</p>}
     </div>
   );
 }
@@ -186,7 +197,7 @@ function F({ label, error, children, span2 = false, action, id }) {
 function DollarInput({ className = "", ...props }) {
   useLanguage();
   return (
-    <div className="relative">
+    <div className="trade-dollar-input relative">
       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500">
         $
       </span>
@@ -214,6 +225,14 @@ export default function TradePanel({
   defaultUnit = "R",
 }) {
   useLanguage();
+  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 639px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const update = () => setMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const flatEntry = mobile;
   const entryFields = useEntryFieldPreferences(journalId);
   const [customizingSection, setCustomizingSection] = useState(null);
   const [saveConfigurationOpen, setSaveConfigurationOpen] = useState(false);
@@ -297,6 +316,9 @@ export default function TradePanel({
       : (journal?.startingCapital ?? journal?.starting_capital ?? 0),
   );
   const customFields = useTradeCustomFields(journalId, { enabled: open });
+  const extraCustomFields = customFields.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field));
+  const [exitReasonSaving, setExitReasonSaving] = useState(false);
+  const [propertySaving,setPropertySaving]=useState(false);
 
   const [uploadStates,setUploadStates]=useState({});
   const uploadBusy=useRef(new Set());
@@ -697,8 +719,8 @@ export default function TradePanel({
           </div>}
           {draft.cloudStatus==='conflict'&&<div className="flex shrink-0 flex-wrap gap-2 border-b border-border px-6 py-2 text-xs text-muted-foreground"><span className="sr-only">{t('Draft changed on another device')}</span><button type="button" disabled={isSubmitting} onClick={draft.loadCloud} className="min-h-9 rounded border border-border px-2">{t('Load cloud draft')}</button><button type="button" disabled={isSubmitting} onClick={draft.keepLocal} className="min-h-9 rounded border border-border px-2">{t('Keep this draft')}</button></div>}
           {configurationNotification}
-          <SheetBody className="trade-panel-body">
-            <form id="trade-form" onSubmit={event => {event.preventDefault();requestExit(() => handleSubmit(submit,invalidSubmit)(),true);}} noValidate>
+          <SheetBody className={`trade-panel-body${flatEntry ? " trade-panel-flat" : ""}`}>
+            <form id="trade-form" onSubmit={event => {event.preventDefault();if(!exitReasonSaving&&!propertySaving)requestExit(() => handleSubmit(submit,invalidSubmit)(),true);}} noValidate>
               <fieldset disabled={isSubmitting || draft.status==="loading"} className="min-w-0">
               {errors.root && (
                 <p id="trade-save-error" role="alert" className="mb-4 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
@@ -715,30 +737,22 @@ export default function TradePanel({
                   <Button type="button" variant="outline" size="sm" onClick={customFields.refetch}>{t("Retry")}</Button>
                 </div>
               )}
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
-                <div>
-                  <p className="text-xs font-medium text-zinc-300">{t("Custom fields")}</p>
-                  <p className="mt-0.5 text-[11px] text-zinc-600">{t("Add a field to any section of this trade form.")}</p>
-                </div>
-                <AddCustomFieldButton
-                  onCreate={customFields.create}
-                  disabled={customFields.loading || !!customFields.error}
-                />
+              <div className="trade-field-toolbar mb-4 flex items-center justify-end gap-2">
+                {capital > 0 && <FieldInfo label={t("Capital conversion info")}>{t("Conversions use") + " "}{isEdit ? "this trade’s saved" : "the journal’s current"}{" " + t("capital basis: $")}{capital.toLocaleString(getLanguage(), { maximumFractionDigits: 2 })}.</FieldInfo>}
+                <Button type="button" variant="ghost" size="sm" aria-pressed={customizingSection !== null} onClick={() => toggleCustomization(customizingSection ? null : "all")}>
+                  {t(customizingSection ? "Done" : "Customize fields")}
+                </Button>
               </div>
-              {capital > 0 && (
-                <p className="mb-4 text-[11px] text-zinc-500">{t("Conversions use") + " "}{isEdit ? "this trade’s saved" : "the journal’s current"}{" " + t("capital basis: $")}{capital.toLocaleString(getLanguage(), { maximumFractionDigits: 2 })}.
-                </p>
-              )}
-              <div className="space-y-7">
+              <TradeFieldList propertyType={F} active={customizingSection !== null} customFields={customFields} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization("all")} onPendingChange={setPropertySaving}>
                 {/* ── Execution ── */}
                 <section>
-                  <EntrySectionHeader section="execution" title={t("Execution")} active={customizingSection === "execution"} onToggle={toggleCustomization} />
+                  {!flatEntry && <EntrySectionHeader section="execution" title={t("Execution")} active={customizingSection !== null} onToggle={toggleCustomization} />}
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-4 gap-y-4">
                     <F
                       label={entryFields.label("asset", t("Asset")) + " *"}
                       error={errors.asset?.message}
                       span2
-                      action={<EntryFieldActions active={customizingSection === "execution"} id="asset" label={t("Asset")} settings={entryFields} onEditOptions={() => setManageAssetsOpen(true)} />}
+                      action={<EntryFieldActions active={customizingSection !== null} id="asset" label={t("Asset")} settings={entryFields} onEditOptions={() => setManageAssetsOpen(true)} />}
                     >
                       <Controller
                         name="asset"
@@ -756,35 +770,14 @@ export default function TradePanel({
                       />
                     </F>
 
-                    <F label={entryFields.label("side", t("Side")) + " *"} action={<EntryFieldActions active={customizingSection === "execution"} id="side" label={t("Side")} settings={entryFields} />} error={errors.side?.message}>
-                      <div className="flex gap-2">
-                        {["BUY", "SELL"].map((s) => {
-                          const active = watchedSide === s;
-                          return (
-                            <button
-                              key={s}
-                              aria-pressed={active}
-                              type="button"
-                              onClick={() => setValue("side", s, { shouldValidate: true })}
-                              className={`flex-1 rounded-md border px-3 py-1.5 text-xs font-bold uppercase transition-colors ${
-                                s === "BUY"
-                                  ? active
-                                    ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-400"
-                                    : "border-zinc-800 text-zinc-500 hover:border-zinc-600"
-                                  : active
-                                    ? "border-red-500/50 bg-red-500/20 text-red-400"
-                                    : "border-zinc-800 text-zinc-500 hover:border-zinc-600"
-                              }`}
-                            >
-                              {s}
-                            </button>
-                          );
-                        })}
-                      </div>
+                    <F label={entryFields.label("side", t("Side")) + " *"} action={<EntryFieldActions active={customizingSection !== null} id="side" label={t("Side")} settings={entryFields} />} error={errors.side?.message}>
+                      <TradeSideField label={entryFields.label("side",t("Side"))} side={watchedSide} journalId={journalId} customFields={customFields} values={allValues.custom_fields}
+                        onSideChange={value=>setValue("side",value,{shouldValidate:true,shouldDirty:true})}
+                        onCustomChange={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onPendingChange={setPropertySaving}/>
                     </F>
 
                     <F
-                      label={entryFields.label("entry_datetime", t("Entry date/time")) + " *"} action={<EntryFieldActions active={customizingSection === "execution"} id="entry_datetime" label={entryFields.label("entry_datetime", t("Entry date/time"))} settings={entryFields} />}
+                      label={entryFields.label("entry_datetime", t("Entry date/time")) + " *"} action={<EntryFieldActions active={customizingSection !== null} id="entry_datetime" label={entryFields.label("entry_datetime", t("Entry date/time"))} settings={entryFields} />}
                       id="trade-entry_datetime"
                       error={errors.entry_datetime?.message}
                     >
@@ -806,7 +799,7 @@ export default function TradePanel({
                     </F>
 
                     <F
-                      label={entryFields.label("exit_datetime", t("Exit date/time"))} action={<EntryFieldActions active={customizingSection === "execution"} id="exit_datetime" label={entryFields.label("exit_datetime", t("Exit date/time"))} settings={entryFields} />}
+                      label={entryFields.label("exit_datetime", t("Exit date/time"))} action={<EntryFieldActions active={customizingSection !== null} id="exit_datetime" label={entryFields.label("exit_datetime", t("Exit date/time"))} settings={entryFields} />}
                       id="trade-exit_datetime"
                       error={errors.exit_datetime?.message}
                     >
@@ -832,7 +825,7 @@ export default function TradePanel({
                       id="trade-risk"
                       error={errors.risk_percent?.message}
                       action={
-                        <EntryFieldActions active={customizingSection === "execution"} id="risk_percent" label={t("Risk")} settings={entryFields}><FieldModeToggle
+                        <EntryFieldActions active={customizingSection !== null} id="risk_percent" label={t("Risk")} settings={entryFields}><FieldModeToggle
                           label={t("Risk unit")}
                           options={[
                             { value: "PCT", label: "%" },
@@ -862,9 +855,9 @@ export default function TradePanel({
                   </div>
                   <TradeCustomFields
                     section="execution"
-                    active={customizingSection === "execution"}
+                    active={customizingSection !== null}
                     onRename={customFields.rename}
-                    fields={customFields.fields}
+                    fields={flatEntry ? [] : extraCustomFields}
                     control={control}
                     errors={errors}
                     onCreate={customFields.create}
@@ -877,14 +870,15 @@ export default function TradePanel({
 
                 {/* ── Performance ── */}
                 <section>
-                  <EntrySectionHeader section="performance" title={t("Performance")} active={customizingSection === "performance"} onToggle={toggleCustomization} />
+                  {!flatEntry && <EntrySectionHeader section="performance" title={t("Performance")} active={customizingSection !== null} onToggle={toggleCustomization} />}
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-4 gap-y-4">
                     <F
+                      hint={!canConvertPnl ? t("Set Risk % and journal starting capital to enter $ or %.") : undefined}
                       label={entryFields.label("pnl_r", t("PnL"))}
                       error={errors.pnl_r?.message}
                       span2
                       action={
-                        <EntryFieldActions active={customizingSection === "performance"} id="pnl_r" label={t("PnL")} settings={entryFields}><FieldModeToggle
+                        <EntryFieldActions active={customizingSection !== null} id="pnl_r" label={t("PnL")} settings={entryFields}><FieldModeToggle
                           label={t("PnL unit")}
                           options={UNIT_OPTIONS.map((option) => ({
                             ...option,
@@ -930,56 +924,32 @@ export default function TradePanel({
                       />
                     </F>
 
-                    <F label={entryFields.label("status", t("Status"))} action={<EntryFieldActions active={customizingSection === "performance"} id="status" label={t("Status")} settings={entryFields} />} span2>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          { value: null, label: "Auto" },
-                          { value: "WIN", label: "WIN" },
-                          { value: "LOSS", label: "LOSS" },
-                          { value: "BE", label: "Breakeven" },
-                        ].map(({ value, label }) => {
-                          const active = watchedStatus === value;
-                          const activeClass = {
-                            null: "border-zinc-600 bg-zinc-800 text-zinc-200",
-                            WIN: "border-emerald-500/50 bg-emerald-500/20 text-emerald-400",
-                            LOSS: "border-red-500/50 bg-red-500/20 text-red-400",
-                            BE: "border-zinc-500/40 bg-zinc-700/40 text-zinc-300",
-                            OPEN: "border-amber-500/50 bg-amber-500/20 text-amber-400",
-                          }[String(value)];
-                          return (
-                            <button
-                              key={label}
-                              type="button"
-                              onClick={() => setValue("status", value)}
-                              className={`rounded-md border px-3 py-1 text-xs font-semibold uppercase transition-colors ${
-                                active
-                                  ? activeClass
-                                  : "border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:text-zinc-400"
-                              }`}
-                            >
-                              {t(label)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {watchedStatus === null && (
-                        <p className="mt-1 text-[10px] text-zinc-600">{t("Derived automatically from PnL value")}</p>
-                      )}
+                    <F label={t("Exit reason")} id="trade-exit-reason">
+                      <TradeExitReason journalId={journalId} customFields={customFields} values={allValues.custom_fields}
+                        onChange={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})}
+                        onPendingChange={setExitReasonSaving}/>
                     </F>
 
-                    {entryFields.visible("commission") && (<F label={entryFields.label("commission", t("Commission"))} action={<EntryFieldActions active={customizingSection === "performance"} id="commission" label={t("Commission")} settings={entryFields} />} error={errors.commission?.message}>
-                      <DollarInput placeholder="0.00" {...register("commission")} />
+                    <F hint={t("Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date and PnL are recorded.")} label={entryFields.label("status", t("Status"))} action={<EntryFieldActions active={customizingSection !== null} id="status" label={t("Status")} settings={entryFields} />} span2>
+                      <OptionCombobox id="trade-status" label={entryFields.label("status", t("Status"))} value={watchedStatus ?? "__auto__"}
+                        onChange={value=>setValue("status",value==="__auto__"?null:value,{shouldValidate:true,shouldDirty:true})}
+                        options={[{value:"__auto__",label:t("Auto")},{value:"WIN",label:"WIN",tone:"bg-emerald-500/20 text-emerald-300"},{value:"LOSS",label:"LOSS",tone:"bg-red-500/20 text-red-300"},{value:"BE",label:"BE",tone:"bg-zinc-600/50 text-zinc-200"}]}
+                        placeholder="Empty" allowClear={false}/>
+                    </F>
+
+                    {entryFields.visible("commission") && (<F label={entryFields.label("commission", t("Commission"))} action={<EntryFieldActions active={customizingSection !== null} id="commission" label={t("Commission")} settings={entryFields} />} error={errors.commission?.message}>
+                      <DollarInput placeholder="EMPTY" {...register("commission")} />
                     </F>)}
 
-                    {entryFields.visible("swap") && (<F label={entryFields.label("swap", t("Swap"))} action={<EntryFieldActions active={customizingSection === "performance"} id="swap" label={t("Swap")} settings={entryFields} />} error={errors.swap?.message}>
-                      <DollarInput placeholder="0.00" {...register("swap")} />
+                    {entryFields.visible("swap") && (<F label={entryFields.label("swap", t("Swap"))} action={<EntryFieldActions active={customizingSection !== null} id="swap" label={t("Swap")} settings={entryFields} />} error={errors.swap?.message}>
+                      <DollarInput placeholder="EMPTY" {...register("swap")} />
                     </F>)}
                   </div>
                   <TradeCustomFields
                     section="performance"
-                    active={customizingSection === "performance"}
+                    active={customizingSection !== null}
                     onRename={customFields.rename}
-                    fields={customFields.fields}
+                    fields={flatEntry ? [] : extraCustomFields}
                     control={control}
                     errors={errors}
                     onCreate={customFields.create}
@@ -988,15 +958,15 @@ export default function TradePanel({
                     disabled={customFields.loading || !!customFields.error}
                     showAdd={false}
                   />
-                {customizingSection === "performance" && <EntryFieldPreferences section="performance" settings={entryFields} />}
+                {customizingSection !== null && <EntryFieldPreferences section="performance" settings={entryFields} />}
                 </section>
 
                 {/* ── Setup ── */}
                 <section>
-                  <EntrySectionHeader section="setup" title={t("Setup")} active={customizingSection === "setup"} onToggle={toggleCustomization} />
-                  {customizingSection === "setup" && <p className="mb-3 text-xs text-zinc-500">Edit names and choices, or remove fields from your entry.</p>}
+                  {!flatEntry && <EntrySectionHeader section="setup" title={t("Setup")} active={customizingSection !== null} onToggle={toggleCustomization} />}
+                  {customizingSection !== null && <p className="mb-3 text-xs text-zinc-500">Edit names and choices, or remove fields from your entry.</p>}
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-4 gap-y-4">
-                    {entryFields.visible("reference_timeframe") && (<F label={entryFields.label("reference_timeframe", t("Reference TF"))} id="trade-reference_timeframe" action={<EntryFieldActions active={customizingSection === "setup"} id="reference_timeframe" label={t("Reference TF")} settings={entryFields} onEditOptions={() => setManageOptions("timeframes")} />}>
+                    {entryFields.visible("reference_timeframe") && (<F label={entryFields.label("reference_timeframe", t("Reference TF"))} id="trade-reference_timeframe" action={<EntryFieldActions active={customizingSection !== null} id="reference_timeframe" label={t("Reference TF")} settings={entryFields} onEditOptions={() => setManageOptions("timeframes")} />}>
                       <Controller
                         name="reference_timeframe"
                         control={control}
@@ -1018,7 +988,7 @@ export default function TradePanel({
                       id="trade-trade_score"
                       error={errors.trade_score?.message}
                       action={
-                        <EntryFieldActions active={customizingSection === "setup"} id="trade_score" label={t("Trade score")} settings={entryFields}><FieldModeToggle
+                        <EntryFieldActions active={customizingSection !== null} id="trade_score" label={t("Trade score")} settings={entryFields}><FieldModeToggle
                           label={t("Quality rating style")}
                           options={[
                             {
@@ -1054,7 +1024,7 @@ export default function TradePanel({
                       />
                     </F>)}
 
-                    {entryFields.visible("opportunity_timeframe") && (<F label={entryFields.label("opportunity_timeframe", t("Opportunity TF"))} id="trade-opportunity_timeframe" action={<EntryFieldActions active={customizingSection === "setup"} id="opportunity_timeframe" label={t("Opportunity TF")} settings={entryFields} onEditOptions={() => setManageOptions("timeframes")} />}>
+                    {entryFields.visible("opportunity_timeframe") && (<F label={entryFields.label("opportunity_timeframe", t("Opportunity TF"))} id="trade-opportunity_timeframe" action={<EntryFieldActions active={customizingSection !== null} id="opportunity_timeframe" label={t("Opportunity TF")} settings={entryFields} onEditOptions={() => setManageOptions("timeframes")} />}>
                       <Controller
                         name="opportunity_timeframe"
                         control={control}
@@ -1071,7 +1041,7 @@ export default function TradePanel({
                       />
                     </F>)}
 
-                    {entryFields.visible("entry_timeframe") && (<F label={entryFields.label("entry_timeframe", t("Entry TF"))} id="trade-entry_timeframe" action={<EntryFieldActions active={customizingSection === "setup"} id="entry_timeframe" label={t("Entry TF")} settings={entryFields} onEditOptions={() => setManageOptions("timeframes")} />}>
+                    {entryFields.visible("entry_timeframe") && (<F label={entryFields.label("entry_timeframe", t("Entry TF"))} id="trade-entry_timeframe" action={<EntryFieldActions active={customizingSection !== null} id="entry_timeframe" label={t("Entry TF")} settings={entryFields} onEditOptions={() => setManageOptions("timeframes")} />}>
                       <Controller
                         name="entry_timeframe"
                         control={control}
@@ -1088,7 +1058,7 @@ export default function TradePanel({
                       />
                     </F>)}
 
-                    {entryFields.visible("trend_direction") && (<F label={entryFields.label("trend_direction", t("Trend"))} id="trade-trend_direction" action={<EntryFieldActions active={customizingSection === "setup"} id="trend_direction" label={t("Trend")} settings={entryFields} onEditOptions={() => setManageOptions("trends")} />}>
+                    {entryFields.visible("trend_direction") && (<F label={entryFields.label("trend_direction", t("Trend"))} id="trade-trend_direction" action={<EntryFieldActions active={customizingSection !== null} id="trend_direction" label={t("Trend")} settings={entryFields} onEditOptions={() => setManageOptions("trends")} />}>
                       <Controller
                         name="trend_direction"
                         control={control}
@@ -1108,7 +1078,7 @@ export default function TradePanel({
                       />
                     </F>)}
 
-                    {entryFields.visible("session") && (<F label={entryFields.label("session", t("Session"))} id="trade-session" action={<EntryFieldActions active={customizingSection === "setup"} id="session" label={t("Session")} settings={entryFields} onEditOptions={() => setManageOptions("sessions")} />}>
+                    {entryFields.visible("session") && (<F label={entryFields.label("session", t("Session"))} id="trade-session" action={<EntryFieldActions active={customizingSection !== null} id="session" label={t("Session")} settings={entryFields} onEditOptions={() => setManageOptions("sessions")} />}>
                       <Controller
                         name="session"
                         control={control}
@@ -1131,7 +1101,7 @@ export default function TradePanel({
                     {entryFields.visible("setup") && (<F
                       label={entryFields.label("setup", t("Setup"))}
                       span2
-                      action={<EntryFieldActions active={customizingSection === "setup"} id="setup" label={t("Setup")} settings={entryFields} onEditOptions={() => setManageSetupsOpen(true)} />}
+                      action={<EntryFieldActions active={customizingSection !== null} id="setup" label={t("Setup")} settings={entryFields} onEditOptions={() => setManageSetupsOpen(true)} />}
                     >
                       <Controller
                         name="setup"
@@ -1151,9 +1121,9 @@ export default function TradePanel({
                   </div>
                   <TradeCustomFields
                     section="setup"
-                    active={customizingSection === "setup"}
+                    active={customizingSection !== null}
                     onRename={customFields.rename}
-                    fields={customFields.fields}
+                    fields={flatEntry ? [] : extraCustomFields}
                     control={control}
                     errors={errors}
                     onCreate={customFields.create}
@@ -1162,19 +1132,19 @@ export default function TradePanel({
                     disabled={customFields.loading || !!customFields.error}
                     showAdd={false}
                   />
-                {customizingSection === "setup" && <EntryFieldPreferences section="setup" settings={entryFields} />}
+                {customizingSection !== null && <EntryFieldPreferences section="setup" settings={entryFields} />}
                 </section>
 
                 {/* ── Psychology ── */}
                 <section>
-                  <EntrySectionHeader section="psychology" title={t("Psychology")} active={customizingSection === "psychology"} onToggle={toggleCustomization} />
-                  {customizingSection === "psychology" && <p className="mb-3 text-xs text-zinc-500">Edit names and choices, or remove fields from your entry.</p>}
+                  {!flatEntry && <EntrySectionHeader section="psychology" title={t("Psychology")} active={customizingSection !== null} onToggle={toggleCustomization} />}
+                  {customizingSection !== null && <p className="mb-3 text-xs text-zinc-500">Edit names and choices, or remove fields from your entry.</p>}
                   <div className="space-y-3">
                     {entryFields.visible("emotions") && (<F
                       label={entryFields.label("emotions", t("Emotion"))}
                       error={errors.emotions?.message}
                       span2
-                      action={<EntryFieldActions active={customizingSection === "psychology"} id="emotions" label={t("Emotion")} settings={entryFields} onEditOptions={() => setManageEmotionsOpen(true)} />}
+                      action={<EntryFieldActions active={customizingSection !== null} id="emotions" label={t("Emotion")} settings={entryFields} onEditOptions={() => setManageEmotionsOpen(true)} />}
                     >
                       <TagPicker
                         selected={watchedEmotions}
@@ -1189,7 +1159,7 @@ export default function TradePanel({
                     {entryFields.visible("mistakes") && (<F
                       label={entryFields.label("mistakes", t("Mistake"))}
                       span2
-                      action={<EntryFieldActions active={customizingSection === "psychology"} id="mistakes" label={t("Mistake")} settings={entryFields} onEditOptions={() => setManageMistakesOpen(true)} />}
+                      action={<EntryFieldActions active={customizingSection !== null} id="mistakes" label={t("Mistake")} settings={entryFields} onEditOptions={() => setManageMistakesOpen(true)} />}
                     >
                       <TagPicker
                         selected={watchedMistakes}
@@ -1204,9 +1174,9 @@ export default function TradePanel({
                   </div>
                   <TradeCustomFields
                     section="psychology"
-                    active={customizingSection === "psychology"}
+                    active={customizingSection !== null}
                     onRename={customFields.rename}
-                    fields={customFields.fields}
+                    fields={flatEntry ? [] : extraCustomFields}
                     control={control}
                     errors={errors}
                     onCreate={customFields.create}
@@ -1215,20 +1185,27 @@ export default function TradePanel({
                     disabled={customFields.loading || !!customFields.error}
                     showAdd={false}
                   />
-                {customizingSection === "psychology" && <EntryFieldPreferences section="psychology" settings={entryFields} />}
+                {customizingSection !== null && <EntryFieldPreferences section="psychology" settings={entryFields} />}
                 </section>
 
                 {/* ── Notes ── */}
+                {flatEntry && <div className="trade-flat-custom-fields">
+                  <TradeCustomFields fields={extraCustomFields} control={control} errors={errors}
+                    active={customizingSection !== null} onRename={customFields.rename}
+                    onCreate={customFields.create} onRemove={removeCustomField} onUpdateOptions={customFields.updateOptions}
+                    disabled={customFields.loading || !!customFields.error} showAdd={false} />
+
+                </div>}
                 <section>
-                  <EntrySectionHeader section="notes" title={t("Notes")} active={customizingSection === "notes"} onToggle={toggleCustomization} />
-                  <F label={entryFields.label("notes", t("General trade notes"))} action={<EntryFieldActions active={customizingSection === "notes"} id="notes" label={t("General trade notes")} settings={entryFields} />}>
+                  {!flatEntry && <EntrySectionHeader section="notes" title={t("Notes")} active={customizingSection !== null} onToggle={toggleCustomization} />}
+                  <F fullWidth label={entryFields.label("notes", t("General trade notes"))} action={<EntryFieldActions active={customizingSection !== null} id="notes" label={t("General trade notes")} settings={entryFields} />}>
                   <RichNotesEditor readOnly={isSubmitting || draft.status==="loading"} label={entryFields.label("notes", t("General trade notes"))} value={generalDocument} onChange={(content,text) => {notesDirty.current=true;setDraftContentChanged(true);setGeneralDocument(content);setValue("notes",text,{shouldDirty:true});}} />
                   </F>
                   <TradeCustomFields
                     section="notes"
-                    active={customizingSection === "notes"}
+                    active={customizingSection !== null}
                     onRename={customFields.rename}
-                    fields={customFields.fields}
+                    fields={flatEntry ? [] : extraCustomFields}
                     control={control}
                     errors={errors}
                     onCreate={customFields.create}
@@ -1241,7 +1218,7 @@ export default function TradePanel({
 
                 {/* Screenshot evidence remains separate from the general Notes field. */}
                 <section>
-                  <h3 className="mb-3 text-[13px] font-medium uppercase tracking-[0.12em] text-zinc-200">{t("Trade Screenshots")}</h3>
+                  <h3 className="mb-3 text-[13px] font-medium uppercase tracking-[0.12em] text-zinc-200"><TradeFieldDragHandle/><EntryFieldActions id="screenshots" label={t("Trade Screenshots")} triggerLabel={<PropertyLabel>{t("Trade Screenshots")}</PropertyLabel>}/><PropertyComment/></h3>
                   <TradeNotesEditor
                     uploadStates={uploadStates}
                     onRetryImage={retryImage}
@@ -1254,7 +1231,9 @@ export default function TradePanel({
                   />
                 </section>
 
-              </div>
+              </TradeFieldList>
+              <div className="mt-4"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error}/></div>
+
                           </fieldset>
             </form>
           </SheetBody>
@@ -1271,12 +1250,13 @@ export default function TradePanel({
                 <Trash2 className="size-3.5" />{t("Delete")}</Button>
             )}
             <div className="ml-auto flex gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={()=>requestExit()}>{t("Cancel")}</Button>
+              <Button type="button" variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={()=>requestExit()}>{t("Cancel")}</Button>
               <Button
                 type="submit"
                 form="trade-form"
                 size="sm"
-                disabled={!mandatoryFieldsReady || isSubmitting || catalog.loading || draft.status === "loading" || Object.values(uploadStates).some(state=>["uploading","optimizing"].includes(state.phase))}
+                className="h-7 px-2.5 text-xs"
+                disabled={!mandatoryFieldsReady || exitReasonSaving || propertySaving || isSubmitting || catalog.loading || draft.status === "loading" || Object.values(uploadStates).some(state=>["uploading","optimizing"].includes(state.phase))}
               >
                 {isSubmitting ? t("Saving…") : t("Save Trade")}
               </Button>
