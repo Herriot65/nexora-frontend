@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp, FileText } from "lucide-react";
 
 import { formatDateTime } from "@/lib/formatters";
+import AssetLabel from "./AssetLabel";
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -70,7 +71,7 @@ export default function TradeJournalEntry({ trade }) {
         </span>
 
         {/* Asset */}
-        <span className="text-sm font-semibold text-zinc-100 w-20 shrink-0">{typeof trade.asset === "object" ? trade.asset?.symbol : trade.asset}</span>
+        <AssetLabel asset={trade.asset} className="w-28 shrink-0 text-sm font-semibold text-zinc-100" />
 
         {/* Setup + session */}
         <span className="flex-1 text-xs text-zinc-500 truncate hidden sm:block">

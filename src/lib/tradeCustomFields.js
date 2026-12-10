@@ -10,3 +10,7 @@ export const CUSTOM_FIELD_TYPES = [
 export function customFieldOptions(text) {
   return [...new Set(text.split(/[\n,]/).map(value=>value.trim()).filter(Boolean))];
 }
+
+export const isExitReasonField = field => field.field_type === 'select' && field.label.trim().toLowerCase() === 'exit reason';
+
+export const sideFieldDirection = field => field.field_type === 'select' ? ({'buy side labels':'BUY','sell side labels':'SELL'}[field.label.trim().toLowerCase()] ?? null) : null;

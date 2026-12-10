@@ -11,22 +11,22 @@ export default function CoachTradePicker({ journalId, timezone, onSelect, onClos
   useLanguage();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [request, setRequest] = useState(null);
   const [retry, setRetry] = useState(0);
+  const requestKey = JSON.stringify([journalId, page, query, retry]);
+  const loading = request?.key !== requestKey;
+  const result = loading ? null : request.result;
+  const error = loading ? "" : request.error;
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError("");
     const timer = setTimeout(async () => {
       try {
         const data = await fetchTrades(journalId, { page, page_size: 20, compact: "1", search: query.trim(), ordering: "-entry_datetime,-id" });
-        if (!cancelled) setResult(Array.isArray(data) ? { results: data, count: data.length } : data);
-      } catch (err) { if (!cancelled) setError(apiError(err)); }
-      finally { if (!cancelled) setLoading(false); }
+        if (!cancelled) setRequest({ key: requestKey, result: Array.isArray(data) ? { results: data, count: data.length } : data, error: "" });
+      } catch (err) { if (!cancelled) setRequest({ key: requestKey, result: null, error: apiError(err) }); }
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [journalId, page, query, retry]);
+  }, [journalId, page, query, requestKey]);
   const rows = result?.results || [];
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="coach-dialog sm:max-w-xl"><DialogHeader><DialogTitle>{t("Choose a trade")}</DialogTitle><DialogDescription>{t("Pick a trade from this journal. Its date, notes, and attachments will be available to your coach.")}</DialogDescription></DialogHeader>
     <label className="relative block"><Search className="absolute left-3 top-3 size-4 text-muted-foreground" /><span className="sr-only">{t("Search trades")}</span><input autoFocus className={`${fieldClass} pl-9`} value={query} onChange={event => { setQuery(event.target.value); setPage(1); }} placeholder={t("Search by instrument or journal notes…")} /></label>

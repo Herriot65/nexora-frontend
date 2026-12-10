@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { preview } from 'vite';
-import { pathToFileURL } from 'node:url';
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+import { chromium } from "./support/browser.mjs";
 const server = await preview({ preview: { host: '127.0.0.1', port: 4198, strictPort: true } });
 let browser;
 const user = { id: 1, email: 'session@example.test', first_name: 'Session', timezone: 'UTC' };

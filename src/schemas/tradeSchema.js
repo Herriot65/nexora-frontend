@@ -8,7 +8,7 @@ const numOrNull = z.preprocess(
 
 export const tradeSchema = z.object({
   asset:                z.string().min(1, "Asset is required"),
-  side:                 z.enum(["BUY", "SELL"], { required_error: "Side is required" }),
+  side:                 z.enum(["BUY", "SELL"], { error: "Side is required" }),
   entry_datetime:       z.string().min(1, "Entry date/time is required").refine(value => !value || !!parseTradeDateTime(value), "Enter a valid date and time"),
   exit_datetime:        z.string().nullable().optional().refine(value => !value || !!parseTradeDateTime(value), "Enter a valid date and time"),
   risk_percent:         numOrNull,

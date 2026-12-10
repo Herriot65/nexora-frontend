@@ -1,5 +1,18 @@
 // English source strings are stable keys; API values and user content stay unchanged.
 export default {
+  "Colors": "Couleurs", "Description": "Description", "Default": "Par défaut",
+  "Gray": "Gris", "Brown": "Marron", "Orange": "Orange", "Yellow": "Jaune",
+  "Green": "Vert", "Blue": "Bleu", "Purple": "Violet", "Pink": "Rose", "Red": "Rouge",
+  "Add a short description…": "Ajouter une courte description…",
+  "Capital conversion info": "Informations sur la conversion du capital",
+
+  "Exit reason": "Motif de sortie",
+  "Outcome / Status": "Résultat / Statut",
+  "Search for an option…": "Rechercher une option…",
+
+  "Manual Exit": "Sortie manuelle",
+  "Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date and PnL are recorded.": "Résultat calculé selon le PnL et le seuil de break-even du journal. Ouvert tant que la date de sortie et le PnL ne sont pas renseignés.",
+
   "Voice input stopped. Please review your draft.": "La saisie vocale s’est arrêtée. Vérifiez votre brouillon.",
   "Transcription took too long. Tap the microphone to try again.": "La transcription a pris trop de temps. Appuyez sur le microphone pour réessayer.",
   "AI Coach": "Coach IA",

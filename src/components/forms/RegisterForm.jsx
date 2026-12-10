@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "../../schemas/registerSchema";
 import { registerUser } from "../../api/auth.api";
 import { useNavigate, Link } from "react-router-dom";
+import LandingLink from "@/components/landing/LandingLink";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -173,8 +174,7 @@ export default function RegisterForm() {
           </p>
 
           <div className="pt-1">
-            <Link
-              to="/"
+            <LandingLink
               className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <svg
@@ -189,7 +189,7 @@ export default function RegisterForm() {
                 strokeLinejoin="round"
               >
                 <path d="m15 18-6-6 6-6" />
-              </svg>{t("Back to home")}</Link>
+              </svg>{t("Back to home")}</LandingLink>
           </div>
         </form>
       </CardContent>

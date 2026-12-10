@@ -1,11 +1,9 @@
 // Built application with a stubbed API; never reads or writes live accounts.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
 import { preview } from "vite";
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE
-  ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright");
+import {chromium} from "./support/browser.mjs";
 const server = await preview({ preview: { host: "127.0.0.1", port: 4199, strictPort: true } });
 const base = "http://127.0.0.1:4199";
 await mkdir("artifacts/theme", { recursive: true });
@@ -15,7 +13,7 @@ try {
     ? { executablePath: process.env.CHROMIUM_PATH } : { channel: "chrome" }) });
   const context = await browser.newContext({ colorScheme: "light" });
   const errors = [];
-  const writes = [];
+  const writes = [];let signedIn=false;
   const user = { id: 1, first_name: "Alice", email: "alice@example.test", timezone: "UTC", theme: "dark" };
   context.on("page", page => page.on("pageerror", error => errors.push(error.message)));
   await context.route("**/api/**", route => {
@@ -23,6 +21,10 @@ try {
     const path = new URL(request.url()).pathname;
     const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type", "access-control-allow-methods": "GET,POST,PATCH,OPTIONS" };
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if(path==="/api/auth/me/"&&!signedIn)return route.fulfill({status:401,json:{detail:"Not authenticated"}});
+    if(path==="/api/auth/refresh/")return route.fulfill({status:401,json:{detail:"Expired"}});
+    if(path==="/api/auth/csrf/")return route.fulfill({json:{csrfToken:"synthetic"}});
+    if(path==="/api/auth/login/")signedIn=true;
     if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method())) writes.push({ path, data: request.postDataJSON() });
     return route.fulfill({ headers, json: path === "/api/auth/login/"
       ? { access: "test-access", refresh: "test-refresh", user }
@@ -93,6 +95,7 @@ try {
     await page.evaluate(language => localStorage.setItem("nexora_language", language), language);
     const name = language === "fr-FR" ? "Thème" : "Theme";
     for (const route of ["/", "/login", "/register", "/dashboard"]) {
+      signedIn = route === "/dashboard";
       await page.goto(`${base}${route}`);
       for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
@@ -135,13 +138,17 @@ try {
   });
   const offline = await blocked.newPage();
   offline.on("pageerror", error => errors.push(error.message));
-  await offline.goto(`${base}/login`);
   await offline.route("**/api/**", route => route.abort());
+  await offline.goto(`${base}/login`);
   await offline.getByRole("button", { name: "Theme", exact: true }).click();
   await offline.getByRole("menuitemradio", { name: "Dark", exact: true }).click();
   await checkTheme("dark", offline);
-  await offline.getByRole("button", { name: "Theme", exact: true }).click();
+  await offline.getByRole("button", { name: "Theme", exact: true }).focus();
+  await offline.keyboard.press("Enter");
   await offline.keyboard.press("Home");
+  await offline.waitForFunction(()=>document.activeElement?.textContent.trim()==="Classic");
+  for(const name of ["3D","Graphite","Light"]){await offline.keyboard.press("ArrowDown");await offline.waitForFunction(name=>document.activeElement?.textContent.trim()===name,name);}
+  assert.equal(await offline.getByRole("menuitemradio",{name:"Light",exact:true}).evaluate(el=>el===document.activeElement),true);
   await offline.keyboard.press("Enter");
   await checkTheme("light", offline);
   await blocked.close();

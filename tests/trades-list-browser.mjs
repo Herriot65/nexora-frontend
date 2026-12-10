@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import {createServer} from "vite";
-import {pathToFileURL} from "node:url";
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:"playwright");
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({define:{"import.meta.env.VITE_USE_MOCK":JSON.stringify("false")},server:{host:"127.0.0.1",port:4182}});await server.listen();let browser;
 try {
  browser=await chromium.launch({headless:true,channel:"chrome",timeout:15000});
@@ -29,8 +28,8 @@ try {
  await page.getByRole("button",{name:"Clear asset search",exact:true}).click();await page.getByText("25 trades",{exact:true}).waitFor();
  await page.getByRole("group",{name:"Trade status"}).getByRole("button",{name:"All",exact:true}).click();await page.getByText("65 trades",{exact:true}).waitFor();
  await page.getByRole("columnheader",{name:/PnL/}).click();
- await page.waitForFunction(()=>document.querySelector("tbody tr td:nth-child(6)")?.textContent?.trim()==="+25");
- assert.match(await page.evaluate(()=>window.__tradeRequests.at(-1).ordering),/^-pnl_r/);
+ await page.waitForFunction(()=>document.querySelector("tbody tr")?.textContent?.includes("+25"));
+ assert.match(await page.evaluate(()=>window.__tradeRequests.at(-1).ordering),/^-display_pnl_r/);
  assert.deepEqual(errors,[]);
  console.log("Trade list checks passed: full-dataset status filters, correct counts/pages, global sorting, debounced requests, preserved input focus and stable table while typing.");
 }finally{await browser?.close();await server.close();}

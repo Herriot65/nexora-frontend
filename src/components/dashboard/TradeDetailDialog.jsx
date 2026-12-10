@@ -15,6 +15,7 @@ import {
   formatR,
   formatTradePeriod,
 } from "@/lib/formatters";
+import AssetLabel from "@/components/journal/AssetLabel";
 import {
   getPnlClass,
   getSideBadgeClass,
@@ -45,7 +46,7 @@ export default function TradeDetailDialog({ trade, open, onOpenChange }) {
       <DialogContent className="max-h-[85vh] overflow-y-auto border-zinc-800 bg-zinc-950 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            {typeof trade.asset === "object" ? trade.asset?.symbol : trade.asset}
+            <AssetLabel asset={trade.asset} />
             <Badge
               variant="outline"
               className={cn(getSideBadgeClass(trade.side))}

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
-import { pathToFileURL } from 'node:url';
 import { mkdir } from 'node:fs/promises';
 import { selectAnalyticsDate } from './date-picker-helpers.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+import { chromium } from "./support/browser.mjs";
 const server = await createServer({ server: { host: '127.0.0.1', port: 4231, strictPort: true } });
 await server.listen();
 let browser;

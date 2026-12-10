@@ -1,8 +1,7 @@
 // Production bundle and real auth provider. No live accounts or API writes.
 import assert from 'node:assert/strict';
 import { preview } from 'vite';
-import { pathToFileURL } from 'node:url';
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+import { chromium } from "./support/browser.mjs";
 const server = await preview({ preview: { host: '127.0.0.1', port: 4198, strictPort: true } });
 let browser;
 try {
@@ -11,7 +10,7 @@ try {
   const errors = [], assets = [], calls = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (request.url().includes('/assets/')) assets.push(request.url()); });
-  let releaseJournals, loginRepliedAt;
+  let releaseJournals, loginRepliedAt, initialProfileCalls = 0;
   const journalsReady = new Promise(resolve => { releaseJournals = resolve; });
   await page.route('**/api/**', async route => {
     const request = route.request(), path = new URL(request.url()).pathname;
@@ -19,6 +18,9 @@ try {
     const reply = (status, json) => route.fulfill({ status, json, headers });
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     calls.push(path);
+    if (path === '/api/auth/csrf/') return reply(200, {csrfToken:'synthetic-csrf'});
+    if (path === '/api/auth/me/') {initialProfileCalls++;return reply(401,{detail:'Not authenticated'});}
+    if (path === '/api/auth/refresh/') return reply(401,{detail:'Expired'});
     if (path === '/api/auth/login/') {
       assert.equal(request.headers().authorization, undefined);
       await reply(200, { access: 'synthetic', refresh: 'synthetic-refresh', user: { id: 1, first_name: 'Fast', email: 'fast@example.test', timezone: 'UTC' } });
@@ -39,7 +41,7 @@ try {
   await page.getByRole('heading', { name: 'Trading accounts', exact: true }).waitFor();
   const renderMs = performance.now() - loginRepliedAt;
   assert.ok(renderMs < 1500, `Login response to dashboard took ${renderMs} ms`);
-  assert.ok(!calls.includes('/api/auth/me/'), 'Login payload should establish the session without a second user fetch');
+  assert.equal(initialProfileCalls,1,'Only the initial session check should fetch the profile; login establishes it from its response');
   assert.ok(!assets.some(url => /\/(Journal-|Coach-|RichNotesInput-)/.test(url)), 'Sign-in must not load journal charts, coach, or editor bundles');
   releaseJournals();
   await page.getByRole('heading', { name: 'Welcome, Fast!', exact: true }).waitFor();

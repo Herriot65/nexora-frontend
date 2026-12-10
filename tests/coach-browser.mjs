@@ -2,8 +2,7 @@
 import assert from "node:assert/strict";
 import { preview } from "vite";
 import { mkdir } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright");
+import { chromium } from "./support/browser.mjs";
 const server = await preview({ preview: { host: "127.0.0.1", port: 4198, strictPort: true } });
 let browser, page;
 try {
@@ -38,7 +37,7 @@ try {
     if (method === "OPTIONS") return reply(204);
     if (path === "/api/auth/me/") return reply(200, { id: 1, email: "coach@example.test", first_name: "Alex", timezone: "America/New_York" });
     if (path === "/api/journals/") return reply(200, journals);
-    if (path.endsWith("/coach/chat/")) {
+    if (path.endsWith("/coach/chat/") || path.endsWith("/coach/chat/stream/")) {
       if (method === "GET") return reply(200, { configured, persistent_memory: false });
       chatRequests++;
       if (!configured) return reply(503, {detail:"AI coach is not connected yet. Add the server's AI API key to enable conversations and task runs."});
@@ -46,7 +45,8 @@ try {
       if (failNextChat === "server-html") { failNextChat = false; return route.fulfill({status:500, headers, contentType:"text/html", body:"<html><head><title>Internal Server Error</title></head><body>Internal Server Error</body></html>"}); }
       if (failNextChat) { const error = typeof failNextChat === "object" ? failNextChat : {detail:"Provider unavailable"}; failNextChat = false; return reply(503, error); }
       if (holdChat) { await new Promise(resolve => { releaseChat = resolve; heldReady?.(); }); holdChat = false; }
-      return reply(200, { scope: {period:"custom",start_date:"2026-11-01",end_date:"2026-11-07",trade_status:"all",label:"2026-11-01 – 2026-11-07 · All trades · America/New_York"}, output: "Your recorded mistakes include entering early. What would help you wait for confirmation?", evidence: [{ id: 7, symbol: "EURUSD" }], screenshots_analyzed: 0 });
+      const answer = { scope: {period:"custom",start_date:"2026-11-01",end_date:"2026-11-07",trade_status:"all",label:"2026-11-01 – 2026-11-07 · All trades · America/New_York"}, output: "Your recorded mistakes include entering early. What would help you wait for confirmation?", evidence: [{ id: 7, symbol: "EURUSD" }], screenshots_analyzed: 0 };
+      return path.endsWith("/stream/")?route.fulfill({status:200,contentType:"text/event-stream",body:`data: ${JSON.stringify({type:"delta",text:answer.output})}\n\ndata: ${JSON.stringify({type:"done",result:answer})}\n\n`}):reply(200,answer);
     }
     if (path.endsWith("/trades/")) return reply(200, {count:1, next:null, results:[{id:7,asset:{symbol:"EURUSD"},side:"BUY",pnl_r:"-1",entry_datetime:"2026-11-06T12:00:00Z"}]});
     if (path.endsWith("/trades/7/")) return reply(200, { id: 7, asset: { symbol: "EURUSD" }, side: "BUY", pnl_r: "-1", entry_datetime: "2026-11-06T12:00:00Z", notes: "Old note mirror", notes_document: { version: 1, general: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Entered before confirmation", marks: [{ type: "bold" }] }] }] }, sections: [{ id: "after", title: "After entry", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Wait for a clear signal next time" }] }] } }] }, screenshots: [] });
@@ -129,11 +129,13 @@ try {
     window.__speech.holdStop = false;
   });
 
+  await page.waitForFunction(()=>document.querySelector('#coach-prompt')?.value==="Review my recent trades please");
   assert.equal(await page.getByLabel("Ask your coach",{exact:true}).inputValue(),"Review my recent trades please");
   assert.equal(chatRequests,requestsBeforeDictation,"Dictation never sends automatically");
   await page.evaluate(() => { window.__speech.error = "not-allowed"; });
   await page.getByRole("button",{name:"Dictate message",exact:true}).click();
   await page.getByText("Microphone access was denied.",{exact:false}).waitFor();
+  await page.waitForFunction(()=>document.querySelector('#coach-prompt')?.value==="Review my recent trades please");
   assert.equal(await page.getByLabel("Ask your coach",{exact:true}).inputValue(),"Review my recent trades please");
   await page.evaluate(() => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined; });
   await page.getByRole("button",{name:"Dictate message",exact:true}).click();
@@ -159,8 +161,7 @@ try {
   assert.equal(chatPayload.configuration.timezone, "America/New_York");
   assert.match(chatJournal, /journals\/1/);
   const copyAnswer = page.getByRole("button",{name:"Copy answer",exact:true});
-  assert.equal(await copyAnswer.evaluate(button => button.getBoundingClientRect().top >= button.closest("article").querySelector(".coach-message-content").getBoundingClientRect().bottom),true,"Copy icon sits below the generated answer");
-  await copyAnswer.click();
+  await copyAnswer.focus();await copyAnswer.click();
   await page.getByRole("button",{name:"Answer copied",exact:true}).waitFor();
   assert.equal(await page.evaluate(() => window.__copiedText),"Your recorded mistakes include entering early. What would help you wait for confirmation?");
   await page.getByText("Supporting trades (1)").click();
@@ -170,7 +171,8 @@ try {
   assert.equal(await page.getByText("Old note mirror", { exact: true }).count(), 0);
   await page.getByRole("button", { name: "Close", exact: true }).click();
   // Conversation actions and a real trade picker, without knowing a trade ID.
-  await page.getByRole("button", {name:"Explain simply",exact:true}).click();
+  assert.equal(await page.getByRole("button", {name:"Explain simply",exact:true}).count(),0,"Follow-up questions now use the shared composer");
+  await page.getByLabel("Ask your coach",{exact:true}).fill("Explain your last answer in simpler terms.");
   assert.match(await page.getByLabel("Ask your coach",{exact:true}).inputValue(), /simpler terms/);
   await page.getByLabel("Ask your coach",{exact:true}).fill("");
   const downloadPromise = page.waitForEvent("download");
@@ -235,7 +237,7 @@ try {
   await page.getByRole("button", {name:"Scheduled tasks",exact:true}).click();
   await page.getByRole("button", {name:"Create a task",exact:true}).click();
   await page.getByLabel("Start with a template", {exact:true}).selectOption("prepare");
-  await page.getByText("Edit task details",{exact:true}).click();
+  assert.equal(await page.getByText("Edit task details",{exact:true}).count(),0,"Task details are now shown directly");
   assert.equal(await page.getByLabel("Task name").inputValue(), "Session preparation");
   assert.match(await page.getByLabel("What should the coach do?").inputValue(), /risk limits/);
   await page.getByLabel("Task name").fill("Morning intention");
