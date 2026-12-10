@@ -1,9 +1,8 @@
 // Built frontend with API stubs only; no live accounts or data are changed.
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
 import {preview} from 'vite';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+import { chromium } from "./support/browser.mjs";
 const origin='http://127.0.0.1:4186';
 const server=await preview({preview:{host:'127.0.0.1',port:4186,strictPort:true}});
 let browser;

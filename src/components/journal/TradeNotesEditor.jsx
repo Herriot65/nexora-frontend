@@ -1,7 +1,7 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { ImagePlus, Plus, X, Maximize2, Minimize2 } from "lucide-react";
+import { ImagePlus, Plus, X } from "lucide-react";
 import { RichNotesScope } from "@/components/notes/richNotesScope";
 import RichNotesEditor from "@/components/notes/RichNotesEditor";
 import { documentFromText } from "@/lib/noteDocument";
@@ -171,7 +171,7 @@ function NoteSection({
 
 // ─── Editor ───────────────────────────────────────────────────────────────────
 
-export default function TradeNotesEditor({ sections, onChange, onDeleteImage, onToggleWide, wide = false, uploadStates={},onRetryImage,readOnly=false }) {
+export default function TradeNotesEditor({ sections, onChange, onDeleteImage, uploadStates={},onRetryImage,readOnly=false }) {
   useLanguage();
   const [editingId,   setEditingId]   = useState(null);
   const [lightboxSrc, setLightboxSrc] = useState(null);
@@ -268,12 +268,6 @@ export default function TradeNotesEditor({ sections, onChange, onDeleteImage, on
 
   return (
     <div data-notes-editor>
-      <div className="mb-3 hidden items-center justify-end md:flex">
-        {onToggleWide && <button type="button" aria-pressed={wide} onClick={onToggleWide} className="hidden min-h-10 shrink-0 items-center gap-2 rounded-md border border-border px-3 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground md:flex">
-          {wide ? <Minimize2 aria-hidden="true" className="size-3.5"/> : <Maximize2 aria-hidden="true" className="size-3.5"/>}
-          {wide ? t("Standard width") : t("Wide review")}
-        </button>}
-      </div>
       <div ref={editorRef} className="space-y-4">
         {sections.map((s) => (
           <NoteSection

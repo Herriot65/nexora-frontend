@@ -7,6 +7,7 @@ import { deriveStatus } from "@/lib/deriveStatus";
 import { tradeAmount, riskDisplayAmount, formatValue } from "@/lib/analytics";
 import { zonedDate } from "@/lib/timezone";
 import { useAuth } from "@/auth/useAuth";
+import AssetLabel from "./AssetLabel";
 
 // ─── Column definitions ───────────────────────────────────────────────────────
 
@@ -436,7 +437,7 @@ export default memo(function TradeTable({
               >
                 {v.asset && (
                   <td className="px-3 py-3.5 text-sm font-semibold text-zinc-100">
-                    {typeof trade.asset === "object" ? trade.asset?.symbol : trade.asset}
+                    <AssetLabel asset={trade.asset} />
                   </td>
                 )}
                 {v.entryDate && (
@@ -471,16 +472,9 @@ export default memo(function TradeTable({
                 )}
                 {v.riskPercent && (
                   <td className="px-3 py-3.5 text-xs tabular-nums text-zinc-400">
-                    <span>
-                      {formatValue(riskDisplayAmount(trade, displayUnit), displayUnit, {
-                        signed: false,
-                      })}
-                    </span>
-                    {displayUnit === "R" && riskDisplayAmount(trade, "USD") !== null && (
-                      <span className="ml-1 text-[10px] text-zinc-600">
-                        · {formatValue(riskDisplayAmount(trade, "USD"), "USD", { signed: false })}
-                      </span>
-                    )}
+                    {formatValue(riskDisplayAmount(trade, displayUnit), displayUnit, {
+                      signed: false,
+                    })}
                   </td>
                 )}
                 {v.pnl && (

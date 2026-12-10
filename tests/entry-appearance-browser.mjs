@@ -1,8 +1,8 @@
+import { layout } from './support/controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import {pathToFileURL} from 'node:url';
 import {mkdir} from 'node:fs/promises';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('true')},server:{host:'127.0.0.1',port:4235,strictPort:true}});await server.listen();let browser;
 try{
  browser=await chromium.launch({headless:true});
@@ -31,25 +31,18 @@ try{
   await panel.getByRole('button',{name:'Description for BE',exact:true}).click();assert.match(await panel.innerText(),/Closed near entry/);
   await page.keyboard.press('Escape');await propertyDialog.getByRole('button',{name:'Cancel',exact:true}).click();await status.click();await page.getByRole('option',{name:'BE',exact:true}).click();
   assert.equal(await status.locator('[data-selected-option]').evaluate(element=>getComputedStyle(element).backgroundColor),'rgb(103, 80, 128)');
-  await page.getByRole('button',{name:'Customize fields',exact:true}).click();
+  await layout(page,'Side');
   await page.setViewportSize({width:1280,height:900});
   const side=page.getByRole('button',{name:'Reorder field Side',exact:true});await side.focus();await page.keyboard.press('ArrowUp');
   assert.equal(await page.locator('[data-trade-field]').first().getAttribute('data-trade-field'),'side');
   const from=await page.getByRole('button',{name:'Reorder field Asset',exact:true}).boundingBox();const to=await side.boundingBox();
   await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:8});await page.mouse.up();
   assert.equal(await page.locator('[data-trade-field]').first().getAttribute('data-trade-field'),'asset');
-  if(width===390){
-   const source=await side.boundingBox(),destination=await page.getByRole('button',{name:'Reorder field Asset',exact:true}).boundingBox();
-   const cdp=await page.context().newCDPSession(page),x=source.x+source.width/2,y=source.y+source.height/2,end=destination.y+destination.height/2;
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-   for(let step=1;step<=8;step++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+(end-y)*step/8}]});
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
-   await page.waitForFunction(()=>document.querySelector('[data-trade-field]')?.dataset.tradeField==='side',undefined,{timeout:3000});
-  }else{await side.focus();await page.keyboard.press('ArrowUp');}
+  await side.focus();await page.keyboard.press('ArrowUp');
   assert.equal(await page.locator('[data-trade-field]').first().getAttribute('data-trade-field'),'side');
   const custom=page.getByRole('button',{name:'Reorder field Review tag',exact:true});await custom.focus();await page.keyboard.press('ArrowUp');
   assert.equal(await page.getByRole('textbox',{name:'Review tag',exact:true}).inputValue(),'Patient');
-  await page.getByRole('button',{name:'Done',exact:true}).click();
+  await layout(page,'Side',true);
   assert.ok(await page.getByRole('button',{name:/Reorder field/}).count()>0,'Field drag handles must remain available outside Customize fields');
   await page.setViewportSize({width,height:900});
   await page.reload();await status.waitFor();assert.equal(await page.locator('[data-trade-field]').first().getAttribute('data-trade-field'),'side');

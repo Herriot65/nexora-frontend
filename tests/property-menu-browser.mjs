@@ -1,7 +1,7 @@
+import { layout } from './support/controls.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import {pathToFileURL} from 'node:url';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('true')},server:{host:'127.0.0.1',port:4238,strictPort:true}});await server.listen();let browser;
 try{
  browser=await chromium.launch({headless:true});
@@ -21,7 +21,7 @@ try{
   popup=await menu('Side');await popup.getByRole('menuitem',{name:'Duplicate property',exact:true}).click();await page.getByRole('combobox',{name:'Side copy',exact:true}).waitFor();assert.match(await page.getByRole('combobox',{name:'Side copy',exact:true}).innerText(),/BUY/);assert.equal(await page.getByRole('combobox',{name:'Side copy',exact:true}).locator('[data-selected-option]').evaluate(element=>getComputedStyle(element).backgroundColor),'rgb(52, 95, 135)');
   popup=await menu('Side copy');await popup.getByRole('menuitem',{name:'Property visibility: Hide',exact:true}).click();assert.equal(await page.getByRole('combobox',{name:'Side copy',exact:true}).count(),0);
   popup=await menu('Side');await popup.getByRole('menuitem',{name:'Customize layout',exact:true}).click();await page.getByRole('button',{name:'Property settings for Side',exact:true}).waitFor();
-  popup=await menu('Side copy');await popup.getByRole('menuitem',{name:'Property visibility: Show',exact:true}).click();await page.getByRole('button',{name:'Done',exact:true}).click();
+  popup=await menu('Side copy');await popup.getByRole('menuitem',{name:'Property visibility: Show',exact:true}).click();await layout(page,'Side',true);
   await page.getByRole('button',{name:'Add custom field',exact:true}).click();await page.getByLabel('Field name',{exact:true}).fill('Market');await page.getByRole('combobox',{name:'Field type',exact:true}).click();await page.getByRole('option',{name:'Dropdown',exact:true}).click();await page.getByLabel('Options',{exact:true}).fill('Trending\nRanging');await page.getByRole('button',{name:'Add field',exact:true}).click();
   await page.getByRole('combobox',{name:'Market',exact:true}).click();assert.ok(await page.getByRole('dialog',{name:'Market options',exact:true}).getByRole('button',{name:/Actions for/}).count()>0,'Option actions must also remain available beside the dropdown items');await page.getByRole('option',{name:'Trending',exact:true}).click();
   popup=await menu('Market');await popup.getByRole('menuitem',{name:'Edit property',exact:true}).click();dialog=page.getByRole('dialog',{name:'Edit property',exact:true});await dialog.getByRole('combobox',{name:'Dropdown options',exact:true}).click();options=page.getByRole('dialog',{name:'Dropdown options options',exact:true});await options.getByRole('button',{name:'Actions for Trending',exact:true}).click();await options.getByRole('textbox',{name:'Option name',exact:true}).fill('Strong trend');await options.getByRole('button',{name:'Save',exact:true}).click();await page.keyboard.press('Escape');await dialog.getByRole('button',{name:'Cancel',exact:true}).click();

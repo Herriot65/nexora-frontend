@@ -38,6 +38,7 @@ let stored = {
   id: 1,
   asset: { id: 1, symbol: "EURUSD" },
   side: "BUY",
+  risk_percent: 1,
   entry_datetime: "2026-11-03T10:45:32.123Z",
   exit_datetime: "2026-11-03T11:30:00Z",
   reference_timeframe: "D1",
@@ -60,7 +61,7 @@ window.__uploadAttempts=[];window.__uploadedFileSizes=[];
 window.__uploadedImages = [];
 window.__definitionWrites = 0;
 api.defaults.adapter = async (config) => {
-  const reply = (data) => ({ data, status: 200, statusText: "OK", headers: {}, config });
+  const reply = (data) => ({ data, status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config });
   if(config.url.includes('/drafts/')) {
     if(!new URLSearchParams(location.search).has('cloud')){const error=new Error('Cloud offline in this fixture');error.response={status:503};throw error;}
     const response=await fetch('/__cloud'+config.url,{method:config.method.toUpperCase(),body:config.method==='get'?undefined:config.data,headers:config.data instanceof FormData?undefined:{'Content-Type':'application/json'}});
@@ -225,7 +226,7 @@ function App() {
   );
 }
 function AccountFixture({children}) {
- const [user, setUser] = useState(() => ({id:42,entry_configuration:JSON.parse(localStorage.getItem('fixture-account-configuration') || '{}')}));
+ const [user, setUser] = useState(() => ({id:42,email:"fixture@example.test",entry_configuration:JSON.parse(localStorage.getItem('fixture-account-configuration') || '{}')}));
  if (!new URLSearchParams(location.search).has('account')) return children;
  return <AuthContext.Provider value={{user,updatePreferences:async payload => {
   window.__configurationPayload = payload;

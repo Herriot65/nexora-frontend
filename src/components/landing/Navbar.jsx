@@ -8,6 +8,7 @@ import { useAuth } from "@/auth/useAuth";
 import { navLinks } from "./landingData";
 import LanguageSelector from "@/components/layout/LanguageSelector";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import LandingLink from "./LandingLink";
 export default function Navbar() {
   useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -18,35 +19,41 @@ export default function Navbar() {
         aria-label={t("Main navigation")}
         className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-2 px-4 sm:px-8"
       >
-        <Link to="/" className="flex items-center gap-2.5" aria-label={t("Nexora home")}>
+        <LandingLink className="flex items-center gap-2.5" aria-label={t("Nexora home")}>
           <img src="/nexora.png" alt="" className="size-9 rounded-lg" />
           <span className="hidden text-[22px] font-semibold tracking-[-0.055em] min-[480px]:inline">
             nexora<span className="text-primary">.</span>
           </span>
-        </Link>
-        <div className="hidden items-center gap-8 xl:flex">
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-[12px] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {t(link.label)}
-            </a>
-          ))}
-        </div>
-        <div className="hidden items-center gap-3 xl:flex">
-          {!loading && !user && (
-            <Button asChild variant="ghost">
-              <Link to="/login">{t("Log in")}</Link>
+        </LandingLink>
+        <div className="hidden items-center gap-7 xl:flex">
+          <div className="flex items-center gap-8">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-[12px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t(link.label)}
+              </a>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <LanguageSelector />
+            <ThemeToggle />
+          </div>
+          <div className="flex items-center gap-3">
+            {!loading && !user && (
+              <Button asChild variant="ghost">
+                <Link to="/login">{t("Log in")}</Link>
+              </Button>
+            )}
+            <Button asChild>
+              <Link to={user ? "/dashboard" : "/register"}>{user ? t("Dashboard") : t("Get started")}<ArrowUpRight />
+              </Link>
             </Button>
-          )}
-          <Button asChild>
-            <Link to={user ? "/dashboard" : "/register"}>{user ? t("Dashboard") : t("Get started")}<ArrowUpRight />
-            </Link>
-          </Button>
+          </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 xl:hidden">
           <LanguageSelector />
           <ThemeToggle />
           <Button

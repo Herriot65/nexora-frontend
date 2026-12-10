@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {createServer} from 'vite';
-import {pathToFileURL} from 'node:url';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({define:{"import.meta.env.VITE_USE_MOCK":JSON.stringify("true")},server:{host:'127.0.0.1',port:4230,strictPort:true}});
 await server.listen();let browser;
 try {
@@ -11,7 +10,7 @@ try {
   const page=await browser.newPage({viewport:{width,height:900}});
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4230/tests/trade-form.html?custom=1');
-  await page.getByRole('button',{name:'Customize fields',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Customize fields',exact:true}).count(),0);
   assert.equal(await page.getByRole('heading',{name:'Execution',exact:true}).count(),0);
   await page.getByRole('button',{name:'Add custom field',exact:true}).click();
   assert.equal(await page.getByRole('combobox',{name:'Section',exact:true}).count(),0);
@@ -33,7 +32,7 @@ try {
   await mkdir('/workspace/scratch/mobile-entry-preview',{recursive:true});
   await page.locator('.trade-panel-body').evaluate(el=>{el.scrollTop=0;});
   await page.screenshot({path:`/workspace/scratch/mobile-entry-preview/inline-${width}.png`});
-  await page.getByRole('button',{name:'Customize fields',exact:true}).click();
+
   await page.getByRole('button',{name:'Property settings for Market condition',exact:true}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.setViewportSize({width:1280,height:900});

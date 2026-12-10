@@ -49,7 +49,7 @@ api.defaults.adapter = async (config) => {
     data: detailId
       ? { ...rows.find(row => String(row.id) === detailId), notes: "Full notes loaded on demand", screenshots: [] }
       : { results: rows.map(row => ({...row, analytics_only: true})), count: rows.length },
-    status: 200, statusText: "OK", headers: {}, config,
+    status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config,
   };
 };
 const journal = {

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import {pathToFileURL} from 'node:url';
 import {mkdir} from 'node:fs/promises';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({server:{host:'127.0.0.1',port:4218,strictPort:true}});await server.listen();let browser;
 try {
  browser=await chromium.launch({headless:true,channel:'chrome'});
@@ -20,7 +19,7 @@ try {
   }
   element.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,clipboardData:data}));
  });
- await before.locator('[data-trade-image]').nth(2).waitFor();
+ await before.locator('[data-trade-image]').nth(2).waitFor();await before.locator('[data-trade-image] img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
  const option=name=>page.getByRole('button',{name:'Image options for '+name,exact:true});
  async function width(name,value){await option(name).click();await page.getByRole('slider',{name:'Width of '+name,exact:true}).fill(String(value));await page.keyboard.press('Escape');}
  async function move(name,target,placement,keyboard=false){if(keyboard){await option(name).focus();await page.keyboard.press('Enter');}else await option(name).click();await page.getByRole('combobox',{name:'Move to',exact:true}).selectOption({label:target});if(placement)await page.getByRole('combobox',{name:'Placement',exact:true}).selectOption(placement);if(keyboard){await page.getByRole('button',{name:'Move image',exact:true}).focus();await page.keyboard.press('Enter');}else await page.getByRole('button',{name:'Move image',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-slot="popover-content"]'));}
@@ -29,15 +28,24 @@ try {
  async function drag(source,target,placement){
   const sourceSection=page.locator(`[data-note-section="${source.section}"]`),targetSection=page.locator(`[data-note-section="${target.section}"]`);
   const sourceFigure=sourceSection.locator('[data-trade-image]').filter({has:page.getByRole('img',{name:source.name,exact:true})});
-  const sourceButton=sourceFigure.getByRole('button',{name:'Image options for '+source.name,exact:true});await sourceButton.scrollIntoViewIfNeeded();const start=await sourceButton.boundingBox();
+  const sourceButton=sourceFigure.getByRole('button',{name:'Image options for '+source.name,exact:true});await sourceButton.evaluate(el=>el.scrollIntoView({block:'center'}));const start=await sourceButton.boundingBox();
   await page.mouse.move(start.x+start.width/2,start.y+start.height/2);await page.mouse.down();await page.mouse.move(start.x+start.width/2+9,start.y+start.height/2,{steps:3});
   const targetFigure=targetSection.locator('[data-trade-image]').filter({has:page.getByRole('img',{name:target.name,exact:true})});
-  const zone=targetFigure.locator(`[data-image-drop][data-placement="${placement}"]`);await zone.waitFor();const end=await zone.boundingBox();
-  await page.mouse.move(end.x+end.width/2,end.y+end.height/2,{steps:10});await page.mouse.up();await page.waitForFunction(()=>!document.querySelector('[data-image-drop]'));
+  const zone=targetFigure.locator(`[data-image-drop][data-placement="${placement}"]`);await zone.waitFor();
+  let ready=false;
+  for(let attempt=0;attempt<12;attempt++){
+   const end=await zone.boundingBox();const x=end.x+end.width/2,y=end.y+end.height/2;
+   await page.mouse.move(x,y,{steps:10});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   ready=await zone.evaluate((element,{x,y})=>element.dataset.active==='true'&&document.elementFromPoint(x,y)?.closest('[data-image-drop]')===element,{x,y});
+   if(ready)break;
+  }
+  assert.equal(ready,true,'Pointer must be over the active requested drop zone before releasing');
+  await page.mouse.up();await page.waitForFunction(()=>!document.querySelector('[data-image-drop]'));
+
  }
  for(const name of ['alpha.png','beta.png','gamma.png'])await width(name,30);
  await drag({section:'before',name:'gamma.png'},{section:'before',name:'alpha.png'},'below');
- let figures=before.locator('[data-trade-image]');let a=await figures.nth(0).boundingBox(),c=await figures.nth(2).boundingBox();assert.ok(c.y>a.y+a.height,'Below creates a separate row even when images would fit beside each other');
+ await page.waitForFunction(()=>{const es=[...document.querySelectorAll('[data-note-section="before"] [data-trade-image]')];return es[2]?.getBoundingClientRect().y>es[0]?.getBoundingClientRect().bottom;});let figures=before.locator('[data-trade-image]');let a=await figures.nth(0).boundingBox(),c=await figures.nth(2).boundingBox();assert.ok(c.y>a.y+a.height,'Below creates a separate row even when images would fit beside each other');
  await drag({section:'before',name:'gamma.png'},{section:'before',name:'beta.png'},'right');
  a=await figures.nth(0).boundingBox();c=await figures.nth(2).boundingBox();assert.ok(Math.abs(c.y-a.y)<1,'Right places the image beside its target');
  await drag({section:'before',name:'beta.png'},{section:'before',name:'alpha.png'},'left');assert.deepEqual(await names(before),['beta.png','alpha.png','gamma.png']);

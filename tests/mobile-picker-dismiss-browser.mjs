@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import {pathToFileURL} from 'node:url';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('true')},server:{host:'127.0.0.1',port:4242,strictPort:true}});await server.listen();let browser;
 try{
  browser=await chromium.launch({headless:true});
@@ -28,8 +27,8 @@ try{
    assert.equal(await page.getByText('Optional screenshots and commentary for before, during, and after your trade.',{exact:true}).count(),0);
    if(width===390)await page.screenshot({path:'/workspace/scratch/mobile-entry-preview/full-width-calendar.png'});
    assert.equal(await calendar.locator('.rdp-month_grid').count(),1);await calendar.getByRole('button',{name:'Now',exact:true}).click();
-   await calendar.getByRole('combobox',{name:`${label} hour`,exact:true}).click();await page.getByRole('option',{name:'12',exact:true}).click();
-   await calendar.getByRole('combobox',{name:`${label} minute`,exact:true}).click();await page.getByRole('option',{name:'30',exact:true}).click();
+   await calendar.getByRole('textbox',{name:`${label} hour`,exact:true}).fill('12');await calendar.getByRole('textbox',{name:`${label} hour`,exact:true}).press('Tab');
+   await calendar.getByRole('textbox',{name:`${label} minute`,exact:true}).fill('30');await calendar.getByRole('textbox',{name:`${label} minute`,exact:true}).press('Tab');
    if(width<640){await pull(calendar.locator('[data-sheet-grabber]'),110);await calendar.waitFor({state:'hidden'});}else await calendar.getByRole('button',{name:'Done',exact:true}).click();
    assert.match(await page.getByRole('button',{name:label,exact:true}).innerText(),/12:30/);
   }

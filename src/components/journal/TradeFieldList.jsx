@@ -1,4 +1,4 @@
-import { Children, isValidElement, useRef, useState, useEffect, useLayoutEffect } from 'react';
+import { Children, Fragment, isValidElement, useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { useDropdownOrder } from '@/hooks/useDropdownOrder';
 import { FieldReorderContext } from './fieldReorderContext';
 import TradeCustomFields from './TradeCustomFields';
@@ -8,7 +8,7 @@ import { useOptionAppearance } from '@/hooks/useOptionAppearance';
 import { isExitReasonField } from '@/lib/tradeCustomFields';
 
 // Flatten the old form groups into stable, independently reorderable React slots.
-export default function TradeFieldList({children,propertyType,active,customFields,values,onCustomValue,onCustomize,onPendingChange}){
+export default function TradeFieldList({children,propertyType,active,customFields,values,onCustomValue,onCustomize,onPendingChange,beforeNotes}){
  const {order,saveOrder}=useDropdownOrder('__trade_fields__');
  const {metadata,setOption,copyAppearance}=useOptionAppearance('__properties__');
  const optionRegistry=useRef(new Map());
@@ -97,6 +97,6 @@ export default function TradeFieldList({children,propertyType,active,customField
   onKeyDown:event=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();event.stopPropagation();const index=fields.findIndex(item=>item.id===field.id),next=fields[index+(['ArrowDown','ArrowRight'].includes(event.key)?1:-1)];if(next)move(field.id,next.id);}},
  };}
  return <><span className="sr-only" role="status" aria-live="polite">{announcement}</span><div ref={listRef} className="trade-field-list">
-  {fields.filter(field=>active||!metadata[field.id]?.hidden).map(field=><FieldReorderContext.Provider key={field.id} value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider>)}
+  {fields.filter(field=>active||!metadata[field.id]?.hidden).map(field=><Fragment key={field.id}>{field.id==='notes'&&beforeNotes}<FieldReorderContext.Provider value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider></Fragment>)}
  </div>{active&&restore.length>0&&<div className="mt-4 space-y-2">{restore.map((node,index)=><div key={node.props.section??index}>{node}</div>)}</div>}</>;
 }

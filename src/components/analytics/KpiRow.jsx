@@ -10,17 +10,17 @@ function valueTone(value) {
 }
 
 const DEFINITIONS = {
-  "Avg win": "Gross profit divided by winning trades.",
-  "Avg loss": "Gross loss divided by losing trades.",
-  "Win streak": "Longest consecutive run of winning trades. Break-even trades neither extend nor break a streak.",
-  "Loss streak": "Longest consecutive run of losing trades. Break-even trades neither extend nor break a streak.",
-  "Net result": "Sum of all closed trade results in the active filters.",
-  "Closed trades": "Number of completed trades in the selected period.",
-  "Win rate": "Percentage of closed trades that closed in profit.",
-  "Profit factor": "Gross profit divided by the absolute gross loss.",
-  Expectancy: "Net result divided by the number of closed trades.",
-  "Payoff ratio": "Average win divided by the absolute average loss.",
-  "Max drawdown": "Largest decline from an equity peak, including the initial zero baseline.",
+  "Avg win": "The average profit across your winning trades.",
+  "Avg loss": "The average loss across your losing trades.",
+  "Win streak": "The most winning trades you had in a row.",
+  "Loss streak": "The most losing trades you had in a row.",
+  "Net result": "Your total result from completed trades in the current view.",
+  "Closed trades": "The number of trades completed in this period.",
+  "Win rate": "The share of completed trades that were profitable.",
+  "Profit factor": "Shows whether your gains outweigh your losses. Higher values mean stronger performance.",
+  Expectancy: "Your average result per completed trade.",
+  "Payoff ratio": "Shows how your average win compares with your average loss.",
+  "Max drawdown": "The steepest fall in your results from a previous peak.",
 };
 function KpiCard({ label, value, detail, tone = "text-ink" }) {
   useLanguage();
@@ -38,7 +38,7 @@ function KpiCard({ label, value, detail, tone = "text-ink" }) {
       >
         {value}
       </p>
-      <p className="mt-2 text-[12px] leading-5 text-ink-muted">{t(detail)}</p>
+      {detail && <p className="mt-2 text-[12px] leading-5 text-ink-muted">{t(detail)}</p>}
     </div>
   );
 }
@@ -77,13 +77,13 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
     {
       label: overview ? "Profit factor" : "Payoff ratio",
       value: formatRatio(overview ? summary?.profitFactor : summary?.payoff),
-      detail: overview ? "gross profit ÷ gross loss" : "avg win ÷ avg loss",
+      detail: "",
       tone: "text-ink",
     },
     {
       label: "Max drawdown",
       value: formatValue(summary?.maxDrawdown, unit),
-      detail: `Recovery factor ${formatRatio(summary?.recoveryFactor, 1)}`,
+      detail: "",
       tone: "text-loss",
     },
   ];
@@ -91,7 +91,7 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
   const overviewHero = [
     {...hero[0], detail: "From closed trades"},
     hero[1],
-    {...hero[3], detail: "Peak-to-trough decline"},
+    hero[3],
     {label: "Closed trades", value: String(summary?.closedCount ?? 0), detail: "In the selected period", tone: "text-ink"},
   ];
 
@@ -111,13 +111,13 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
     {
       label: "Win streak",
       value: String(summary?.maxWinStreak ?? 0),
-      detail: `avg ${formatRatio(summary?.avgWinStreak, 1)}`,
+      detail: "",
       tone: "text-ink",
     },
     {
       label: "Loss streak",
       value: String(summary?.maxLossStreak ?? 0),
-      detail: `avg ${formatRatio(summary?.avgLossStreak, 1)}`,
+      detail: "",
       tone: "text-ink",
     },
   ];

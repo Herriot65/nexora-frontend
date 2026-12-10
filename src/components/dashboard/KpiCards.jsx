@@ -25,12 +25,12 @@ import InfoTip from "@/components/ui/InfoTip";
 import ErrorMessage from "./ErrorMessage";
 
 const DEFINITIONS = {
-  total_trades: "Total number of trades recorded in this journal.",
-  win_rate: "Percentage of closed trades that closed in profit.",
-  total_r: "Net R-multiple across all closed trades. Each unit of R equals your initial risk per trade.",
-  profit_factor: "Gross profit divided by the absolute gross loss.",
-  max_drawdown_r: "Deepest peak-to-trough decline in cumulative R. Measures worst-case loss from an equity high.",
-  average_r: "Average R-multiple per closed trade (Total R ÷ closed trades).",
+  total_trades: "The number of trades in this journal.",
+  win_rate: "The share of completed trades that were profitable.",
+  total_r: "Your total result, shown in units of your initial risk.",
+  profit_factor: "Shows whether your gains outweigh your losses. Above 1 means your gains are larger.",
+  max_drawdown_r: "The steepest fall in your results from a previous peak.",
+  average_r: "Your average result per completed trade, shown in units of risk.",
 };
 
 const KPI_CONFIG = [

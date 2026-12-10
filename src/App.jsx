@@ -7,8 +7,9 @@ import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import GuestRoute from "./auth/GuestRoute";
+import { preloadLandingPage } from "@/lib/landingPage";
 
-const Landing = lazy(() => import("./pages/Landing"));
+const Landing = lazy(preloadLandingPage);
 const Register = lazy(() => import("./pages/Register"));
 const Coach = lazy(() => import("./pages/Coach"));
 const Journal = lazy(() => import("./pages/Journal"));

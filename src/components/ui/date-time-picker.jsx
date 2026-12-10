@@ -3,8 +3,9 @@ import { getLanguage, translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
-import { CalendarDays, Clock3 } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { Clock3 } from "lucide-react";
+import { Popover, PopoverTrigger } from "./popover";
+import AnchoredPickerContent from "./anchored-picker-content";
 import { Dialog, DialogTrigger } from "./dialog";
 import MobilePickerContent from "./mobile-picker-content";
 import SelectField from "./select-field";
@@ -14,8 +15,12 @@ import "react-day-picker/style.css";
 import "./date-time-picker.css";
 import { getUserTimezone } from "@/lib/timezone";
 
-const HOURS=Array.from({length:24},(_,i)=>String(i).padStart(2,"0"));
-const MINUTES=Array.from({length:60},(_,i)=>String(i).padStart(2,"0"));
+
+
+function TimeInput({value, max, label, onCommit}) {
+  const [draft, setDraft] = useState(null);
+  return <input aria-label={label} type="text" inputMode="numeric" maxLength={2} value={draft ?? value} onFocus={event=>{setDraft(value);event.target.select();}} onChange={event=>{const next=event.target.value;if(/^\d{0,2}$/.test(next)&&Number(next)<=max)setDraft(next);}} onBlur={()=>{const next=String(Number(draft ?? value)||0).padStart(2,"0");setDraft(null);onCommit(next);}} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();event.currentTarget.blur();}}} className="h-9 w-full min-w-0 rounded-lg border border-zinc-800 bg-transparent text-center text-sm tabular-nums outline-none focus:border-primary"/>;
+}
 
 export function CalendarDropdown({ options, value, onChange, "aria-label": label, disabled }) {
   useLanguage();
@@ -28,7 +33,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   const [open,setOpen]=useState(false),[mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 639px)').matches);
   const panelRef=useRef(null);
   useEffect(()=>{const media=window.matchMedia('(max-width: 639px)');const update=()=>setMobile(media.matches);media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
-  const Surface=mobile?Dialog:Popover, Trigger=mobile?DialogTrigger:PopoverTrigger, Content=mobile?MobilePickerContent:PopoverContent;
+  const Surface=mobile?Dialog:Popover, Trigger=mobile?DialogTrigger:PopoverTrigger, Content=mobile?MobilePickerContent:AnchoredPickerContent;
   function close(){setOpen(false);onBlur?.();}
   const selected=parseTradeDateTime(value);
   const time=value?.split("T")[1] || "00:00:00";
@@ -37,21 +42,19 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   return <Surface open={open} onOpenChange={next=>{setOpen(next);if(!next)onBlur?.();}}>
     <Trigger asChild>
       <button ref={triggerRef} id={id} type="button" aria-label={label} aria-invalid={invalid || undefined} className="flex min-h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-left text-[13px] outline-none transition-colors hover:border-zinc-600 focus-visible:ring-2 focus-visible:ring-zinc-400/40 aria-[invalid=true]:border-red-400">
-        <CalendarDays className="size-4 shrink-0 text-zinc-500" />
         <span className="min-w-0 flex-1 truncate text-zinc-200">{dateLabel || <span data-empty className="text-zinc-500">{"EMPTY"}</span>}</span>
         {selected && <span className="shrink-0 text-xs tabular-nums text-zinc-400">{hour}:{minute}</span>}
       </button>
     </Trigger>
-    <Content ref={panelRef} {...(mobile?{title:label,sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{align:'start',collisionPadding:12,className:'trade-date-popover w-[300px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl p-3',style:{maxHeight:'var(--radix-popover-content-available-height)'}})}>
+    <Content ref={panelRef} {...(mobile?{title:label,sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(label),role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(300px,calc(100vw-24px))] overflow-y-auto rounded-xl p-3'})}>
       <div data-sheet-scroll className={mobile?'min-h-0 overflow-y-auto overscroll-contain':'contents'}>
-      {!mobile&&<p className="mb-2 px-1 text-xs font-medium text-zinc-200">{t(label)}</p>}
       <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} defaultMonth={selected || new Date()} onSelect={date=>{if(date)onChange(changeTradeDate(value,date));}} timeZone="UTC" showOutsideDays weekStartsOn={1} captionLayout="dropdown" navLayout="after" startMonth={new Date(1970,0,1)} endMonth={new Date(2100,11,31)} components={{Dropdown:CalendarDropdown}} />
       <div className="mt-2 border-t border-zinc-800 pt-2">
         <div className="mb-2 flex items-center gap-1.5 text-xs text-zinc-400"><Clock3 className="size-3.5"/>{t("Time (24-hour)")}</div>
         <div className="flex items-center gap-2">
-          <SelectField value={hour} onValueChange={next=>onChange(changeTradeTime(value,"hour",next))} options={HOURS} label={`${label} ${t("hour")}`} allowClear={false} showChevron={false}/>
+          <TimeInput value={hour} max={23} label={`${label} ${t("hour")}`} onCommit={next=>onChange(changeTradeTime(value,"hour",next))}/>
           <span className="text-zinc-500">:</span>
-          <SelectField value={minute} onValueChange={next=>onChange(changeTradeTime(value,"minute",next))} options={MINUTES} label={`${label} ${t("minute")}`} allowClear={false} showChevron={false}/>
+          <TimeInput value={minute} max={59} label={`${label} ${t("minute")}`} onCommit={next=>onChange(changeTradeTime(value,"minute",next))}/>
         </div>
       </div>
       </div>

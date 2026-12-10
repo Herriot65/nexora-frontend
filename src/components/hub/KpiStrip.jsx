@@ -26,7 +26,7 @@ export default function KpiStrip({ summary, loading }) {
       icon:  DollarSign,
       value: formatR(summary?.totalR),
       color: !summary ? "zinc" : totalR >= 0 ? "emerald" : "red",
-      info:  "Net R-multiple across all closed trades. Each unit of R equals your initial risk per trade.",
+      info:  "Your total result, shown in units of your initial risk.",
     },
     {
       id:    "win-rate",
@@ -34,7 +34,7 @@ export default function KpiStrip({ summary, loading }) {
       icon:  Target,
       value: formatPercent(summary?.winRate),
       color: !summary ? "zinc" : winRate >= 50 ? "emerald" : "red",
-      info:  "Percentage of closed trades that closed in profit.",
+      info:  "The share of completed trades that were profitable.",
     },
     {
       id:    "trades",
@@ -42,7 +42,7 @@ export default function KpiStrip({ summary, loading }) {
       icon:  Hash,
       value: summary?.totalTrades ?? null,
       color: "zinc",
-      info:  "Total number of trades recorded in this journal.",
+      info:  "The number of trades recorded across your journals.",
     },
     {
       id:    "avg-r",
@@ -50,7 +50,7 @@ export default function KpiStrip({ summary, loading }) {
       icon:  TrendingUp,
       value: formatR(summary?.avgR),
       color: !summary ? "zinc" : avgR >= 0 ? "emerald" : "red",
-      info:  "Average R-multiple per closed trade (Total R ÷ closed trades).",
+      info:  "Your average result per completed trade, shown in units of risk.",
     },
     {
       id:    "drawdown",
@@ -58,7 +58,7 @@ export default function KpiStrip({ summary, loading }) {
       icon:  TrendingDown,
       value: formatR(summary?.maxDrawdownR != null ? -summary.maxDrawdownR : null),
       color: "red",
-      info:  "Deepest peak-to-trough decline in cumulative R. Measures worst-case loss from an equity high.",
+      info:  "The steepest fall in your results from a previous peak.",
     },
     {
       id:    "profit-factor",
@@ -66,7 +66,7 @@ export default function KpiStrip({ summary, loading }) {
       icon:  BarChart2,
       value: summary?.profitFactor ?? null,
       color: !summary ? "zinc" : profitFactor >= 1 ? "emerald" : "red",
-      info:  "Gross profit divided by gross loss. Above 1 means the system is net profitable.",
+      info:  "Shows whether your gains outweigh your losses. Above 1 means your gains are larger.",
     },
     {
       id:    "win-streak",
@@ -74,7 +74,7 @@ export default function KpiStrip({ summary, loading }) {
       icon:  Zap,
       value: summary?.maxWinStreak ?? null,
       color: (summary?.maxWinStreak ?? 0) > 0 ? "emerald" : "zinc",
-      info:  "Longest consecutive run of winning trades.",
+      info:  "The most winning trades you had in a row.",
     },
     {
       id:    "loss-streak",
@@ -82,7 +82,7 @@ export default function KpiStrip({ summary, loading }) {
       icon:  ZapOff,
       value: summary?.maxLossStreak ?? null,
       color: (summary?.maxLossStreak ?? 0) > 0 ? "red" : "emerald",
-      info:  "Longest consecutive run of losing trades. A key measure of psychological pressure.",
+      info:  "The most losing trades you had in a row.",
     },
   ];
 

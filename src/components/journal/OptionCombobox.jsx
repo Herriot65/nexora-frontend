@@ -2,7 +2,8 @@ import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, GripVertical, Info, MoreHorizontal, Plus, Star, Trash2, X } from 'lucide-react';
 import MobilePickerContent from '@/components/ui/mobile-picker-content';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Popover, PopoverTrigger } from '@/components/ui/popover';
+import AnchoredPickerContent from '@/components/ui/anchored-picker-content';
 import { useOptionAppearance, OPTION_COLORS, optionColorStyle } from '@/hooks/useOptionAppearance';
 import { FieldReorderContext } from './fieldReorderContext';
 import { useDropdownOrder } from '@/hooks/useDropdownOrder';
@@ -16,7 +17,7 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
   const property=useContext(FieldReorderContext);
   const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 639px)').matches);
   useEffect(()=>{const media=window.matchMedia('(max-width: 639px)');const update=()=>setMobile(media.matches);media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
-  const Surface=mobile?Dialog:Popover, SurfaceTrigger=mobile?DialogTrigger:PopoverTrigger, SurfaceContent=mobile?MobilePickerContent:PopoverContent;
+  const Surface=mobile?Dialog:Popover, SurfaceTrigger=mobile?DialogTrigger:PopoverTrigger, SurfaceContent=mobile?MobilePickerContent:AnchoredPickerContent;
   const { order: localOrder, saveOrder } = useDropdownOrder(preferenceKey ?? id ?? label);
   const order = onReorder ? [] : localOrder;
   const { metadata, setOption, renameOption, removeOption } = useOptionAppearance(preferenceKey ?? id ?? label);
@@ -25,7 +26,6 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
   const tone=item=>appearance(item)?'':item.tone??'bg-zinc-700/60';
   const [showHidden,setShowHidden]=useState(false);
   const [dragging, setDragging] = useState(null);
-  const [panelHeight,setPanelHeight]=useState(360);
   const dragRef = useRef(null);
   const [announcement, setAnnouncement] = useState('');
   const [open, setOpen] = useState(false), [query, setQuery] = useState('');
@@ -55,21 +55,6 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
     return () => {document.removeEventListener('click',outside);document.removeEventListener('keydown',escape);};
   }, [open,busy,onBlur]);
   useEffect(()=>{
-    if(!open||mobile)return;
-    const viewport=window.visualViewport;
-    const bottom=()=>viewport?viewport.offsetTop+viewport.height:window.innerHeight;
-    function update(){const rect=triggerRef.current?.getBoundingClientRect();if(rect)setPanelHeight(Math.max(48,Math.min(360,bottom()-rect.bottom-12)));}
-    function resize(){
-      const rect=triggerRef.current?.getBoundingClientRect();
-      if(rect){const needed=Math.min(360,(viewport?.height??window.innerHeight)*0.5)-(bottom()-rect.bottom-12);
-        if(needed>0){let parent=triggerRef.current.parentElement;while(parent&&!(/auto|scroll/.test(getComputedStyle(parent).overflowY)&&parent.scrollHeight>parent.clientHeight))parent=parent.parentElement;if(parent)parent.scrollBy({top:needed,behavior:'instant'});}
-      }
-      update();
-    }
-    resize();window.addEventListener('resize',resize);document.addEventListener('scroll',update,true);viewport?.addEventListener('resize',resize);viewport?.addEventListener('scroll',update);
-    return()=>{window.removeEventListener('resize',resize);document.removeEventListener('scroll',update,true);viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',update);};
-  },[open,mobile]);
-  useEffect(()=>{
     if(propertyEditor || !property?.registerOptions)return;
     property.registerOptions({id,preferenceKey,label,value,onChange,options,onCreate,onUpdate,onDelete,onReorder,multiple,uppercase,favorites,onToggleFavorite,maxLength,translateOptions,allowClear});
   },[propertyEditor,property,id,preferenceKey,label,value,onChange,options,onCreate,onUpdate,onDelete,onReorder,multiple,uppercase,favorites,onToggleFavorite,maxLength,translateOptions,allowClear]);
@@ -86,15 +71,7 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
   const canCreate = !!onCreate && !!trimmed && !exact;
   const validDraft = draft.trim() && !allItems.some(item => item.value !== editing?.value && [item.value,item.label].some(text => String(text).toLowerCase() === draft.trim().toLowerCase()));
   function changeOpen(next) { if (busy || disabled) return;
-    if(next && !mobile && triggerRef.current) {
-      const rect=triggerRef.current.getBoundingClientRect();
-      const needed=Math.min(360, window.innerHeight * 0.5)-(window.innerHeight-rect.bottom-12);
-      if(needed>0) {
-        let parent=triggerRef.current.parentElement;
-        while(parent && !(/auto|scroll/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight>parent.clientHeight))parent=parent.parentElement;
-        if(parent)parent.scrollBy({top:needed,behavior:"instant"});
-      }
-    } setOpen(next); setQuery(''); setEditing(null); setError(''); setActive(-1); if (!next) onBlur?.(); }
+    setOpen(next); setQuery(''); setEditing(null); setError(''); setActive(-1); if (!next) onBlur?.(); }
   function select(next,keepOpen=false) {
     onChange(multiple ? (selected.includes(next) ? selected.filter(item => item !== next) : [...selected,next]) : next);
     setQuery(''); setActive(-1);
@@ -181,8 +158,8 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
         className={`flex min-h-10 min-w-0 items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-background/50 py-2 text-left text-[13px] text-zinc-100 outline-none hover:border-zinc-600 focus-visible:ring-2 focus-visible:ring-primary/30 ${multiple&&selected.length?'w-8 shrink-0 justify-center px-1':'w-full px-3'}`}>
         <span data-empty={(!value||value==="__auto__"||multiple)&&property&&!propertyEditor||undefined} data-selected-option={value || undefined} style={!multiple && value && value!=="__auto__" ? appearance({value}) : undefined} title={!multiple && value && value!=="__auto__" ? metadata[String(value)]?.description : undefined} className={`${multiple&&selected.length?'sr-only':'min-w-0 truncate'} ${!value || value==="__auto__" || multiple ? 'text-zinc-500' : `rounded px-1.5 py-0.5 ${tone(items.find(item=>item.value===value)??{value})}`}`}>{!multiple && value && value!=="__auto__" ? display(allItems.find(item => item.value === value) ?? {label:value}) : property&&!propertyEditor?"EMPTY":t(placeholder)}</span><ChevronDown className="size-3.5 shrink-0 text-zinc-500"/>
       </button></SurfaceTrigger>
-      {open && <SurfaceContent ref={panelRef} {...(mobile?{title:label,sheetOpen:open,onDismiss:()=>changeOpen(false),dismissDisabled:busy}:{side:"bottom",align:"end",avoidCollisions:false})} tabIndex={-1} onOpenAutoFocus={event=>{event.preventDefault();(mobile?panelRef:searchRef).current?.focus({preventScroll:true});}} onCloseAutoFocus={event=>{event.preventDefault();triggerRef.current?.focus({preventScroll:true});}} id={`${listId}-panel`} role="dialog" aria-label={`${label} options`} data-option-panel style={mobile?undefined:{maxHeight:panelHeight}} onWheel={event=>event.stopPropagation()} onTouchMove={event=>event.stopPropagation()}
-        className={mobile?"option-mobile-sheet":"z-[90] flex max-h-[min(360px,50dvh)] w-[min(360px,calc(100vw-48px))] min-w-0 flex-col overflow-hidden rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-zinc-100 shadow-xl"}>
+      {open && <SurfaceContent ref={panelRef} {...(mobile?{title:label,sheetOpen:open,allowDrag:true,onDismiss:()=>changeOpen(false),dismissDisabled:busy}:{title:label})} tabIndex={-1} onOpenAutoFocus={event=>{event.preventDefault();(mobile?panelRef:searchRef).current?.focus({preventScroll:true});}} onCloseAutoFocus={event=>{event.preventDefault();triggerRef.current?.focus({preventScroll:true});}} id={`${listId}-panel`} role="dialog" aria-label={`${label} options`} data-option-panel onWheel={event=>event.stopPropagation()} onTouchMove={event=>event.stopPropagation()}
+        className={`option-mobile-sheet ${label === "Asset" ? "asset-picker" : ""}`}>
         {editing ? <div data-option-scroll="settings" className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain touch-pan-y p-1 [scrollbar-width:thin]">
           <label className="block text-xs text-zinc-400" htmlFor={`${listId}-edit`}>{t('Edit option')}</label>
           <div className="flex items-center gap-1"><input id={`${listId}-edit`} autoFocus={!mobile} aria-label={t("Option name")} maxLength={maxLength} value={draft} disabled={busy} onChange={event => setDraft(uppercase ? event.target.value.toUpperCase() : event.target.value)} onKeyDown={event => {if(event.key==='Enter'){event.preventDefault();event.stopPropagation();save();}}} className="h-10 w-full min-w-0 rounded-md border border-zinc-700 bg-zinc-900 px-2 text-sm outline-none focus:ring-1 focus:ring-primary"/><button type="button" aria-label="Edit option description" aria-expanded={descriptionOpen} onClick={()=>setDescriptionOpen(value=>!value)} className="flex size-9 shrink-0 items-center justify-center rounded text-zinc-400 hover:bg-zinc-800"><Info className="size-4"/></button></div>

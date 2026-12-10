@@ -121,3 +121,6 @@
 :where(html[data-design-layout="3d"]) .nx-onboarding-depth { position: relative; width: 240px; height: 200px; margin-bottom: 24px; }
 :where(html[data-design-layout="3d"]) .nx-onboarding-depth .nx-depth-scene { left: 0; top: 0; right: auto; }
 :where(html[data-design-layout="3d"]) .nx-onboarding { padding-top: 32px; }
+
+/* Decorative 3D orbits must not create horizontal page scrolling on phones. */
+:where(html[data-design-layout="3d"]) .nx-onboarding { overflow-x: clip; }

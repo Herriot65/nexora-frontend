@@ -7,7 +7,7 @@ import EntryFieldActions from "./EntryFieldActions";
 import EntryFieldPreferences from "./EntryFieldPreferences";
 import { imageSectionOwners, restoreImageLayout, serializeImageLayout, serializeImageNotes, serializeImageDetails } from "@/lib/imageLayout";
 import { useEntryFieldPreferences } from "@/hooks/useEntryFieldPreferences";
-import { getLanguage, translate as t } from "@/i18n/language";
+import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { cloneElement, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./trade-panel.css";
@@ -66,6 +66,7 @@ import { useTradeCustomFields } from "@/hooks/useTradeCustomFields";
 import TagPicker from "./TagPicker";
 import TagManager from "./TagManager";
 import AssetCombobox from "./AssetCombobox";
+import AssetLabel from "./AssetLabel";
 import CatalogCombobox from "./CatalogCombobox";
 import RichNotesEditor from "@/components/notes/RichNotesEditor";
 import { documentFromText, documentText } from "@/lib/noteDocument";
@@ -225,14 +226,7 @@ export default function TradePanel({
   defaultUnit = "R",
 }) {
   useLanguage();
-  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 639px)").matches);
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 639px)");
-    const update = () => setMobile(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  const flatEntry = mobile;
+  const flatEntry = true;
   const entryFields = useEntryFieldPreferences(journalId);
   const [customizingSection, setCustomizingSection] = useState(null);
   const [saveConfigurationOpen, setSaveConfigurationOpen] = useState(false);
@@ -703,9 +697,7 @@ export default function TradePanel({
             <div className="flex items-center justify-between gap-3">
               <SheetTitle>
                 {isEdit
-                  ? ((trade?.asset && typeof trade.asset === "object"
-                      ? trade.asset.symbol
-                      : trade?.asset) ?? t("Edit Trade"))
+                  ? (trade?.asset ? <AssetLabel asset={trade.asset} /> : t("Edit Trade"))
                   : t("New Trade")}
               </SheetTitle>
             </div>
@@ -737,13 +729,7 @@ export default function TradePanel({
                   <Button type="button" variant="outline" size="sm" onClick={customFields.refetch}>{t("Retry")}</Button>
                 </div>
               )}
-              <div className="trade-field-toolbar mb-4 flex items-center justify-end gap-2">
-                {capital > 0 && <FieldInfo label={t("Capital conversion info")}>{t("Conversions use") + " "}{isEdit ? "this trade’s saved" : "the journal’s current"}{" " + t("capital basis: $")}{capital.toLocaleString(getLanguage(), { maximumFractionDigits: 2 })}.</FieldInfo>}
-                <Button type="button" variant="ghost" size="sm" aria-pressed={customizingSection !== null} onClick={() => toggleCustomization(customizingSection ? null : "all")}>
-                  {t(customizingSection ? "Done" : "Customize fields")}
-                </Button>
-              </div>
-              <TradeFieldList propertyType={F} active={customizingSection !== null} customFields={customFields} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization("all")} onPendingChange={setPropertySaving}>
+              <TradeFieldList propertyType={F} active={customizingSection !== null} customFields={customFields} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization(customizingSection !== null ? null : "all")} onPendingChange={setPropertySaving} beforeNotes={<div className="trade-field-slot trade-field-wide flex min-w-0 justify-start"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error}/></div>}>
                 {/* ── Execution ── */}
                 <section>
                   {!flatEntry && <EntrySectionHeader section="execution" title={t("Execution")} active={customizingSection !== null} onToggle={toggleCustomization} />}
@@ -1199,7 +1185,7 @@ export default function TradePanel({
                 <section>
                   {!flatEntry && <EntrySectionHeader section="notes" title={t("Notes")} active={customizingSection !== null} onToggle={toggleCustomization} />}
                   <F fullWidth label={entryFields.label("notes", t("General trade notes"))} action={<EntryFieldActions active={customizingSection !== null} id="notes" label={t("General trade notes")} settings={entryFields} />}>
-                  <RichNotesEditor readOnly={isSubmitting || draft.status==="loading"} label={entryFields.label("notes", t("General trade notes"))} value={generalDocument} onChange={(content,text) => {notesDirty.current=true;setDraftContentChanged(true);setGeneralDocument(content);setValue("notes",text,{shouldDirty:true});}} />
+                  <RichNotesEditor stickyToolbar={false} readOnly={isSubmitting || draft.status==="loading"} label={entryFields.label("notes", t("General trade notes"))} value={generalDocument} onChange={(content,text) => {notesDirty.current=true;setDraftContentChanged(true);setGeneralDocument(content);setValue("notes",text,{shouldDirty:true});}} />
                   </F>
                   <TradeCustomFields
                     section="notes"
@@ -1218,7 +1204,14 @@ export default function TradePanel({
 
                 {/* Screenshot evidence remains separate from the general Notes field. */}
                 <section>
-                  <h3 className="mb-3 text-[13px] font-medium uppercase tracking-[0.12em] text-zinc-200"><TradeFieldDragHandle/><EntryFieldActions id="screenshots" label={t("Trade Screenshots")} triggerLabel={<PropertyLabel>{t("Trade Screenshots")}</PropertyLabel>}/><PropertyComment/></h3>
+                  <div className="trade-screenshots-heading">
+                    <TradeFieldDragHandle />
+                    <h3 className="min-w-0 flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.12em] text-zinc-200">
+                      <EntryFieldActions id="screenshots" label={t("Trade Screenshots")} triggerLabel={<PropertyLabel>{t("Trade Screenshots")}</PropertyLabel>} />
+                      <PropertyComment />
+                    </h3>
+                    <Button type="button" variant="outline" size="sm" className="hidden h-8 shrink-0 md:flex" aria-pressed={panelWidth>760} onClick={()=>setPanelWidth(width=>width>760?560:Math.min(window.innerWidth,1100))}>{panelWidth>760?t("Standard width"):t("Wide review")}</Button>
+                  </div>
                   <TradeNotesEditor
                     uploadStates={uploadStates}
                     onRetryImage={retryImage}
@@ -1226,14 +1219,10 @@ export default function TradePanel({
                     sections={notesSections}
                     onChange={sections=>{notesDirty.current=true;setDraftContentChanged(true);setNotesSections(sections);}}
                     onDeleteImage={handleDeleteBackendImage}
-                    wide={panelWidth>760}
-                    onToggleWide={()=>setPanelWidth(width=>width>760?560:Math.min(window.innerWidth,1100))}
                   />
                 </section>
 
               </TradeFieldList>
-              <div className="mt-4"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error}/></div>
-
                           </fieldset>
             </form>
           </SheetBody>

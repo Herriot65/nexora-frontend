@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useTrades } from "@/hooks/useTrades";
+import AssetLabel from "@/components/journal/AssetLabel";
 import {
   formatNumber,
   formatR,
@@ -130,7 +131,7 @@ export default function RecentTradesTable() {
                   trade.exit_datetime
                 )}
               </TableCell>
-              <TableCell className="font-medium">{typeof trade.asset === "object" ? trade.asset?.symbol : trade.asset}</TableCell>
+              <TableCell className="font-medium"><AssetLabel asset={trade.asset} /></TableCell>
               <TableCell className="hidden lg:table-cell">
                 {TREND_LABELS[trade.trend_direction] ?? trade.trend_direction}
               </TableCell>

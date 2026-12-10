@@ -66,7 +66,7 @@ export default function JournalSwitcher({ compact = false }) {
   if (!activeJournal && journals.length === 0) {
     return (
       <>
-        <Button variant="outline" size="sm" aria-label={t("New Journal")} className={cn("min-w-0 shrink", compact && "w-full px-0")} onClick={() => setCreateOpen(true)}>
+        <Button variant="outline" size="sm" aria-label={t("New Journal")} className={cn("w-full max-w-full min-w-0 shrink", compact && "w-full px-0")} onClick={() => setCreateOpen(true)}>
           <Plus className="size-3.5" /><span className={cn("truncate", compact && "hidden")}>{t("New Journal")}</span></Button>
         <JournalFormDialog
           open={createOpen}

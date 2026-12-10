@@ -17,7 +17,7 @@ const rows = Array.from({ length: 65 }, (_, i) => ({
 }));
 window.__tradeRequests = [];
 api.defaults.adapter = async (config) => {
-  const reply = (data) => ({ data, status: 200, statusText: "OK", headers: {}, config });
+  const reply = (data) => ({ data, status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config });
   if (config.url.endsWith("/trades/")) {
     const params = config.params ?? {};
     window.__tradeRequests.push(params);
@@ -33,7 +33,7 @@ api.defaults.adapter = async (config) => {
     const key = desc ? field.slice(1) : field;
     filtered.sort((a, b) => {
       const value = (row) =>
-        key === "pnl_r" ? Number(row.pnl_r) : key === "asset__symbol" ? row.asset.symbol : row[key];
+        ["pnl_r", "display_pnl_r"].includes(key) ? Number(row.pnl_r) : key === "asset__symbol" ? row.asset.symbol : row[key];
       const first = value(a),
         second = value(b);
       return (first < second ? -1 : first > second ? 1 : 0) * (desc ? -1 : 1);

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import {pathToFileURL} from 'node:url';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({server:{host:'127.0.0.1',port:4224,strictPort:true}});await server.listen();let browser;
 try{
  browser=await chromium.launch({headless:true,channel:'chrome'});
@@ -12,9 +11,9 @@ try{
   await page.goto('http://127.0.0.1:4224/tests/trade-form.html?custom=1');
   const save=page.getByRole('button',{name:'Save Trade',exact:true});assert.equal(await save.isDisabled(),true);assert.equal(await page.evaluate(()=>window.__tradeSaves),0);
   await page.getByRole('combobox',{name:'Asset',exact:true}).click();await page.getByRole('option',{name:'EURUSD',exact:true}).click();await page.getByRole('button',{name:'Entry date/time',exact:true}).click();await page.getByRole('button',{name:'Now',exact:true}).click();await page.getByRole('button',{name:'Done',exact:true}).click();
-  await page.getByRole('textbox',{name:'General trade notes',exact:true}).fill('A valid new entry');
+  await page.getByRole('combobox',{name:'Side',exact:true}).click();await page.getByRole('option',{name:'BUY',exact:true}).click();await page.getByRole('spinbutton',{name:'Risk (%)',exact:true}).fill('1');await page.getByRole('textbox',{name:'General trade notes',exact:true}).fill('A valid new entry');
   const notesTools=page.getByRole('group',{name:'General trade notes formatting',exact:true});assert.equal(await save.isEnabled(),true);assert.equal(await notesTools.getByRole('button',{name:'More formatting',exact:true}).count(),width<768?1:0);if(width<768)await notesTools.getByRole('button',{name:'More formatting',exact:true}).click();assert.equal(await notesTools.getByRole('button',{name:'Italic',exact:true}).count(),1);assert.equal(await page.getByRole('button',{name:'Undo notes change',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:/^Annotate /}).count(),0);
-  assert.equal(await page.getByRole('heading',{name:'Trade Notes',exact:true}).count(),0);assert.equal(await page.getByRole('heading',{name:'Trade Screenshots',exact:true}).count(),1);for(const section of ['Before / Market Entry','During','After'])assert.equal(await page.getByText(section,{exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'Trade Notes',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'Property settings for Trade Screenshots',exact:true}).count(),1);for(const section of ['Before / Market Entry','During','After'])assert.equal(await page.getByText(section,{exact:true}).count(),1);
   await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>window.__tradeSaves),1);
   await page.getByRole('button',{name:'New trade',exact:true}).click();assert.doesNotMatch(await page.getByRole('textbox',{name:'General trade notes',exact:true}).innerText(),/A valid new entry/);await page.getByRole('textbox',{name:'General trade notes',exact:true}).fill('Discard this entry');
   if(!brokenStorage)await page.getByRole('status').filter({hasText:'Draft saved'}).waitFor();assert.equal(await page.getByText('Draft saved on this device',{exact:true}).count(),0);

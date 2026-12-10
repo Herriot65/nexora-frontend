@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import {createServer} from "vite";
-import {pathToFileURL} from "node:url";
 import {mkdir} from "node:fs/promises";
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:"playwright");
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({define:{"import.meta.env.VITE_USE_MOCK":JSON.stringify("false")},server:{host:"127.0.0.1",port:4181}});
 await server.listen();let browser;
 try {
@@ -10,15 +9,15 @@ try {
  const page=await browser.newPage({viewport:{width:1280,height:900}});page.setDefaultTimeout(10000);
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  await page.goto("http://127.0.0.1:4181/tests/trade-form.html?custom=1&edit=1");
- assert.equal(await page.getByRole("button",{name:/Add custom field to/}).count(),6);
+ assert.equal(await page.getByRole("button",{name:/Add custom field to/}).count(),0);
  async function add(section,label,type,options="") {
-  await page.getByRole("button",{name:`Add custom field to ${section}`,exact:true}).click();
+  await page.getByRole("button",{name:"Add custom field",exact:true}).click();assert.equal(await page.getByRole("combobox",{name:"Section",exact:true}).count(),0);
   await page.getByLabel("Field name",{exact:true}).fill(label);
   await page.getByRole("combobox",{name:"Field type",exact:true}).click();
   await page.getByRole("option",{name:type,exact:true}).click();
   if(options)await page.getByLabel("Options",{exact:true}).fill(options);
   await page.getByRole("button",{name:"Add field",exact:true}).click();
-  await page.getByRole("heading",{name:`Add field to ${section}`,exact:true}).waitFor({state:"hidden"});
+  await page.getByRole("heading",{name:"Add custom field",exact:true}).waitFor({state:"hidden"});
   assert.equal(await page.evaluate(()=>window.__tradeSaves),0,"Adding a field must not submit its parent trade form");
  }
  await add("Setup","Market condition","Dropdown","Trending\nRanging");
@@ -39,9 +38,9 @@ try {
  assert.match(await page.getByRole("combobox",{name:"Followed plan",exact:true}).innerText(),/No/);
  await page.getByRole("button",{name:"Cancel",exact:true}).click();await page.getByRole("button",{name:"New trade",exact:true}).click();
  assert.equal(await page.getByRole("textbox",{name:"Review tag",exact:true}).inputValue(),"");
- assert.match(await page.getByRole("combobox",{name:"Market condition",exact:true}).innerText(),/Select an option/);
+ assert.match(await page.getByRole("combobox",{name:"Market condition",exact:true}).innerText(),/EMPTY/);
  await page.setViewportSize({width:320,height:844});
- await page.getByRole("button",{name:"Add custom field to Setup",exact:true}).click();
+ await page.getByRole("button",{name:"Add custom field",exact:true}).click();
  await mkdir("artifacts/trade-form",{recursive:true});await page.screenshot({path:"artifacts/trade-form/custom-field-320.png",fullPage:true});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);

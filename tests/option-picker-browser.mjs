@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import {pathToFileURL} from 'node:url';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({server:{host:'127.0.0.1',port:4232,strictPort:true}});await server.listen();let browser;
 try{
  browser=await chromium.launch({headless:true});

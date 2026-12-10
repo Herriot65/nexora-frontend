@@ -41,7 +41,7 @@ export default function EntryFieldActions({id,label,settings,onEditOptions,child
     <DropdownMenuItem disabled={!property?.canDuplicate} onSelect={duplicate}><Copy/>{t('Duplicate property')}</DropdownMenuItem>
     <DropdownMenuItem disabled={!canRemove} variant="destructive" onSelect={()=>onRequestRemove?onRequestRemove():open('remove')}><Trash2/>{t('Delete property')}</DropdownMenuItem>
     <DropdownMenuSeparator/>
-    <DropdownMenuItem disabled={!property} onSelect={()=>property.customize()}><LayoutGrid/>{t('Customize layout')}</DropdownMenuItem>
+    <DropdownMenuItem disabled={!property} onSelect={()=>property.customize()}><LayoutGrid/>{t(property?.active?'Finish customizing layout':'Customize layout')}</DropdownMenuItem>
    </DropdownMenuContent>
   </DropdownMenu>
   <Dialog open={mode!==null} onOpenChange={value=>!value&&close()}><DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-sm">
