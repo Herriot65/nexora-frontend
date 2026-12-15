@@ -1,0 +1,44 @@
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Drag hit: {
+  x: 826.546875,
+  y: 512.453125,
+  hit: '<div class="trade-image-dropzones" aria-hidden="true"><div data-image-drop="true" data-section-id="before" data-image-id="178eb23e-8a21-4af4-b818-cf060540e7b4" data-placement="above" data-active="false" class="trade-image-dropzone trade-image-dropzone-above">Above</div><div data-image-drop="true" da',
+  scroll: 1865
+}
+Below placement geometry: [
+  {
+    name: 'alpha.png',
+    top: 443,
+    bottom: 555.546875,
+    previous: undefined
+  },
+  {
+    name: 'beta.png',
+    top: 443,
+    bottom: 555.546875,
+    previous: 'relative min-w-0 max-w-full shrink-0'
+  },
+  {
+    name: 'gamma.png',
+    top: 443,
+    bottom: 555.546875,
+    previous: 'relative min-w-0 max-w-full shrink-0'
+  }
+]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Below creates a separate row even when images would fit beside each other
+    at file:///workspace/tradetrack-frontend/tests/image-placement-browser.mjs:41:136 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

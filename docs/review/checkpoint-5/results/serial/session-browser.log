@@ -1,0 +1,1 @@
+PASS: real API signup and login, CSRF, memory-only access, HttpOnly cookies, Remember me, reload, multi-tab rotation/sign-out, immediate revocation, identity confirmation and failed logout recovery.

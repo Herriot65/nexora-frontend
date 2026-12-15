@@ -1,0 +1,22 @@
+{
+  "result": "pass",
+  "independentAuthenticatedContexts": 4,
+  "trade": 735,
+  "journal": 32,
+  "checks": [
+    "all-scope explicit destination",
+    "cross-device new draft",
+    "custom fields",
+    "rich notes",
+    "private image hydration",
+    "revision conflict",
+    "refresh recovery",
+    "journal isolation",
+    "foreign denial",
+    "same-browser user switch isolation",
+    "trade submission",
+    "correct tombstone",
+    "stale resurrection denied"
+  ],
+  "externalStorage": "not called; image explicitly removed before trade submission"
+}

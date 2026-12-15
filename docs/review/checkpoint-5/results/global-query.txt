@@ -1,0 +1,19 @@
+..Global trade queries for 1/30 rows: [6, 6]
+Global performance queries: 11
+Dashboard summary queries: 6
+.......
+=============================== warnings summary ===============================
+tests/test_global_scope.py::test_weighted_outcomes_and_missing_currency_values
+tests/test_global_scope.py::test_per_journal_thresholds_overrides_type_source_archive_and_missing
+tests/test_global_scope.py::test_ownership_validation_filters_pagination_and_read_only
+tests/test_global_scope.py::test_empty_and_catalog_identity
+tests/test_global_scope.py::test_trade_level_realized_drawdown_is_not_bucket_drawdown
+tests/test_global_scope.py::test_profit_threshold_conversion_manual_overrides_and_grouped_money
+tests/test_global_scope.py::test_zero_is_eligible_missing_is_not_and_timezone_filters_are_local
+tests/test_global_scope.py::test_series_payload_is_bounded_and_truncation_is_explicit
+tests/test_global_scope.py::test_global_reads_require_authentication
+  /workspace/.tradetrack/venv/lib/python3.12/site-packages/django/core/handlers/base.py:62: UserWarning: No directory at: /workspace/tradetrack-backend/staticfiles/
+    mw_instance = middleware(adapted_handler)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+9 passed, 9 warnings in 11.40s

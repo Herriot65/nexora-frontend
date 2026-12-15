@@ -1,0 +1,1 @@
+PASS: HTML fallbacks and malformed users cannot authenticate; guest forms remain usable.

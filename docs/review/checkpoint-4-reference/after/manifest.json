@@ -1,0 +1,411 @@
+{
+  "records": [
+    {
+      "key": "individual-dashboard-dark-320",
+      "values": [
+        "+36.00R",
+        "70.8%",
+        "−5.00R",
+        "96",
+        "Open positions0Winning trades68Losing trades28Break-even trades0",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultDec 23, 2026EURUSDLongWin+1.00RDec 20, 2026EURUSDLongLoss−0.20RDec 17, 2026EURUSDLongWin+1.00RDec 14, 2026EURUSDLongLoss−0.20RDec 11, 2026EURUSDLongWin+1.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-dark-320",
+      "values": [
+        "+36.00R",
+        "+0.37R",
+        "1.29",
+        "−5.00R"
+      ]
+    },
+    {
+      "key": "global-dashboard-dark-320",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R"
+      ]
+    },
+    {
+      "key": "global-analytics-dark-320",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R",
+        "GroupTradesEligible RTotal realized RReference review · EURUSD9696+36.00R",
+        "GroupTradesEligible RTotal realized R2026-0188+2.40R2026-0288+5.60R2026-0388−3.20R2026-0488+7.20R2026-0588+9.60R2026-0688−1.60R2026-0788+4.00R2026-0888+7.20R2026-0988+6.40R2026-1088−0.80R2026-1188−4.00R2026-1288+3.20R",
+        "GroupTradesEligible RTotal realized R20269696+36.00R",
+        "GroupTradesEligible RTotal realized R",
+        "GroupTradesEligible RTotal realized R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-dark-390",
+      "values": [
+        "+36.00R",
+        "70.8%",
+        "−5.00R",
+        "96",
+        "Open positions0Winning trades68Losing trades28Break-even trades0",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultDec 23, 2026EURUSDLongWin+1.00RDec 20, 2026EURUSDLongLoss−0.20RDec 17, 2026EURUSDLongWin+1.00RDec 14, 2026EURUSDLongLoss−0.20RDec 11, 2026EURUSDLongWin+1.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-dark-390",
+      "values": [
+        "+36.00R",
+        "+0.37R",
+        "1.29",
+        "−5.00R"
+      ]
+    },
+    {
+      "key": "global-dashboard-dark-390",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R"
+      ]
+    },
+    {
+      "key": "global-analytics-dark-390",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R",
+        "GroupTradesEligible RTotal realized RReference review · EURUSD9696+36.00R",
+        "GroupTradesEligible RTotal realized R2026-0188+2.40R2026-0288+5.60R2026-0388−3.20R2026-0488+7.20R2026-0588+9.60R2026-0688−1.60R2026-0788+4.00R2026-0888+7.20R2026-0988+6.40R2026-1088−0.80R2026-1188−4.00R2026-1288+3.20R",
+        "GroupTradesEligible RTotal realized R20269696+36.00R",
+        "GroupTradesEligible RTotal realized R",
+        "GroupTradesEligible RTotal realized R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-dark-768",
+      "values": [
+        "+36.00R",
+        "70.8%",
+        "−5.00R",
+        "96",
+        "Open positions0Winning trades68Losing trades28Break-even trades0",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultDec 23, 2026EURUSDLongWin+1.00RDec 20, 2026EURUSDLongLoss−0.20RDec 17, 2026EURUSDLongWin+1.00RDec 14, 2026EURUSDLongLoss−0.20RDec 11, 2026EURUSDLongWin+1.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-dark-768",
+      "values": [
+        "+36.00R",
+        "+0.37R",
+        "1.29",
+        "−5.00R"
+      ]
+    },
+    {
+      "key": "global-dashboard-dark-768",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R"
+      ]
+    },
+    {
+      "key": "global-analytics-dark-768",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R",
+        "GroupTradesEligible RTotal realized RReference review · EURUSD9696+36.00R",
+        "GroupTradesEligible RTotal realized R2026-0188+2.40R2026-0288+5.60R2026-0388−3.20R2026-0488+7.20R2026-0588+9.60R2026-0688−1.60R2026-0788+4.00R2026-0888+7.20R2026-0988+6.40R2026-1088−0.80R2026-1188−4.00R2026-1288+3.20R",
+        "GroupTradesEligible RTotal realized R20269696+36.00R",
+        "GroupTradesEligible RTotal realized R",
+        "GroupTradesEligible RTotal realized R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-dark-1440",
+      "values": [
+        "+36.00R",
+        "70.8%",
+        "−5.00R",
+        "96",
+        "Open positions0Winning trades68Losing trades28Break-even trades0",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultDec 23, 2026EURUSDLongWin+1.00RDec 20, 2026EURUSDLongLoss−0.20RDec 17, 2026EURUSDLongWin+1.00RDec 14, 2026EURUSDLongLoss−0.20RDec 11, 2026EURUSDLongWin+1.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-dark-1440",
+      "values": [
+        "+36.00R",
+        "+0.37R",
+        "1.29",
+        "−5.00R"
+      ]
+    },
+    {
+      "key": "global-dashboard-dark-1440",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R"
+      ]
+    },
+    {
+      "key": "global-analytics-dark-1440",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R",
+        "GroupTradesEligible RTotal realized RReference review · EURUSD9696+36.00R",
+        "GroupTradesEligible RTotal realized R2026-0188+2.40R2026-0288+5.60R2026-0388−3.20R2026-0488+7.20R2026-0588+9.60R2026-0688−1.60R2026-0788+4.00R2026-0888+7.20R2026-0988+6.40R2026-1088−0.80R2026-1188−4.00R2026-1288+3.20R",
+        "GroupTradesEligible RTotal realized R20269696+36.00R",
+        "GroupTradesEligible RTotal realized R",
+        "GroupTradesEligible RTotal realized R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-light-320",
+      "values": [
+        "+36.00R",
+        "70.8%",
+        "−5.00R",
+        "96",
+        "Open positions0Winning trades68Losing trades28Break-even trades0",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultDec 23, 2026EURUSDLongWin+1.00RDec 20, 2026EURUSDLongLoss−0.20RDec 17, 2026EURUSDLongWin+1.00RDec 14, 2026EURUSDLongLoss−0.20RDec 11, 2026EURUSDLongWin+1.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-light-320",
+      "values": [
+        "+36.00R",
+        "+0.37R",
+        "1.29",
+        "−5.00R"
+      ]
+    },
+    {
+      "key": "global-dashboard-light-320",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R"
+      ]
+    },
+    {
+      "key": "global-analytics-light-320",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R",
+        "GroupTradesEligible RTotal realized RReference review · EURUSD9696+36.00R",
+        "GroupTradesEligible RTotal realized R2026-0188+2.40R2026-0288+5.60R2026-0388−3.20R2026-0488+7.20R2026-0588+9.60R2026-0688−1.60R2026-0788+4.00R2026-0888+7.20R2026-0988+6.40R2026-1088−0.80R2026-1188−4.00R2026-1288+3.20R",
+        "GroupTradesEligible RTotal realized R20269696+36.00R",
+        "GroupTradesEligible RTotal realized R",
+        "GroupTradesEligible RTotal realized R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-light-390",
+      "values": [
+        "+36.00R",
+        "70.8%",
+        "−5.00R",
+        "96",
+        "Open positions0Winning trades68Losing trades28Break-even trades0",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultDec 23, 2026EURUSDLongWin+1.00RDec 20, 2026EURUSDLongLoss−0.20RDec 17, 2026EURUSDLongWin+1.00RDec 14, 2026EURUSDLongLoss−0.20RDec 11, 2026EURUSDLongWin+1.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-light-390",
+      "values": [
+        "+36.00R",
+        "+0.37R",
+        "1.29",
+        "−5.00R"
+      ]
+    },
+    {
+      "key": "global-dashboard-light-390",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R"
+      ]
+    },
+    {
+      "key": "global-analytics-light-390",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R",
+        "GroupTradesEligible RTotal realized RReference review · EURUSD9696+36.00R",
+        "GroupTradesEligible RTotal realized R2026-0188+2.40R2026-0288+5.60R2026-0388−3.20R2026-0488+7.20R2026-0588+9.60R2026-0688−1.60R2026-0788+4.00R2026-0888+7.20R2026-0988+6.40R2026-1088−0.80R2026-1188−4.00R2026-1288+3.20R",
+        "GroupTradesEligible RTotal realized R20269696+36.00R",
+        "GroupTradesEligible RTotal realized R",
+        "GroupTradesEligible RTotal realized R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-light-768",
+      "values": [
+        "+36.00R",
+        "70.8%",
+        "−5.00R",
+        "96",
+        "Open positions0Winning trades68Losing trades28Break-even trades0",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultDec 23, 2026EURUSDLongWin+1.00RDec 20, 2026EURUSDLongLoss−0.20RDec 17, 2026EURUSDLongWin+1.00RDec 14, 2026EURUSDLongLoss−0.20RDec 11, 2026EURUSDLongWin+1.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-light-768",
+      "values": [
+        "+36.00R",
+        "+0.37R",
+        "1.29",
+        "−5.00R"
+      ]
+    },
+    {
+      "key": "global-dashboard-light-768",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R"
+      ]
+    },
+    {
+      "key": "global-analytics-light-768",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R",
+        "GroupTradesEligible RTotal realized RReference review · EURUSD9696+36.00R",
+        "GroupTradesEligible RTotal realized R2026-0188+2.40R2026-0288+5.60R2026-0388−3.20R2026-0488+7.20R2026-0588+9.60R2026-0688−1.60R2026-0788+4.00R2026-0888+7.20R2026-0988+6.40R2026-1088−0.80R2026-1188−4.00R2026-1288+3.20R",
+        "GroupTradesEligible RTotal realized R20269696+36.00R",
+        "GroupTradesEligible RTotal realized R",
+        "GroupTradesEligible RTotal realized R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-light-1440",
+      "values": [
+        "+36.00R",
+        "70.8%",
+        "−5.00R",
+        "96",
+        "Open positions0Winning trades68Losing trades28Break-even trades0",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultDec 23, 2026EURUSDLongWin+1.00RDec 20, 2026EURUSDLongLoss−0.20RDec 17, 2026EURUSDLongWin+1.00RDec 14, 2026EURUSDLongLoss−0.20RDec 11, 2026EURUSDLongWin+1.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-light-1440",
+      "values": [
+        "+36.00R",
+        "+0.37R",
+        "1.29",
+        "−5.00R"
+      ]
+    },
+    {
+      "key": "global-dashboard-light-1440",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R"
+      ]
+    },
+    {
+      "key": "global-analytics-light-1440",
+      "values": [
+        "+36.00R",
+        "70.83%",
+        "+0.38R",
+        "3.14",
+        "−5.00R",
+        "96",
+        "GroupTradesEligible RTotal realized RReference review9696+36.00R",
+        "GroupTradesEligible RTotal realized RReference review · EURUSD9696+36.00R",
+        "GroupTradesEligible RTotal realized R2026-0188+2.40R2026-0288+5.60R2026-0388−3.20R2026-0488+7.20R2026-0588+9.60R2026-0688−1.60R2026-0788+4.00R2026-0888+7.20R2026-0988+6.40R2026-1088−0.80R2026-1188−4.00R2026-1288+3.20R",
+        "GroupTradesEligible RTotal realized R20269696+36.00R",
+        "GroupTradesEligible RTotal realized R",
+        "GroupTradesEligible RTotal realized R"
+      ]
+    }
+  ],
+  "errors": [],
+  "expectedMonths": [
+    2.4,
+    5.6,
+    -3.2,
+    7.2,
+    9.6,
+    -1.6,
+    4,
+    7.2,
+    6.4,
+    -0.8,
+    -4,
+    3.2
+  ]
+}

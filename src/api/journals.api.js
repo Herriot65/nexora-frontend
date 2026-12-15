@@ -3,8 +3,14 @@ import api from "./axios";
 // ── Journal CRUD ──────────────────────────────────────────────────────────────
 
 export const fetchJournals = async () => {
-  const { data } = await api.get("/journals/");
-  return Array.isArray(data) ? data : (data.results ?? []);
+  const journals = [];
+  let page = 1;
+  while (true) {
+    const { data } = await api.get("/journals/", {params: {page}});
+    journals.push(...(Array.isArray(data) ? data : data.results ?? []));
+    if (Array.isArray(data) || !data.next) return journals;
+    page += 1;
+  }
 };
 
 export const createJournal = async (payload) => {

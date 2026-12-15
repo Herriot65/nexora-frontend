@@ -55,16 +55,24 @@ src/
 ├── workspaces/       # useWorkspace compatibility alias for useJournal
 ├── hooks/            # Async queries, trades, journal analytics and preferences
 ├── components/
-│   ├── analytics/    # Active journal charts and analytics
-│   ├── dashboard/    # Journal creation and selection
-│   ├── journal/      # Trades, forms, imports, screenshots and custom fields
-│   ├── coach/        # AI coach controls
-│   ├── landing/      # Marketing sections
-│   └── ui/           # Shared controls
-├── pages/            # Landing, Login, Register, Dashboard, Journal, Coach, NotFound
-├── schemas/          # Form validation schemas
-├── mocks/            # Optional synthetic data and API helpers
-└── lib/              # Shared analytics, formatting and storage helpers
+│   ├── ui/           # shadcn/ui primitives (Button, Card, Input, Badge, Dialog, …)
+│   ├── forms/        # LoginForm, RegisterForm, PasswordInput, FieldError, FormErrorBanner
+│   ├── landing/      # Landing page sections (Hero, Features, Pricing, …)
+│   ├── dashboard/    # DashboardLayout, WorkspaceSwitcher, WorkspaceFormDialog
+│   ├── hub/          # All Performance Hub widgets (see below)
+│   └── journal/      # Trading journal components
+│
+├── pages/
+│   ├── Landing.jsx
+│   ├── Login.jsx
+│   ├── Register.jsx
+│   ├── Journals.jsx        # Journal management cards
+│   ├── Journal.jsx         # Dashboard, trades, analytics and journal settings
+│   └── PersonalSettings.jsx # Personal preferences/security/provider settings
+│
+├── schemas/          # Zod validation schemas (login, register, workspace)
+├── mocks/            # Mock data + mock API functions
+└── lib/              # formatters.js, tradeLabels.js, utils.js (cn helper)
 ```
 
 ---
@@ -79,11 +87,11 @@ The Axios instance attaches `Authorization: Bearer <token>` to every request and
 
 ---
 
-## Journal System
+## Journal scope
 
-`JournalProvider` sits inside `AuthProvider` and loads journals from `/api/journals/`.
-The last selected journal is stored as `last_journal_id`. New code uses
-`useJournal()`; `useWorkspace()` remains a compatibility alias for existing hooks.
+`JournalProvider` is the authoritative state provider. URL scope is `?journal=all` or a journal ID, with a user-specific browser preference used when the URL has no scope. `activeJournal` is null for All journals. Global Dashboard, Trades and Analytics now use additive owner-scoped reads. Performance separates Trading/Backtesting, excludes synthetic data by default, uses normalized R and groups monetary amounts by currency; unsupported financial percentage/equity metrics are explicit. Workspace modules remain compatibility exports.
+
+Management includes active/archived journals at `/journals`; archival preserves history. Persistent configuration belongs to the backend, and old browser metadata differences require explicit review. See [navigation and scope](docs/NAVIGATION_AND_SCOPE.md) and the authoritative [aggregation proposal](https://github.com/Herriot65/tradetrack-backend/blob/feat/phase-a-foundation/docs/GLOBAL_JOURNAL_SCOPE_CONTRACT.md).
 
 ---
 
@@ -94,17 +102,64 @@ The last selected journal is stored as `last_journal_id`. New code uses
 | `/` | Landing | Marketing landing page |
 | `/login` | Login | Auth — JWT login |
 | `/register` | Register | Auth — account creation |
-| `/dashboard` | Dashboard | Journal selector |
-| `/journal/:journalId` | Journal | Trades, analytics, breakdown and custom fields |
-| `/coach` | Coach | AI coach |
+| `/dashboard?journal=<scope>` | Journal overview | Selected trading performance or normalized global performance |
+| `/trades?journal=<scope>` | Trades | Paginated selected/global records and origin-aware entry |
+| `/analytics?journal=<scope>` | Analytics | Selected/global detailed performance analysis |
+| `/coach?journal=<scope>` | Coach | Requires an individual journal |
+| `/journals` | Journals | Existing card management, create/edit/archive/restore/delete |
+| `/journals/:id/settings` | Journal settings | Financial configuration, fields, MT5 import and management |
+| `/settings` | Personal settings | Profile, preferences, timezone, security and AI provider |
+
+Legacy `/journal/:id?tab=...` URLs redirect with the same journal and subview. `/workspace/:id` and `/workspace/:id/hub` also remain compatible. See docs/NAVIGATION_AND_SCOPE.md for refresh/history behavior.
 
 ---
 
-## Trading Journal (`/journal/:journalId`)
+## Trades (`/trades?journal=<id>`)
 
-The journal page contains the active trades, analytics, breakdown and custom-field
-views. Trade forms support notes, screenshots, imports and journal-specific entry
-preferences. Analytics use the shared journal history and filters.
+The workspace page is a pure trading journal — no charts or KPIs.
+
+- Trades fetched via `useTrades()`, grouped by entry date into a timeline
+- **Filters:** live search (asset / setup, server-side) + status pills (All / Open / Wins / Losses / Break Even)
+- Each trade card shows: side (BUY/SELL), asset, setup, session, R multiple, status — with a coloured left-border accent (emerald = WIN, red = LOSS, amber = OPEN, grey = BE)
+- Click any card to **expand** inline: entry/exit datetimes, risk %, trend direction, timeframes, emotion, and notes
+
+---
+
+## Individual-journal analytics (`/analytics?journal=<id>`)
+
+A centralised analytics command centre. All trade data is fetched once and filtered client-side — year selection never triggers a network round-trip.
+
+### KPI Strip (8 cards)
+
+Total R · Win Rate · Total Trades · Avg R · Max Drawdown · Profit Factor · Max Win Streak · Max Loss Streak
+
+Cards have a coloured left-border accent and value text matching metric sentiment (emerald / red / zinc).
+
+### Year View (2-column layout)
+
+**Left column — time-series charts:**
+- **Equity Curve** — AreaChart with gradient fill; smart X-axis (year boundaries for multi-year, month boundaries for single-year); mask toggle (eye icon) hides exact R values
+- **Drawdown Chart** — Red area chart showing running peak-to-trough drawdown; Y-axis always shows at least −2R range
+- **R per Trade** — Bar chart, one bar per closed trade; green = win, red = loss, zero baseline
+- **Asset Breakdown** — Horizontal bar chart showing net R per asset, sorted best to worst
+
+**Right column — summary panels:**
+- Annual Performance table (filters to selected years)
+- Monthly Heatmap (12 × N grid; filters to selected years; click a cell to open month detail)
+- Win/Loss donut + Profit/Loss donut
+
+### Year Selection
+
+`HubHeader` provides an **All** button + individual year pills (multi-select toggle). Selecting years narrows the equity curve, drawdown, R-per-trade, asset chart, annual table, and heatmap simultaneously.
+
+### Month Detail Dialog
+
+Clicking a heatmap cell opens a full-screen dialog for that month:
+- Equity curve + performance calendar + R-per-trade (left column)
+- Stats panel + Win/Loss donut + Profit/Loss donut (right column)
+- **Save as PNG** button exports the dialog content at 2× resolution via `html-to-image`
+
+**Performance Calendar** — full month grid; days are coloured by net R (green/red/grey); open-position days show amber with an "OPEN" label.
 
 ---
 
@@ -116,9 +171,15 @@ Journal hooks use the selected journal ID to scope API requests. Existing hooks 
 
 ### API Contract (journal-scoped)
 
-```text
+```
 GET/POST              /api/journals/
 GET/PATCH/DELETE      /api/journals/{id}/
+
+GET  /api/journals/{id}/dashboard/summary/
+GET  /api/journals/{id}/analytics/equity-curve/?period=weekly|monthly|yearly
+GET  /api/journals/{id}/analytics/win-loss-distribution/
+GET  /api/journals/{id}/analytics/pnl-by-setup/
+
 GET/POST              /api/journals/{id}/trades/
 GET/PATCH/DELETE      /api/journals/{id}/trades/{tradeId}/
 ```

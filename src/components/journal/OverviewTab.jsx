@@ -63,9 +63,9 @@ export default function OverviewTab({
   if (error) return <div role="alert" className="nx-surface p-8"><p className="text-sm">{t('Failed to load analytics')}</p><p className="mt-2 text-sm text-muted-foreground">{error}</p><Button className="mt-4" variant="outline" onClick={refetch}>{t('Retry')}</Button></div>;
   return <div className="analytics-page space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-muted-foreground">{t('Your account at a glance.')}</p>
+      <p className="text-sm text-muted-foreground">{t('Your journal at a glance.')}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="w-40"><SelectField label={t('Overview date range')} allowClear={false} value={range} onValueChange={setRange} options={[{
+        <div className="w-40"><SelectField label={t('Dashboard date range')} allowClear={false} value={range} onValueChange={setRange} options={[{
             value: 'ALL',
             label: t('All time')
           }, {
@@ -78,7 +78,7 @@ export default function OverviewTab({
             value: '12M',
             label: t('Last 12 months')
           }]} /></div>
-        <SegmentedControl label={t('Overview display unit')} value={analytics.unit} options={unitOptions} onChange={setUnit} />
+        <SegmentedControl label={t('Dashboard display unit')} value={analytics.unit} options={unitOptions} onChange={setUnit} />
       </div>
     </div>
     {syntheticEnabled && <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">{t('Sample data is enabled')}</p>}
@@ -98,7 +98,7 @@ export default function OverviewTab({
         </AnalyticsCard>
       </div>
       <AnalyticsCard>
-        <CardHeading title={t('Recent trades')} action={<Button variant="ghost" size="sm" onClick={() => onNavigate('trades')}>{t('View journal')}<ArrowRight className="size-4" /></Button>} />
+        <CardHeading title={t('Recent trades')} action={<Button variant="ghost" size="sm" onClick={() => onNavigate('trades')}>{t('View trades')}<ArrowRight className="size-4" /></Button>} />
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm"><caption className="sr-only">{t('Recent trades in the selected period')}</caption>
             <thead className="border-y border-border text-xs text-muted-foreground"><tr>{['Date', 'Symbol', 'Direction', 'Result', 'Net result'].map(label => <th scope="col" key={label} className="whitespace-nowrap px-5 py-3 font-medium">{t(label)}</th>)}</tr></thead>

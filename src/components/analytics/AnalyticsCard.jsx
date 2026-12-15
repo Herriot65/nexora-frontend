@@ -21,7 +21,7 @@ export function CardHeading({ title, detail, action, className }) {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-start justify-between gap-4 px-5 pt-5 min-[900px]:px-6 min-[900px]:pt-6",
+        "flex flex-wrap items-start justify-between gap-3 px-4 pt-4 min-[900px]:px-5 min-[900px]:pt-5",
         className,
       )}
     >

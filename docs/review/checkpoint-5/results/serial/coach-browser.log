@@ -1,0 +1,51 @@
+Skip to content
+nexora.
+
+TRADING INTELLIGENCE
+
+Dashboard
+Trades
+Analytics
+AI Coach
+Collapse sidebar
+Live journal
+Language
+US
+English (US)
+Français (FR)
+A
+Alex
+AI Coach.
+Coach ready
+Conversation
+Scheduled tasks
+Examine my losing trades in the selected period. Use my journal notes and tags to identify supported patterns. Distinguish a losing outcome from poor process, and suggest one improvement.
+Nexora Coach
+
+2026-11-01 – 2026-11-07 · All trades · America/New_York
+
+Your recorded mistakes include entering early. What would help you wait for confirmation?
+Supporting trades (1)
+#7 · EURUSD
+Answer copied
+Ask your coach
+
+No speech was detected. Tap the microphone to try again.
+
+Chats aren't saved. Download a copy from the conversation menu.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Explain simply', exact: true })[22m
+
+    at /workspace/tradetrack-frontend/tests/coach-browser.mjs:174:70 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Explain simply', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

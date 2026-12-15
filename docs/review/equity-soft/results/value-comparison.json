@@ -1,0 +1,5 @@
+{
+  "views": 32,
+  "result": "pass",
+  "comparison": "Identical KPI/status/table values to equity-detail under identical synthetic records, scopes and filters. Only the equity connector and palette intentionally changed."
+}

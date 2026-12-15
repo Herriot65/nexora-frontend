@@ -1,0 +1,165 @@
+{
+  "fixture": "126 deterministic mixed trades; same fixture in before and after",
+  "records": [
+    {
+      "key": "individual-distribution-dark-320",
+      "overflow": false,
+      "values": [
+        "Sequence",
+        "Distribution",
+        "0<−1",
+        "42−1",
+        "14−0.5",
+        "14BE",
+        "00",
+        "00.5",
+        "141",
+        "141.5",
+        "142",
+        "02.5",
+        "143",
+        "03.5+"
+      ]
+    },
+    {
+      "key": "individual-distribution-dark-390",
+      "overflow": false,
+      "values": [
+        "Sequence",
+        "Distribution",
+        "0<−1",
+        "42−1",
+        "14−0.5",
+        "14BE",
+        "00",
+        "00.5",
+        "141",
+        "141.5",
+        "142",
+        "02.5",
+        "143",
+        "03.5+"
+      ]
+    },
+    {
+      "key": "individual-distribution-dark-768",
+      "overflow": false,
+      "values": [
+        "Sequence",
+        "Distribution",
+        "0<−1",
+        "42−1",
+        "14−0.5",
+        "14BE",
+        "00",
+        "00.5",
+        "141",
+        "141.5",
+        "142",
+        "02.5",
+        "143",
+        "03.5+"
+      ]
+    },
+    {
+      "key": "individual-distribution-dark-1440",
+      "overflow": false,
+      "values": [
+        "Sequence",
+        "Distribution",
+        "0<−1",
+        "42−1",
+        "14−0.5",
+        "14BE",
+        "00",
+        "00.5",
+        "141",
+        "141.5",
+        "142",
+        "02.5",
+        "143",
+        "03.5+"
+      ]
+    },
+    {
+      "key": "individual-distribution-light-320",
+      "overflow": false,
+      "values": [
+        "Sequence",
+        "Distribution",
+        "0<−1",
+        "42−1",
+        "14−0.5",
+        "14BE",
+        "00",
+        "00.5",
+        "141",
+        "141.5",
+        "142",
+        "02.5",
+        "143",
+        "03.5+"
+      ]
+    },
+    {
+      "key": "individual-distribution-light-390",
+      "overflow": false,
+      "values": [
+        "Sequence",
+        "Distribution",
+        "0<−1",
+        "42−1",
+        "14−0.5",
+        "14BE",
+        "00",
+        "00.5",
+        "141",
+        "141.5",
+        "142",
+        "02.5",
+        "143",
+        "03.5+"
+      ]
+    },
+    {
+      "key": "individual-distribution-light-768",
+      "overflow": false,
+      "values": [
+        "Sequence",
+        "Distribution",
+        "0<−1",
+        "42−1",
+        "14−0.5",
+        "14BE",
+        "00",
+        "00.5",
+        "141",
+        "141.5",
+        "142",
+        "02.5",
+        "143",
+        "03.5+"
+      ]
+    },
+    {
+      "key": "individual-distribution-light-1440",
+      "overflow": false,
+      "values": [
+        "Sequence",
+        "Distribution",
+        "0<−1",
+        "42−1",
+        "14−0.5",
+        "14BE",
+        "00",
+        "00.5",
+        "141",
+        "141.5",
+        "142",
+        "02.5",
+        "143",
+        "03.5+"
+      ]
+    }
+  ]
+}

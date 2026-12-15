@@ -1,0 +1,15 @@
+PASS: Theme is available before sign-in and persists after reload
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Email', { exact: true })[22m
+
+    at /workspace/tradetrack-frontend/tests/theme-browser.mjs:55:51 {
+  log: [ "  - waiting for getByLabel('Email', { exact: true })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

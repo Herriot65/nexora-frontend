@@ -1,0 +1,39 @@
+{
+  "expectedWinRate": 53,
+  "writes": [
+    [
+      "POST",
+      "/api/journals/7/trades/"
+    ],
+    [
+      "DELETE",
+      "/api/journals/7/drafts/new/"
+    ],
+    [
+      "PATCH",
+      "/api/journals/7/trades/212/"
+    ],
+    [
+      "DELETE",
+      "/api/journals/7/drafts/212/"
+    ],
+    [
+      "DELETE",
+      "/api/journals/7/drafts/212/"
+    ],
+    [
+      "DELETE",
+      "/api/journals/7/trades/212/"
+    ],
+    [
+      "DELETE",
+      "/api/journals/7/drafts/212/"
+    ],
+    [
+      "POST",
+      "/api/journals/7/imports/mt5/"
+    ]
+  ],
+  "errors": [],
+  "postgres": true
+}

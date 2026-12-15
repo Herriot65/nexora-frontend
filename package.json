@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/queryCache.test.js tests/analytics.test.js tests/tradeForm.test.js tests/breakdown.test.js tests/language.test.js tests/imageLayout.test.js tests/mapConcurrent.test.js",
+    "test": "node --test tests/queryCache.test.js tests/analytics.test.js tests/tradeForm.test.js tests/breakdown.test.js tests/language.test.js tests/imageLayout.test.js tests/mapConcurrent.test.js tests/journalConfiguration.test.js tests/journalScope.test.js tests/equityGeometry.test.js",
     "test:coach": "npm run build && node tests/coach-browser.mjs",
     "test:session": "npm run build && node tests/session-browser.mjs",
     "test:auth-routing": "npm run build && node tests/auth-routing-browser.mjs",
@@ -39,7 +39,9 @@
     "test:cloud-drafts": "node tests/cloud-drafts-browser.mjs",
     "test:new-entry-actions": "node tests/new-entry-actions-browser.mjs",
     "test:coach-settings": "npm run build && node tests/coach-settings-browser.mjs",
-    "test:all": "npm run lint && npm test && npm run build && node tests/run-browser-checks.mjs"
+    "test:all": "npm run lint && npm test && npm run build && node tests/run-browser-checks.mjs",
+    "test:phase-a-navigation": "node tests/phase-a-navigation-browser.mjs",
+    "test:global": "node tests/global-journal-browser.mjs"
   },
   "dependencies": {
     "@date-fns/tz": "^1.4.1",

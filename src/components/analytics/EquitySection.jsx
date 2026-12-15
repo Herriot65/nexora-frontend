@@ -1,48 +1,73 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useChartWidth } from "@/hooks/useChartWidth";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { formatAxisTick, formatDateLabel, formatValue, niceTicks } from "@/lib/analytics";
-import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
+import "@/components/charts/charts.css";
+import EquitySubtitle from "@/components/charts/EquitySubtitle";
+import {equityPaths,equityTickIndices} from "@/components/charts/equityGeometry";
+import PerformanceGradients from "@/components/charts/PerformanceGradients";
+import { chartTheme as theme } from "@/components/charts/chartTheme";
+import AnalyticsCard, { CardHeading, EmptyChart } from "./AnalyticsCard";
 
 export default function EquitySection({ analytics, compact = false, equityOnly = false }) {
   useLanguage();
   const [chartRef, width] = useChartWidth();
+  const id = useId().replaceAll(":", "");
   const right = width - 16;
-  const plotHeight = compact ? 220 : 320;
-  const drawdownTop = compact ? 260 : 370;
-  const height = equityOnly ? plotHeight + 48 : drawdownTop + 92;
-  const { equityCurve: points, unit } = analytics;
+  const mobile = width < 500;
+  const plotHeight = mobile ? 164 : compact ? 196 : 224;
+  const drawdownTop = plotHeight + 48;
+  const drawdownHeight = mobile ? 40 : 48;
+  const height = equityOnly ? plotHeight + 48 : drawdownTop + drawdownHeight + 32;
+  const { equityCurve: points = [], unit } = analytics;
   const [index, setIndex] = useState(null);
-  const point = index === null ? null : points[index];
-  const ticks = niceTicks(Math.min(0, ...points.map(p => p.equity)), Math.max(0, ...points.map(p => p.equity)), 5);
+  const point = index === null ? null : points[index] ?? null;
+  const low = Math.min(0, ...points.map(p => p.equity));
+  const high = Math.max(0, ...points.map(p => p.equity));
+  const padding = (high-low || 1)*.04;
+  const domainLow = low < 0 ? low-padding : 0;
+  const domainHigh = high > 0 ? high+padding : low < 0 ? 0 : 1;
+  const ticks = niceTicks(domainLow,domainHigh,5).filter(value=>value>=domainLow && value<=domainHigh);
   const ddTicks = niceTicks(Math.min(0, ...points.map(p => p.drawdown)), 0, 3);
   const x = i => 48 + i / Math.max(1, points.length - 1) * (width - 64);
-  const y = v => 10 + plotHeight - (v - ticks[0]) / (ticks.at(-1) - ticks[0]) * plotHeight;
-  const dy = v => drawdownTop + v / (ddTicks[0] || -1) * 60;
+  const y = v => 10 + plotHeight - (v - domainLow) / (domainHigh - domainLow) * plotHeight;
+  const dy = v => drawdownTop + v / (ddTicks[0] || -1) * drawdownHeight;
   const path = (fn, key) => points.map((p, i) => `${i ? "L" : "M"}${x(i)},${fn(p[key])}`).join(" ");
+  const equity=equityPaths(points.map((point,index)=>point.equity==null?null:{x:x(index),y:y(point.equity)}),y(0));
+  const indices=points.flatMap((p,i)=>p.equity!=null&&Number.isFinite(Number(p.equity))?[i]:[]);
+  const labelIndices=equityTickIndices(indices.length,mobile?4:6).map(i=>indices[i]);
+  const rSummary=analytics.rSummary??(unit==='R'?analytics.summary:null);
+  const hasR=!!rSummary?.closedCount;
   const select = event => {
     const box = event.currentTarget.getBoundingClientRect();
     setIndex(Math.max(0, Math.min(points.length - 1, Math.round(((event.clientX - box.left) / box.width * width - 48) / (width - 64) * (points.length - 1)))));
   };
-  const readout = point ? `Trade #${point.seq} \u00b7 ${formatValue(point.tradeValue ?? 0, unit)} \u00b7 Equity ${formatValue(point.equity, unit)}${equityOnly ? "" : ` · DD ${formatValue(point.drawdown, unit)}`}` : "Hover to inspect a trade";
+  const readout = point ? `Trade #${point.seq} \u00b7 ${formatValue(point.tradeValue, unit)} \u00b7 Equity ${formatValue(point.equity, unit)}${equityOnly ? "" : ` · DD ${formatValue(point.drawdown, unit)}`}` : t("Tap or drag to inspect a trade");
   return <AnalyticsCard>
-    <CardHeading title={t(equityOnly ? "Equity curve" : "Equity and drawdown")} detail={t(equityOnly ? "Your cumulative return over the selected period." : "Your cumulative return and the declines from each peak.")} />
-    <p className="min-h-10 px-5 pt-3 min-[900px]:px-6 text-[12px] text-ink-muted" aria-live="polite">{readout}</p>
-    <svg ref={chartRef} viewBox={`0 0 ${width} ${height}`} style={{height}} className="block mb-3 w-full outline-none focus-visible:ring-1 focus-visible:ring-ink-muted" role="img" aria-label={`${equityOnly ? "Equity curve" : "Equity and drawdown"} across ${points.length - 1} trades. Use arrow keys to inspect.`} tabIndex={0}
+    <CardHeading title={t(equityOnly ? "Equity curve" : "Equity and drawdown")} detail={<EquitySubtitle totalR={hasR?rSummary.totalR:null} maxDrawdownR={hasR?rSummary.maxDrawdown:null}/>} />
+    <div ref={chartRef}>{!indices.length?<EmptyChart className="h-[220px]">{t("No closed trades in this range.")}</EmptyChart>:<>
+    <p className="min-h-8 px-4 pt-2 min-[900px]:px-5 text-[12px] text-ink-muted" aria-live="polite">{readout}</p>
+    <svg viewBox={`0 0 ${width} ${height}`} style={{height,touchAction:"pan-y"}} className="block mb-3 w-full outline-none focus-visible:ring-1 focus-visible:ring-ink-muted" role="img" aria-label={`${equityOnly ? "Equity curve" : "Equity and drawdown"} across ${Math.max(0,points.length - 1)} trades. Use arrow keys to inspect.`} tabIndex={0}
       onPointerMove={select} onPointerDown={select} onPointerLeave={() => setIndex(null)} onFocus={() => setIndex(0)} onBlur={() => setIndex(null)}
       onKeyDown={e => { if (["ArrowLeft", "ArrowRight"].includes(e.key)) { e.preventDefault(); setIndex(i => Math.max(0, Math.min(points.length - 1, (i ?? 0) + (e.key === "ArrowRight" ? 1 : -1)))); } }}>
-      {ticks.map(v => <g key={v}><line x1="48" x2={right} y1={y(v)} y2={y(v)} stroke={v === 0 ? "var(--hairline-strong)" : "var(--hairline)"} strokeDasharray={v === 0 ? undefined : "2 4"}/><text x="40" y={y(v)+4} textAnchor="end" fontSize="11" fill="var(--ink-muted)">{formatAxisTick(v, unit)}</text></g>)}
-      <path d={`${path(y, "equity")} L${right},${y(0)} L48,${y(0)} Z`} fill="var(--profit)" fillOpacity="0.1"/>
-      <path d={path(y, "equity")} fill="none" stroke="var(--profit)" strokeWidth="1.5"/>
+      <PerformanceGradients id={id} plotWidth={width-64} plotHeight={plotHeight} zeroY={y(0)}/>
+      {ticks.map(v => <g key={v}>{v === 0 && <line x1="48" x2={right} y1={y(v)} y2={y(v)} stroke={theme.equityBaseline} strokeWidth="1"/>}<text x="40" y={y(v)+4} textAnchor="end" fontSize={theme.axisSize} fill="var(--ink-muted)">{formatAxisTick(v, unit)}</text></g>)}
+      {["above","below"].map((side,i)=><g key={side} clipPath={`url(#${id}-${side})`}>
+        <path data-equity-area d={equity.area} fill={`url(#${id}-${i ? "loss" : "gain"})`}/>
+      </g>)}
+      {["above","below"].map((side,i)=><g key={side} clipPath={`url(#${id}-${side})`}>
+        <path data-equity-line d={equity.line} fill="none" stroke={low===0&&high===0?theme.neutral:i ? theme.equityLoss : theme.equityProfit} strokeWidth={theme.line} strokeOpacity={theme.outlineOpacity} vectorEffect="non-scaling-stroke" strokeLinejoin="round"/>
+      </g>)}
+      {indices.length===1&&<circle data-single-equity-point cx={x(indices[0])} cy={y(points[indices[0]].equity)} r={theme.activeRadius} fill={points[indices[0]].equity<0?theme.loss:theme.profit}/>}
       {!equityOnly && <>
-      <text x="48" y={drawdownTop - 12} fontSize="11" fill="var(--ink-muted)">{t("Drawdown")}</text>
-      {ddTicks.map(v => <g key={v}><line x1="48" x2={right} y1={dy(v)} y2={dy(v)} stroke="var(--hairline)" strokeDasharray={v === 0 ? undefined : "2 4"}/><text x="40" y={dy(v)+4} textAnchor="end" fontSize="11" fill="var(--ink-muted)">{formatAxisTick(v,unit)}</text></g>)}
-      <path d={`${path(dy, "drawdown")} L${right},${drawdownTop} L48,${drawdownTop} Z`} fill="var(--loss)" fillOpacity="0.15"/>
-      <path d={path(dy,"drawdown")} fill="none" stroke="var(--loss)" strokeWidth="1.2"/>
+      <text x="48" y={drawdownTop - 12} fontSize={theme.axisSize} fill="var(--ink-muted)">{t("Drawdown")}</text>
+      {ddTicks.map(v => <g key={v}><line x1="48" x2={right} y1={dy(v)} y2={dy(v)} stroke={v === 0 ? theme.baseline : theme.grid} strokeWidth="0.6" strokeDasharray={v === 0 ? undefined : "2 5"}/><text x="40" y={dy(v)+4} textAnchor="end" fontSize={theme.axisSize} fill="var(--ink-muted)">{formatAxisTick(v,unit)}</text></g>)}
+      <path d={`${path(dy, "drawdown")} L${right},${drawdownTop} L48,${drawdownTop} Z`} fill={`url(#${id}-dd)`}/>
+      <path d={path(dy,"drawdown")} fill="none" stroke="var(--loss)" strokeWidth={theme.drawdownLine} vectorEffect="non-scaling-stroke"/>
       </>}
-      {Array.from({length: 6}, (_, i) => Math.round(i / 5 * (points.length - 1))).map((n,i) => <text key={i} x={x(n)} y={height - 7} textAnchor={i === 5 ? "end" : i === 0 ? "start" : "middle"} fontSize="11" fill="var(--ink-muted)">{formatDateLabel(points[n]?.date,"MMM")}</text>)}
-      {point && <g><line x1={x(index)} x2={x(index)} y1="10" y2={equityOnly ? 10 + plotHeight : drawdownTop + 60} stroke="var(--ink-muted)"/><circle cx={x(index)} cy={y(point.equity)} r="3" fill="var(--profit)"/>{!equityOnly && <circle cx={x(index)} cy={dy(point.drawdown)} r="3" fill="var(--loss)"/>}</g>}
-    </svg>
+      {labelIndices.map((n,i)=><text data-equity-tick data-point-index={n} key={n} x={x(n)} y={height-7} textAnchor={i===labelIndices.length-1?"end":i===0?"start":"middle"} fontSize={theme.axisSize} fill="var(--ink-muted)">{points[n]?.seq===0?t("Start"):formatDateLabel(points[n]?.date,"MMM d")}</text>)}
+      {point && <g><line x1={x(index)} x2={x(index)} y1="10" y2={equityOnly ? 10 + plotHeight : drawdownTop + drawdownHeight} stroke="var(--hairline-strong)" strokeWidth="0.75"/><circle cx={x(index)} cy={y(point.equity)} r={theme.activeRadius} fill={point.equity < 0 ? theme.loss : theme.profit}/>{!equityOnly && <circle cx={x(index)} cy={dy(point.drawdown)} r={theme.activeRadius} fill="var(--loss)"/>}</g>}
+    </svg></>}</div>
   </AnalyticsCard>;
 }

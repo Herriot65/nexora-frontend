@@ -1,0 +1,17 @@
+[
+  {
+    "suite": "image-placement-browser",
+    "code": 1,
+    "seconds": 8
+  },
+  {
+    "suite": "trades-list-browser",
+    "code": 0,
+    "seconds": 6
+  },
+  {
+    "suite": "custom-fields-browser",
+    "code": 0,
+    "seconds": 12
+  }
+]

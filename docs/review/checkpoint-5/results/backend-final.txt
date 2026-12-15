@@ -1,0 +1,27 @@
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 76%]
+....................................................................     [100%]
+=============================== warnings summary ===============================
+tests/test_analytics.py: 9 warnings
+tests/test_auth_performance.py: 8 warnings
+tests/test_auth_workspaces.py: 12 warnings
+tests/test_coach.py: 19 warnings
+tests/test_coach_settings.py: 15 warnings
+tests/test_drafts.py: 4 warnings
+tests/test_global_scope.py: 9 warnings
+tests/test_google_auth.py: 3 warnings
+tests/test_journal_archival.py: 2 warnings
+tests/test_journal_configuration.py: 1 warning
+tests/test_mt5_import.py: 18 warnings
+tests/test_performance.py: 1 warning
+tests/test_sessions.py: 27 warnings
+tests/test_synthetic_data.py: 4 warnings
+tests/test_trade_api.py: 40 warnings
+tests/test_coach_stream_contract.py: 1 warning
+tests/test_journal_archive_migration.py: 1 warning
+  /workspace/.tradetrack/venv/lib/python3.12/site-packages/django/core/handlers/base.py:62: UserWarning: No directory at: /workspace/tradetrack-backend/staticfiles/
+    mw_instance = middleware(adapted_handler)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+284 passed, 174 warnings in 32.19s

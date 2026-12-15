@@ -1,0 +1,15 @@
+12:53:24 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+12:53:25 PM [vite] (client) [optimizer] scanning dependencies...
+12:53:27 PM [vite] (client) [optimizer] bundling dependencies...
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+file:///workspace/tradetrack-frontend/tests/cloud-drafts-browser.mjs:12
+async function waitCloud(text){const end=Date.now()+15000;while(Date.now()<end){if(JSON.stringify(records.get(cloudKey)?.data??null).includes(text))return;await new Promise(resolve=>setTimeout(resolve,60));}throw new Error('Cloud did not receive '+text);}
+                                                                                                                                                                                                                     ^
+
+Error: Cloud did not receive Plan from device A
+    at waitCloud (file:///workspace/tradetrack-frontend/tests/cloud-drafts-browser.mjs:12:214)
+    at async file:///workspace/tradetrack-frontend/tests/cloud-drafts-browser.mjs:15:320
+
+Node.js v24.22.1

@@ -19,6 +19,7 @@ try {
   await page.getByRole("button",{name:"Add field",exact:true}).click();
   await page.getByRole("heading",{name:"Add custom field",exact:true}).waitFor({state:"hidden"});
   assert.equal(await page.evaluate(()=>window.__tradeSaves),0,"Adding a field must not submit its parent trade form");
+
  }
  await add("Setup","Market condition","Dropdown","Trending\nRanging");
  await page.getByRole("combobox",{name:"Market condition",exact:true}).click();
@@ -28,7 +29,7 @@ try {
  await page.getByRole("combobox",{name:"Followed plan",exact:true}).click();await page.getByRole("option",{name:"No",exact:true}).click();
  await add("Notes","Review tag","Text");await page.getByRole("textbox",{name:"Review tag",exact:true}).fill("Patient");
  await add("Performance","Risk plan","Text");await page.getByRole("textbox",{name:"Risk plan",exact:true}).fill("Fixed risk");
- await add("Trade notes","Reviewer","Text");await page.getByRole("textbox",{name:"Reviewer",exact:true}).fill("Self");
+ await add("Notes","Reviewer","Text");await page.getByRole("textbox",{name:"Reviewer",exact:true}).fill("Self");
  await page.getByRole("button",{name:"Save Trade",exact:true}).click();await page.getByRole("dialog").waitFor({state:"hidden"});
  const saved=await page.evaluate(()=>window.__tradePayload.custom_fields);
  assert.deepEqual(saved,{"1":"Trending","2":0,"3":false,"4":"Patient","5":"Fixed risk","6":"Self"});
@@ -44,5 +45,5 @@ try {
  await mkdir("artifacts/trade-form",{recursive:true});await page.screenshot({path:"artifacts/trade-form/custom-field-320.png",fullPage:true});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);
- console.log("Custom field checks passed: all six sections, typed values, persistence/reopen, reusable definitions, independent drafts, no parent-form submission, and 320px layout.");
+ console.log("Custom field checks passed: all five current sections and six typed values, persistence/reopen, reusable definitions, independent drafts, no parent-form submission, and 320px layout.");
 }finally{await browser?.close();await server.close();}

@@ -526,9 +526,6 @@ input[type="time"],
   fill: var(--text-tertiary);
   font-family: var(--font-mono);
 }
-.analytics-page svg line {
-  stroke: var(--chart-grid);
-}
 .nx-table th {
   color: var(--text-secondary);
 }
@@ -652,10 +649,6 @@ textarea[class],
 }
 .nx-table td.text-right [class~="text-zinc-400"] {
   color: var(--neutral);
-}
-.recharts-line-curve {
-  stroke: var(--gain);
-  stroke-width: 2;
 }
 button:disabled[class], input:disabled[class], select:disabled[class], textarea:disabled[class] {
   opacity: 1;

@@ -1,0 +1,112 @@
+[
+  {
+    "suite": "journal-configuration-browser",
+    "code": 0,
+    "seconds": 22
+  },
+  {
+    "suite": "phase-a-navigation-browser",
+    "code": 0,
+    "seconds": 60
+  },
+  {
+    "suite": "trade-browser",
+    "code": 1,
+    "seconds": 26
+  },
+  {
+    "suite": "trades-list-browser",
+    "code": 1,
+    "seconds": 15
+  },
+  {
+    "suite": "custom-fields-browser",
+    "code": 1,
+    "seconds": 5
+  },
+  {
+    "suite": "rich-notes-browser",
+    "code": 0,
+    "seconds": 8
+  },
+  {
+    "suite": "image-placement-browser",
+    "code": 1,
+    "seconds": 6
+  },
+  {
+    "suite": "image-review-browser",
+    "code": 1,
+    "seconds": 4
+  },
+  {
+    "suite": "entry-preferences-browser",
+    "code": 0,
+    "seconds": 31
+  },
+  {
+    "suite": "new-entry-actions-browser",
+    "code": 0,
+    "seconds": 21
+  },
+  {
+    "suite": "journal-draft-ux-browser",
+    "code": 0,
+    "seconds": 13
+  },
+  {
+    "suite": "analytics-controls-browser",
+    "code": 0,
+    "seconds": 19
+  },
+  {
+    "suite": "currency-scroll-browser",
+    "code": 0,
+    "seconds": 55
+  },
+  {
+    "suite": "coach-browser",
+    "code": 1,
+    "seconds": 15
+  },
+  {
+    "suite": "coach-settings-browser",
+    "code": 0,
+    "seconds": 9
+  },
+  {
+    "suite": "language-browser",
+    "code": 1,
+    "seconds": 12
+  },
+  {
+    "suite": "auth-routing-browser",
+    "code": 0,
+    "seconds": 7
+  },
+  {
+    "suite": "session-browser",
+    "code": 0,
+    "seconds": 21
+  },
+  {
+    "suite": "global-journal-browser",
+    "code": 0,
+    "seconds": 26
+  },
+  {
+    "suite": "equity-reference-browser",
+    "code": 0,
+    "seconds": 83
+  },
+  {
+    "suite": "equity-edge-browser",
+    "code": 0,
+    "seconds": 80
+  },
+  {
+    "suite": "chart-scenarios-browser",
+    "code": 0,
+    "seconds": 42
+  }
+]

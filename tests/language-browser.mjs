@@ -2,6 +2,7 @@ import { selectOption } from './support/controls.mjs';
 // Uses the built app and stubbed API responses; never writes to live accounts.
 import assert from 'node:assert/strict';
 import { preview } from 'vite';
+import {emptyGlobalPerformance} from './global-fixtures.mjs';
 import { chromium } from "./support/browser.mjs";
 const server = await preview({preview:{host:'127.0.0.1',port:4198,strictPort:true}});
 let browser;
@@ -18,7 +19,7 @@ try {
     if(path==='/api/auth/me/'&&!signedIn)return route.fulfill({status:401,json:{detail:'Not authenticated'}});
     if(path==='/api/auth/csrf/')return route.fulfill({json:{csrfToken:'synthetic'}});
     if(path==='/api/auth/refresh/')return route.fulfill({status:401,json:{detail:'Expired'}});
-    return route.fulfill({json:path==='/api/auth/me/' ? {id:1,first_name:'Alice',email:'alice@example.test',timezone:'UTC'} : path==='/api/journals/' ? savedJournals : [],headers:{'access-control-allow-origin':'*'}});
+    return route.fulfill({json:path==='/api/auth/me/' ? {id:1,first_name:'Alice',email:'alice@example.test',timezone:'UTC'} : path==='/api/journals/' ? savedJournals : path==='/api/dashboard/summary/'||path==='/api/analytics/performance/' ? emptyGlobalPerformance() : [],headers:{'access-control-allow-origin':'*'}});
   });
   await page.goto('http://127.0.0.1:4198');
   await selectOption(page.getByRole('combobox',{name:'Select language'}),'fr-FR');
@@ -37,10 +38,10 @@ try {
   await page.getByRole('alert').filter({hasText:'Saisissez une adresse e-mail valide'}).waitFor();
   signedIn=true;
   await page.goto('http://127.0.0.1:4198/dashboard');
-  await page.getByRole('heading',{name:'Bienvenue, Alice !'}).waitFor();
+  await page.getByRole('heading',{name:'Tableau de bord',exact:true}).waitFor();
   await page.getByRole('button',{name:'Menu du compte',exact:true}).click();
-  await page.getByRole('menuitem',{name:'Paramètres',exact:true}).click();
-  await page.getByRole('heading',{name:'Paramètres du compte'}).waitFor();
+  await page.getByRole('menuitem',{name:'Paramètres personnels',exact:true}).click();
+  await page.getByRole('heading',{name:'Paramètres personnels',exact:true}).waitFor();
   await page.getByRole('button',{name:'Annuler',exact:true}).click();
   for(const width of [320,390,768,1280]) {
     await page.setViewportSize({width,height:900});
@@ -52,19 +53,18 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`No overflow at ${width}px: ${JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1 && getComputedStyle(el).position!=="fixed").map(el=>({tag:el.tagName,text:el.textContent.slice(0,80),right:el.getBoundingClientRect().right})).slice(0,8)))}`);
   }
   await selectOption(page.getByRole('combobox',{name:'Choisir la langue'}),'en-US');
-  await page.getByRole('heading',{name:'Welcome, Alice!'}).waitFor();
+  await page.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();
   // Another tab's preference changes the current UI as well.
   const other=await context.newPage();
   await other.goto('http://127.0.0.1:4198/login');
   await selectOption(other.getByRole('combobox',{name:'Select language'}),'fr-FR');
-  await page.getByRole('heading',{name:'Bienvenue, Alice !'}).waitFor();
+  await page.getByRole('heading',{name:'Tableau de bord',exact:true}).waitFor();
   // User content that happens to match a translation key must keep its spelling.
   savedJournals=[{id:1,name:'Dashboard',journalType:'trading',startingCapital:10000,starting_capital:10000,currency:'USD',breakEvenMethod:'ratio',breakEvenValue:0}];
-  await page.goto('http://127.0.0.1:4198/dashboard');
-  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
-  await page.getByRole('heading',{name:'Vue d’ensemble',exact:true}).waitFor();
+  await page.goto('http://127.0.0.1:4198/dashboard?journal=1');
+  await page.getByRole('heading',{name:'Tableau de bord',exact:true}).waitFor();
   await page.getByRole('button',{name:'Changer de journal',exact:true}).getByText('Dashboard',{exact:true}).waitFor();
-  await page.locator('#app-navigation').getByRole('link',{name:'Journal',exact:true}).click();
+  await page.locator('#app-navigation').getByRole('link',{name:'Trades',exact:true}).click();
   await page.getByRole('button',{name:'Nouveau trade',exact:true}).click();
   await page.getByRole('button',{name:'UT de référence',exact:true}).waitFor();
   await page.getByRole('button',{name:'Date et heure d’entrée',exact:true}).click();
@@ -74,6 +74,7 @@ try {
   assert.deepEqual(errors,[]);
   await context.close();
   // A stale/invalid preference must fall back to English.
+  signedIn=false;
   const invalid=await browser.newContext();
   await invalid.addInitScript(()=>localStorage.setItem('nexora_language','de-DE'));
   const fallback=await invalid.newPage();

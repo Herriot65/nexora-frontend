@@ -1,0 +1,1 @@
+PASS: real Django/PostgreSQL multi-device new draft, notes/custom fields/private image hydration, conflict, refresh, journal/user isolation, All-scope origin submission and tombstone; no API mocks.

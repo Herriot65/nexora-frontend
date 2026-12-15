@@ -1,0 +1,30 @@
+{
+  "total_js": 1907668,
+  "gzip_js": 578422,
+  "largest": [
+    [
+      "RichNotesInput-C3tKqaim.js",
+      414018
+    ],
+    [
+      "GlobalJournalView-Cc9NSgEd.js",
+      379794
+    ],
+    [
+      "index-BKEgTON1.js",
+      277296
+    ],
+    [
+      "ThemeToggle-D9q23eT7.js",
+      209510
+    ],
+    [
+      "MT5ImportDialog-nYq_ov-b.js",
+      174539
+    ],
+    [
+      "FieldError-Cw04VOYn.js",
+      102679
+    ]
+  ]
+}

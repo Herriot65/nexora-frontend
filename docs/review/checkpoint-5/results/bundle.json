@@ -1,0 +1,28 @@
+{
+  "jsFiles": 16,
+  "totalMinifiedBytes": 1916252,
+  "sumPerFileGzipBytes": 580615,
+  "largest": [
+    [
+      "RichNotesInput-s6ktEOUp.js",
+      414018
+    ],
+    [
+      "GlobalJournalView-BK_si_d4.js",
+      385686
+    ],
+    [
+      "index-_EBsURHA.js",
+      277296
+    ],
+    [
+      "ThemeToggle-CTgWm_4d.js",
+      209510
+    ],
+    [
+      "MT5ImportDialog-Dnsy5dMy.js",
+      176437
+    ]
+  ],
+  "method": "File bytes and summed per-file gzip from current dist; not browser transfer or load timing."
+}

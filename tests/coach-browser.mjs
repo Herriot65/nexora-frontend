@@ -66,7 +66,7 @@ try {
     if (path.endsWith("/coach/tasks/1/history/")) return reply(200, tasks[0].latest_run ? [tasks[0].latest_run] : []);
     return reply(200, []);
   });
-  await page.goto("http://127.0.0.1:4198/coach");
+  await page.goto("http://127.0.0.1:4198/coach?journal=1");
   await page.getByRole("heading", { name: "What would you like to work on?" }).waitFor();
   await page.getByText("Your coach is being set up").waitFor();
   assert.equal(await page.getByRole("button", { name: "Voice mode — coming soon" }).isDisabled(), true);
@@ -174,7 +174,9 @@ try {
   assert.equal(await page.getByRole("button", {name:"Explain simply",exact:true}).count(),0,"Follow-up questions now use the shared composer");
   await page.getByLabel("Ask your coach",{exact:true}).fill("Explain your last answer in simpler terms.");
   assert.match(await page.getByLabel("Ask your coach",{exact:true}).inputValue(), /simpler terms/);
-  await page.getByLabel("Ask your coach",{exact:true}).fill("");
+  await page.getByRole("button",{name:"Send message",exact:true}).click();
+  await page.waitForFunction(()=>document.getElementById("coach-prompt").value === "" && !document.getElementById("coach-prompt").disabled);
+  assert.ok(chatPayload.history.some(message=>message.role==="assistant"&&message.content.includes("recorded mistakes")),"Follow-ups include the conversation history");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button",{name:"Conversation actions",exact:true}).click();
   await page.getByRole("menuitem",{name:"Save chat",exact:true}).click();
@@ -269,7 +271,7 @@ try {
   await page.getByRole("button", { name: "Conversation", exact: true }).click();
   // The current navigation stays available; only the navbar switches accounts.
   const nav = page.getByRole("navigation", { name: "Main sections", exact: true });
-  for (const name of ["Overview", "Journal", "Analytics", "AI Coach"]) assert.equal(await nav.getByRole("link", { name, exact: true }).count(), 1);
+  for (const name of ["Dashboard", "Trades", "Analytics", "AI Coach"]) assert.equal(await nav.getByRole("link", { name, exact: true }).count(), 1);
   assert.equal(await page.locator("#app-navigation").getByRole("button", { name: "Switch journal", exact: true }).count(), 0);
   assert.equal(await nav.getByRole("link", { name: "AI Coach", exact: true }).getAttribute("aria-current"), "page");
   // Switching journals clears the conversation and stays on the coach page.
@@ -278,7 +280,8 @@ try {
   await page.getByRole("button", { name: "Switch journal", exact: true }).click();
   await page.getByRole("menuitem", { name: /Backtest journal/ }).click();
   await page.getByRole("heading", { name: "What would you like to work on?" }).waitFor();
-  assert.match(page.url(), /\/coach$/);
+  assert.equal(new URL(page.url()).pathname,"/coach");
+  assert.equal(new URL(page.url()).searchParams.get("journal"),"2");
   assert.ok(await page.evaluate(() => window.__speech.aborts > 0), "Dictation is released on journal change");
   await page.getByRole("button", {name:"More ideas",exact:true}).click();
   assert.equal(await page.locator(".coach-ideas button:visible").count(), 6);

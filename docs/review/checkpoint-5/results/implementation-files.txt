@@ -1,0 +1,28 @@
+Frontend implementation and tests since df8bfe9
+scripts/README.md
+scripts/sample-preview.mjs
+src/components/coach/coach-mobile.css
+src/components/journal/TradePanel.jsx
+tests/cloud-drafts-browser.mjs
+tests/coach-browser.mjs
+tests/custom-fields-browser.mjs
+tests/image-placement-browser.mjs
+tests/image-review-browser.mjs
+tests/language-browser.mjs
+tests/phase-a-regression.mjs
+tests/real-drafts-browser.mjs
+tests/theme-browser.mjs
+tests/trade-browser.mjs
+tests/trade-fixture.jsx
+tests/trades-list-browser.mjs
+tests/trades-list-fixture.jsx
+
+Backend implementation and tests since 9c3359f
+core/coach.py
+core/coach_api.py
+tests/coach_sse.py
+tests/test_coach.py
+tests/test_coach_scope.py
+tests/test_coach_settings.py
+tests/test_coach_stream_contract.py
+tests/test_journal_archive_migration.py

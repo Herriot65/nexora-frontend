@@ -1,12 +1,12 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ChevronsLeft,
   ChevronsRight,
   LayoutDashboard,
-  BookOpen,
+  ArrowLeftRight,
   ChartNoAxesCombined,
   LogOut,
   Menu,
@@ -28,7 +28,8 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import JournalSwitcher from "@/components/dashboard/JournalSwitcher";
-import UserSettings from "./UserSettings";
+import JournalMetadataReview from "./JournalMetadataReview";
+import { scopeHref } from "@/journals/journalScope";
 import LanguageSelector from "./LanguageSelector";
 import ThemeToggle from "./ThemeToggle";
 
@@ -52,10 +53,10 @@ export default function AppShell({ children }) {
   useLanguage();
   const { user, logout } = useAuth();
   const location = useLocation();
-  const { journals, activeJournal } = useJournal();
+  const { journalScope } = useJournal();
+  const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobile, setMobile] = useState(() => window.innerWidth < 768);
   useEffect(() => {
     const resize = () => setMobile(window.innerWidth < 768);
@@ -97,19 +98,11 @@ export default function AppShell({ children }) {
     "Account";
   const initials =
     (user?.first_name?.[0] || user?.email?.[0] || "N") + (user?.last_name?.[0] || "");
-  const journalRoute = location.pathname.startsWith("/journal/");
-  const journal = journals.find(item => String(item.id) === location.pathname.split('/')[2]) ?? activeJournal;
-  const tab = new URLSearchParams(location.search).get('tab') ?? 'trades';
-  const section = location.pathname === '/coach' ? 'coach' : !journalRoute ? 'accounts' : ['analytics','breakdown'].includes(tab) ? 'analytics' : ['settings','custom-fields'].includes(tab) ? 'settings' : tab === 'overview' ? 'overview' : 'journal';
-  function sectionLink(next) {
-    const params = new URLSearchParams(journalRoute ? location.search : '');
-    params.set('tab', next);
-    return journal ? `/journal/${journal.id}?${params}` : '/dashboard';
-  }
+  const section = {"/dashboard":"overview", "/trades":"journal", "/analytics":"analytics", "/coach":"coach"}[location.pathname];
   const destinations = [
-    {id:'overview', label:'Overview', icon:LayoutDashboard, tab:'overview'},
-    {id:'journal', label:'Journal', icon:BookOpen, tab:'trades'},
-    {id:'analytics', label:'Analytics', icon:ChartNoAxesCombined, tab:'analytics'},
+    {id:'overview', label:'Dashboard', icon:LayoutDashboard, href:'/dashboard'},
+    {id:'journal', label:'Trades', icon:ArrowLeftRight, href:'/trades'},
+    {id:'analytics', label:'Analytics', icon:ChartNoAxesCombined, href:'/analytics'},
     {id:'coach', label:'AI Coach', icon:Sparkles, href:'/coach'},
   ];
   function toggleCollapsed() {
@@ -171,20 +164,15 @@ export default function AppShell({ children }) {
         </div>
         <nav className="flex-1 space-y-2 overflow-y-auto px-3 py-6" aria-label={t('Main sections')}>
           {destinations.map(item=><Hint key={item.id} label={t(item.label)}>
-            <Link to={item.href ?? sectionLink(item.tab)} className="nx-nav-item" data-active={section===item.id}
+            <Link to={scopeHref(item.href, journalScope, location.search)} className="nx-nav-item" data-active={section===item.id}
               aria-label={t(item.label)} aria-current={section===item.id?'page':undefined}
-              aria-disabled={(!journal && !item.href) || undefined} onClick={event=>{if(!journal && !item.href)event.preventDefault();else setMobileOpen(false);}}>
+              onClick={()=>setMobileOpen(false)}>
               <item.icon aria-hidden="true" className="size-[18px] shrink-0"/>
               <span className="nx-nav-label">{t(item.label)}</span>
             </Link>
           </Hint>)}
         </nav>
         <div className="space-y-2 border-t border-border/60 p-3">
-          <Hint label={t('Settings')}>
-            {journal ? <Link to={sectionLink('settings')} className="nx-nav-item" data-active={section==='settings'} aria-label={t('Settings')} aria-current={section==='settings'?'page':undefined} onClick={()=>setMobileOpen(false)}>
-              <Settings aria-hidden="true" className="size-[18px] shrink-0"/><span className="nx-nav-label">{t('Settings')}</span>
-            </Link> : <button type="button" className="nx-nav-item w-full" aria-label={t('Settings')} onClick={()=>{setMobileOpen(false);setSettingsOpen(true);}}><Settings className="size-[18px] shrink-0"/><span className="nx-nav-label">{t('Settings')}</span></button>}
-          </Hint>
           <button
             type="button"
             onClick={toggleCollapsed}
@@ -246,8 +234,8 @@ export default function AppShell({ children }) {
                   <p className="mt-1 truncate text-[11px] text-muted-foreground">{user?.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
-                  <Settings className="size-4" />{t("Settings")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate(scopeHref("/settings", journalScope, location.search))}>
+                  <Settings className="size-4" />{t("Personal settings")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout}>
                   <LogOut className="size-4" />{t("Sign out")}</DropdownMenuItem>
@@ -256,10 +244,10 @@ export default function AppShell({ children }) {
           </div>
         </header>
         <main id="main-content" className="nx-page nx-motion-page">
+          <JournalMetadataReview />
           {children}
         </main>
       </div>
-      {settingsOpen && <UserSettings onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }

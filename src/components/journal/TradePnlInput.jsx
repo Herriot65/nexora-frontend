@@ -2,7 +2,7 @@ import { useLanguage } from "@/i18n/useLanguage";
 import { Input } from "@/components/ui/input";
 import { tradeAmount, riskAmount } from "@/lib/analytics";
 
-export default function TradePnlInput({value,onChange,onBlur,risk,capital,unit="R",knownProfit=null}) {
+export default function TradePnlInput({value,onChange,onBlur,risk,capital,unit="R",knownProfit=null,currencyCode="USD"}) {
   useLanguage();
   const trade = {pnl_r:value,risk_percent:risk};
   const canConvert = riskAmount(trade,capital)!==null;
@@ -16,6 +16,6 @@ export default function TradePnlInput({value,onChange,onBlur,risk,capital,unit="
     onChange(Number(r.toFixed(6)));
   }
   return <div className="space-y-2">
-    <Input aria-label={`PnL (${effectiveUnit})`} type="number" step="any" readOnly={fixedProfit} value={display===""?"":Number(Number(display).toFixed(6))} onChange={event=>change(event.target.value)} onBlur={onBlur} placeholder="EMPTY" className="h-10 border-zinc-800 bg-zinc-900/60"/>
+    <Input aria-label={`PnL (${effectiveUnit === "USD" ? currencyCode : effectiveUnit})`} type="number" step="any" readOnly={fixedProfit} value={display===""?"":Number(Number(display).toFixed(6))} onChange={event=>change(event.target.value)} onBlur={onBlur} placeholder="EMPTY" className="h-10 border-zinc-800 bg-zinc-900/60"/>
   </div>;
 }

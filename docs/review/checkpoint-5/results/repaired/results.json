@@ -1,0 +1,47 @@
+[
+  {
+    "suite": "trade-browser",
+    "code": 1,
+    "seconds": 24
+  },
+  {
+    "suite": "trades-list-browser",
+    "code": 1,
+    "seconds": 17
+  },
+  {
+    "suite": "custom-fields-browser",
+    "code": 1,
+    "seconds": 15
+  },
+  {
+    "suite": "image-placement-browser",
+    "code": 1,
+    "seconds": 6
+  },
+  {
+    "suite": "image-review-browser",
+    "code": 0,
+    "seconds": 10
+  },
+  {
+    "suite": "coach-browser",
+    "code": 1,
+    "seconds": 17
+  },
+  {
+    "suite": "language-browser",
+    "code": 0,
+    "seconds": 21
+  },
+  {
+    "suite": "custom-field-actions-browser",
+    "code": 0,
+    "seconds": 15
+  },
+  {
+    "suite": "image-text-browser",
+    "code": 0,
+    "seconds": 10
+  }
+]

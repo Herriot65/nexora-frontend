@@ -1,0 +1,8 @@
+........                                                                 [100%]
+=============================== warnings summary ===============================
+tests/test_coach_stream_contract.py::test_disconnected_browser_signals_worker_cancellation
+  /workspace/.tradetrack/venv/lib/python3.12/site-packages/django/core/handlers/base.py:62: UserWarning: No directory at: /workspace/tradetrack-backend/staticfiles/
+    mw_instance = middleware(adapted_handler)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 4.80s

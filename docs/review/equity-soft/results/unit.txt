@@ -1,0 +1,22 @@
+
+> tradertrackanalytics-frontend@0.0.0 test
+> node --test tests/queryCache.test.js tests/analytics.test.js tests/tradeForm.test.js tests/breakdown.test.js tests/language.test.js tests/imageLayout.test.js tests/mapConcurrent.test.js tests/journalConfiguration.test.js tests/journalScope.test.js tests/equityGeometry.test.js
+
+✔ tests/analytics.test.js (8976.345318ms)
+✔ tests/breakdown.test.js (8550.67906ms)
+✔ tests/equityGeometry.test.js (857.617244ms)
+✔ tests/imageLayout.test.js (496.201193ms)
+✔ tests/journalConfiguration.test.js (488.766156ms)
+✔ tests/journalScope.test.js (243.379034ms)
+✔ tests/language.test.js (9303.99129ms)
+✔ tests/mapConcurrent.test.js (299.372104ms)
+✔ tests/queryCache.test.js (354.112103ms)
+✔ tests/tradeForm.test.js (443.980663ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30044.200446

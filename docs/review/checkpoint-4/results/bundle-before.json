@@ -1,0 +1,26 @@
+{
+  "total_js": 1898046,
+  "gzip_js": 573390,
+  "largest": [
+    [
+      "Journal-Ctd-aWkI.js",
+      623638
+    ],
+    [
+      "RichNotesInput-CZbIwCy5.js",
+      413979
+    ],
+    [
+      "index-CG2us2Xj.js",
+      277215
+    ],
+    [
+      "ThemeToggle-0DJk0Lcy.js",
+      209510
+    ],
+    [
+      "FieldError-DWF-POmi.js",
+      102679
+    ]
+  ]
+}

@@ -5,9 +5,10 @@ export const journalSchema = z.object({
   journalType: z.enum(["trading", "backtest"], {
     required_error: "Journal type is required",
   }),
-  startingCapital: z.coerce
-    .number({ invalid_type_error: "Must be a number" })
-    .positive("Must be a positive number"),
+  startingCapital: z.preprocess(
+    value => value === "" || value == null ? undefined : value,
+    z.coerce.number().min(0, "Must be 0 or greater").optional(),
+  ),
   currency: z.string().min(1, "Currency is required"),
   breakEvenMethod: z.enum(["ratio", "profit"], {
     required_error: "Break-even method is required",
