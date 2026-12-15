@@ -31,7 +31,6 @@ Tailwind's legacy zinc/gray utilities resolve through the neutral tokens, allowi
 | Trade entry/details                        | Existing resizable sheet, date picker, rating, custom fields and screenshots; shared control/surface tokens and clearer sections.                                            |
 | Custom fields/settings/import/catalogs     | Shared dialogs, menus, inputs, typography and neutral palette. Actions and data boundaries preserved.                                                                        |
 | Unknown route                              | Existing 404 actions inherit the same typography, buttons and tokens.                                                                                                        |
-| Legacy Workspace/PerformanceHub components | Inspected; shared shell, table, chart and control tokens apply. They remain outside the current router.                                                                      |
 
 ## Accessibility and responsiveness
 

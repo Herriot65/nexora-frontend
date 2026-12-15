@@ -1,5 +1,8 @@
+import compatibilitySafelist from "./config/tailwind-compat-safelist.js";
+
 /** @type {import('tailwindcss').Config} */
 export default {
+  safelist: compatibilitySafelist,
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
