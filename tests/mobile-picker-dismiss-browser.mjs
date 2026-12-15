@@ -28,7 +28,8 @@ try{
    if(width===390)await page.screenshot({path:'/workspace/scratch/mobile-entry-preview/full-width-calendar.png'});
    assert.equal(await calendar.locator('.rdp-month_grid').count(),1);await calendar.getByRole('button',{name:'Now',exact:true}).click();
    await calendar.getByRole('textbox',{name:`${label} hour`,exact:true}).fill('12');await calendar.getByRole('textbox',{name:`${label} hour`,exact:true}).press('Tab');
-   await calendar.getByRole('textbox',{name:`${label} minute`,exact:true}).fill('30');await calendar.getByRole('textbox',{name:`${label} minute`,exact:true}).press('Tab');
+   await calendar.getByRole('textbox',{name:`${label} minute`,exact:true}).fill('30');// Deliberately keep the input focused when pulling the sheet closed.
+
    if(width<640){await pull(calendar.locator('[data-sheet-grabber]'),110);await calendar.waitFor({state:'hidden'});}else await calendar.getByRole('button',{name:'Done',exact:true}).click();
    assert.match(await page.getByRole('button',{name:label,exact:true}).innerText(),/12:30/);
   }

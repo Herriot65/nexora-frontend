@@ -17,9 +17,37 @@ import { getUserTimezone } from "@/lib/timezone";
 
 
 
-function TimeInput({value, max, label, onCommit}) {
+function TimeInput({ value, max, label, onCommit }) {
   const [draft, setDraft] = useState(null);
-  return <input aria-label={label} type="text" inputMode="numeric" maxLength={2} value={draft ?? value} onFocus={event=>{setDraft(value);event.target.select();}} onChange={event=>{const next=event.target.value;if(/^\d{0,2}$/.test(next)&&Number(next)<=max)setDraft(next);}} onBlur={()=>{const next=String(Number(draft ?? value)||0).padStart(2,"0");setDraft(null);onCommit(next);}} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();event.currentTarget.blur();}}} className="h-9 w-full min-w-0 rounded-lg border border-zinc-800 bg-transparent text-center text-sm tabular-nums outline-none focus:border-primary"/>;
+  return (
+    <input
+      aria-label={label}
+      type="text"
+      inputMode="numeric"
+      maxLength={2}
+      value={draft ?? value}
+      onFocus={event => { setDraft(value); event.target.select(); }}
+      onChange={event => {
+        const next = event.target.value;
+        if (!/^\d{0,2}$/.test(next) || Number(next) > max) return;
+        setDraft(next);
+        // A sheet can unmount on Escape or swipe without firing blur.
+        // Keep the form current while preserving the user's unpadded input.
+        if (next !== "") onCommit(next.padStart(2, "0"));
+      }}
+      onBlur={() => {
+        if (draft === "") onCommit("00");
+        setDraft(null);
+      }}
+      onKeyDown={event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          event.currentTarget.blur();
+        }
+      }}
+      className="h-9 w-full min-w-0 rounded-lg border border-zinc-800 bg-transparent text-center text-sm tabular-nums outline-none focus:border-primary"
+    />
+  );
 }
 
 export function CalendarDropdown({ options, value, onChange, "aria-label": label, disabled }) {
