@@ -1,0 +1,19 @@
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByText('65 trades', { exact: true }) to be visible[22m
+
+    at /workspace/tradetrack-frontend/tests/trades-list-browser.mjs:11:49 {
+  log: [
+    "  - waiting for getByText('65 trades', { exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
 
 const RING_RADIUS = 50;
-const RING_STROKE = 11;
+const RING_STROKE = 6;
 
 function Donut({ values, colors, centerValue, centerLabel, labels, hovered, onHover }) {
   useLanguage();
@@ -99,7 +99,7 @@ function DonutCard({ title, children, footnote }) {
   return (
     <AnalyticsCard className="analytics-outcome">
       <CardHeading title={title} />
-      <div className="analytics-donut-layout flex flex-col items-center gap-3 px-4 pb-5 pt-5">
+      <div className="analytics-donut-layout flex flex-col items-center gap-3 px-4 pb-4 pt-3">
         {children}
       </div>
       {footnote && (

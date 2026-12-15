@@ -57,10 +57,10 @@
   :where(html[data-design-layout="3d"]) .nx-panel-coach { animation: nx-panel-drift 6s ease-in-out -2s infinite; }
   :where(html[data-design-layout="3d"]) .nx-chart-trace { stroke-dasharray: 1; animation: nx-trace 5s ease-in-out infinite; }
   :where(html[data-design-layout="3d"]) .nx-immersive-scene[data-running="false"] * { animation-play-state: paused !important; }
-  :where(html[data-design-layout="3d"]) .nx-hero-copy > * { animation: nx-copy-in 700ms both; }
-  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(2) { animation-delay: 80ms; }
-  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(3) { animation-delay: 160ms; }
-  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(4) { animation-delay: 240ms; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy > * { animation: nx-copy-in 320ms both; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(2) { animation-delay: 40ms; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(3) { animation-delay: 80ms; }
+  :where(html[data-design-layout="3d"]) .nx-hero-copy > :nth-child(4) { animation-delay: 120ms; }
   :where(html[data-design-layout="3d"]) .nx-immersive-landing[data-reveal-ready="true"] [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 650ms, translate 650ms cubic-bezier(.2,.7,.2,1); }
   :where(html[data-design-layout="3d"]) .nx-immersive-landing[data-reveal-ready="true"] [data-revealed="true"] { opacity: 1; translate: 0 0; }
   @supports (animation-timeline: view()) {

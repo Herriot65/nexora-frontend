@@ -1,0 +1,23 @@
+.nx-performance-plot { height: 224px; min-width: 0; touch-action: pan-y; }
+@media (max-width: 500px) { .nx-performance-plot { height: 180px; } }
+
+/* Equity-specific paint: a restrained boundary around a richer shaded area.
+   Other profit/loss indicators continue to use the existing semantic palette. */
+:root {
+  --equity-profit: #5d886c;
+  --equity-loss: #965c65;
+  --equity-fill-top: #28563a;
+  --equity-fill-bottom: #121b16;
+  --equity-loss-fill-top: #71313e;
+  --equity-loss-fill-bottom: #211518;
+  --equity-baseline: #a1a1a8;
+}
+:root.light {
+  --equity-profit: #487a5a;
+  --equity-loss: #a55d6b;
+  --equity-fill-top: #b0c8b5;
+  --equity-fill-bottom: #f5faf6;
+  --equity-loss-fill-top: #d9a2ac;
+  --equity-loss-fill-bottom: #fcf5f6;
+  --equity-baseline: #7c7c84;
+}

@@ -1,0 +1,156 @@
+{
+  "result": "pass",
+  "uniqueSerialTargets": 24,
+  "results": [
+    {
+      "suite": "journal-configuration-browser",
+      "code": 0,
+      "seconds": 22,
+      "log": "serial/journal-configuration-browser.log"
+    },
+    {
+      "suite": "phase-a-navigation-browser",
+      "code": 0,
+      "seconds": 60,
+      "log": "serial/phase-a-navigation-browser.log"
+    },
+    {
+      "suite": "trade-browser",
+      "code": 0,
+      "seconds": 14,
+      "log": "repaired-final/trade-browser.log"
+    },
+    {
+      "suite": "trades-list-browser",
+      "code": 0,
+      "seconds": 6,
+      "log": "repaired-last/trades-list-browser.log"
+    },
+    {
+      "suite": "custom-fields-browser",
+      "code": 0,
+      "seconds": 12,
+      "log": "repaired-last/custom-fields-browser.log"
+    },
+    {
+      "suite": "rich-notes-browser",
+      "code": 0,
+      "seconds": 8,
+      "log": "serial/rich-notes-browser.log"
+    },
+    {
+      "suite": "image-placement-browser",
+      "code": 0,
+      "log": "image-placement-final.txt",
+      "evidence": "Dedicated final run, retaining every placement/upload assertion"
+    },
+    {
+      "suite": "image-review-browser",
+      "code": 0,
+      "seconds": 10,
+      "log": "repaired/image-review-browser.log"
+    },
+    {
+      "suite": "entry-preferences-browser",
+      "code": 0,
+      "seconds": 31,
+      "log": "serial/entry-preferences-browser.log"
+    },
+    {
+      "suite": "new-entry-actions-browser",
+      "code": 0,
+      "seconds": 21,
+      "log": "serial/new-entry-actions-browser.log"
+    },
+    {
+      "suite": "journal-draft-ux-browser",
+      "code": 0,
+      "seconds": 13,
+      "log": "serial/journal-draft-ux-browser.log"
+    },
+    {
+      "suite": "analytics-controls-browser",
+      "code": 0,
+      "seconds": 19,
+      "log": "serial/analytics-controls-browser.log"
+    },
+    {
+      "suite": "currency-scroll-browser",
+      "code": 0,
+      "seconds": 55,
+      "log": "serial/currency-scroll-browser.log"
+    },
+    {
+      "suite": "coach-browser",
+      "code": 0,
+      "seconds": 11,
+      "log": "repaired-final/coach-browser.log"
+    },
+    {
+      "suite": "coach-settings-browser",
+      "code": 0,
+      "seconds": 9,
+      "log": "serial/coach-settings-browser.log"
+    },
+    {
+      "suite": "language-browser",
+      "code": 0,
+      "seconds": 21,
+      "log": "repaired/language-browser.log"
+    },
+    {
+      "suite": "auth-routing-browser",
+      "code": 0,
+      "seconds": 7,
+      "log": "serial/auth-routing-browser.log"
+    },
+    {
+      "suite": "session-browser",
+      "code": 0,
+      "seconds": 21,
+      "log": "serial/session-browser.log"
+    },
+    {
+      "suite": "global-journal-browser",
+      "code": 0,
+      "seconds": 26,
+      "log": "serial/global-journal-browser.log"
+    },
+    {
+      "suite": "equity-reference-browser",
+      "code": 0,
+      "seconds": 83,
+      "log": "serial/equity-reference-browser.log"
+    },
+    {
+      "suite": "equity-edge-browser",
+      "code": 0,
+      "seconds": 80,
+      "log": "serial/equity-edge-browser.log"
+    },
+    {
+      "suite": "chart-scenarios-browser",
+      "code": 0,
+      "seconds": 42,
+      "log": "serial/chart-scenarios-browser.log"
+    },
+    {
+      "suite": "custom-field-actions-browser",
+      "code": 0,
+      "seconds": 15,
+      "log": "repaired/custom-field-actions-browser.log"
+    },
+    {
+      "suite": "image-text-browser",
+      "code": 0,
+      "seconds": 10,
+      "log": "repaired/image-text-browser.log"
+    }
+  ],
+  "additionalPassingSuites": [
+    "theme-browser",
+    "cloud-drafts-browser",
+    "real-drafts-browser"
+  ],
+  "method": "Latest executed result per suite after sequential fixture repair. Initial and intermediate failures are retained; previously passing unaffected suites were not needlessly rerun."
+}

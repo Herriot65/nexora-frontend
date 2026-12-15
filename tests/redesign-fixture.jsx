@@ -77,7 +77,7 @@ const rows = Array.from({ length: 65 }, (_, index) => {
 });
 const requests = [];
 api.defaults.adapter = async (config) => {
-  const reply = (data) => ({ data, status: 200, statusText: "OK", headers: {}, config });
+  const reply = (data) => ({ data, status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config });
   if (config.url.endsWith("/trades/")) {
     const params = config.params || {};
     requests.push(params);
@@ -142,13 +142,14 @@ function Fixture() {
         <AuthContext.Provider
           value={{
             user: {
+              id: 1,
               email: "design-qa@example.com",
               first_name: "Alex",
               last_name: "Morgan",
               timezone: "Africa/Tunis",
             },
             loading: false,
-            isAuthenticated: true,
+            isAuthenticated: !["landing", "login", "register", "missing"].includes(screen),
             logout: () => {},
             login: async () => {},
             updatePreferences: async (preferences) => {
@@ -211,12 +212,7 @@ async function inspect() {
         sheet && getComputedStyle(sheet).position === "fixed",
         "Trade sheet is not fixed/visible",
       );
-      button("Star rating")?.click();
-      await pause(100);
-      check(
-        document.querySelector('input[aria-label="Trade quality stars"]'),
-        "Star selector failed",
-      );
+      for(let attempt=0;attempt<40&&!document.querySelector('[aria-label="Set trade rating"]');attempt++)await pause(100);check(document.querySelector('[aria-label="Set trade rating"]'), "Empty rating control missing");
       document.getElementById("trade-form").requestSubmit();
       await pause(150);
       check(
@@ -226,14 +222,14 @@ async function inspect() {
       checks.push("New trade opens; rating mode and required validation work");
     }
     if (screen === "trades") {
-      check(document.querySelectorAll("tbody tr").length === 20, "Pagination lost rows");
+      check([...document.querySelectorAll("tbody tr")].filter(e=>e.getClientRects().length).length === 20, "Pagination lost visible rows");
       button("Wins")?.click();
       await pause(350);
       check(
         requests.some((params) => params.status === "WIN"),
         "Status filter did not reach API",
       );
-      const table = document.querySelector("table"),
+      const table = [...document.querySelectorAll("table")].find(e=>e.getClientRects().length),
         before = requests.length;
       const input = document.querySelector('input[aria-label="Search assets"]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(
@@ -246,15 +242,15 @@ async function inspect() {
         requests.length === before + 1 && requests.at(-1).search === "GBPUSD",
         "Search debounce/request regressed",
       );
-      check(document.querySelector("table") === table, "Search unmounted the table");
+      check([...document.querySelectorAll("table")].find(e=>e.getClientRects().length) === table, "Search unmounted the table");
       const units = document.querySelector('[aria-label="Table display units"]');
       units.querySelectorAll("button")[1].click();
       await pause(350);
       check(
-        document.querySelector("thead").textContent.includes("PnL ($)"),
+        table.querySelector("thead").textContent.includes("PnL ($)"),
         "Display unit switch failed",
       );
-      [...document.querySelectorAll("th")].find((node) => node.textContent.includes("PnL")).click();
+      [...table.querySelectorAll("th")].find((node) => node.textContent.includes("PnL")).click();
       await pause(200);
       check(requests.at(-1).ordering.startsWith("-pnl_amount"), "Global table sorting regressed");
       checks.push("20-row table; status, debounced search, stable table, units and sorting work");

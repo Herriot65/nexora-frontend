@@ -1,0 +1,229 @@
+{
+  "results": [
+    {
+      "name": "negative",
+      "scope": "1",
+      "theme": "dark",
+      "records": 3,
+      "totalR": -3.5,
+      "maxDrawdownR": -3.5
+    },
+    {
+      "name": "negative",
+      "scope": "all",
+      "theme": "dark",
+      "records": 3,
+      "totalR": -3.5,
+      "maxDrawdownR": -3.5
+    },
+    {
+      "name": "empty",
+      "scope": "1",
+      "theme": "dark",
+      "records": 0,
+      "totalR": 0,
+      "maxDrawdownR": 0
+    },
+    {
+      "name": "empty",
+      "scope": "all",
+      "theme": "dark",
+      "records": 0,
+      "totalR": 0,
+      "maxDrawdownR": 0
+    },
+    {
+      "name": "single",
+      "scope": "1",
+      "theme": "dark",
+      "records": 1,
+      "totalR": -2,
+      "maxDrawdownR": -2
+    },
+    {
+      "name": "single",
+      "scope": "all",
+      "theme": "dark",
+      "records": 1,
+      "totalR": -2,
+      "maxDrawdownR": -2
+    },
+    {
+      "name": "zero",
+      "scope": "1",
+      "theme": "dark",
+      "records": 1,
+      "totalR": 0,
+      "maxDrawdownR": 0
+    },
+    {
+      "name": "zero",
+      "scope": "all",
+      "theme": "dark",
+      "records": 1,
+      "totalR": 0,
+      "maxDrawdownR": 0
+    },
+    {
+      "name": "59-points",
+      "scope": "1",
+      "theme": "dark",
+      "records": 59,
+      "totalR": 14,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "59-points",
+      "scope": "all",
+      "theme": "dark",
+      "records": 59,
+      "totalR": 14,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "60-points",
+      "scope": "1",
+      "theme": "dark",
+      "records": 60,
+      "totalR": 15,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "60-points",
+      "scope": "all",
+      "theme": "dark",
+      "records": 60,
+      "totalR": 15,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "61-points",
+      "scope": "1",
+      "theme": "dark",
+      "records": 61,
+      "totalR": 14.5,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "61-points",
+      "scope": "all",
+      "theme": "dark",
+      "records": 61,
+      "totalR": 14.5,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "negative",
+      "scope": "1",
+      "theme": "light",
+      "records": 3,
+      "totalR": -3.5,
+      "maxDrawdownR": -3.5
+    },
+    {
+      "name": "negative",
+      "scope": "all",
+      "theme": "light",
+      "records": 3,
+      "totalR": -3.5,
+      "maxDrawdownR": -3.5
+    },
+    {
+      "name": "empty",
+      "scope": "1",
+      "theme": "light",
+      "records": 0,
+      "totalR": 0,
+      "maxDrawdownR": 0
+    },
+    {
+      "name": "empty",
+      "scope": "all",
+      "theme": "light",
+      "records": 0,
+      "totalR": 0,
+      "maxDrawdownR": 0
+    },
+    {
+      "name": "single",
+      "scope": "1",
+      "theme": "light",
+      "records": 1,
+      "totalR": -2,
+      "maxDrawdownR": -2
+    },
+    {
+      "name": "single",
+      "scope": "all",
+      "theme": "light",
+      "records": 1,
+      "totalR": -2,
+      "maxDrawdownR": -2
+    },
+    {
+      "name": "zero",
+      "scope": "1",
+      "theme": "light",
+      "records": 1,
+      "totalR": 0,
+      "maxDrawdownR": 0
+    },
+    {
+      "name": "zero",
+      "scope": "all",
+      "theme": "light",
+      "records": 1,
+      "totalR": 0,
+      "maxDrawdownR": 0
+    },
+    {
+      "name": "59-points",
+      "scope": "1",
+      "theme": "light",
+      "records": 59,
+      "totalR": 14,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "59-points",
+      "scope": "all",
+      "theme": "light",
+      "records": 59,
+      "totalR": 14,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "60-points",
+      "scope": "1",
+      "theme": "light",
+      "records": 60,
+      "totalR": 15,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "60-points",
+      "scope": "all",
+      "theme": "light",
+      "records": 60,
+      "totalR": 15,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "61-points",
+      "scope": "1",
+      "theme": "light",
+      "records": 61,
+      "totalR": 14.5,
+      "maxDrawdownR": -0.5
+    },
+    {
+      "name": "61-points",
+      "scope": "all",
+      "theme": "light",
+      "records": 61,
+      "totalR": 14.5,
+      "maxDrawdownR": -0.5
+    }
+  ],
+  "errors": []
+}

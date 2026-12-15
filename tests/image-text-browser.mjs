@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
-import {pathToFileURL} from 'node:url';
 import {mkdir} from 'node:fs/promises';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({server:{host:'127.0.0.1',port:4220,strictPort:true}});await server.listen();let browser;
 try {
  browser=await chromium.launch({headless:true,channel:'chrome'});const page=await browser.newPage({viewport:{width:1280,height:900},hasTouch:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));

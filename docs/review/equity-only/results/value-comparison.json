@@ -1,0 +1,5 @@
+{
+  "views": 32,
+  "result": "pass",
+  "comparison": "KPI/status/table values unchanged against eda5f73 with identical source trades, scopes, dates and units. The added monthly bar chart is absent."
+}

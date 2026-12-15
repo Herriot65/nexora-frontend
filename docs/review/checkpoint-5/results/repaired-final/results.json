@@ -1,0 +1,27 @@
+[
+  {
+    "suite": "image-placement-browser",
+    "code": 1,
+    "seconds": 7
+  },
+  {
+    "suite": "trade-browser",
+    "code": 0,
+    "seconds": 14
+  },
+  {
+    "suite": "trades-list-browser",
+    "code": 1,
+    "seconds": 17
+  },
+  {
+    "suite": "custom-fields-browser",
+    "code": 1,
+    "seconds": 15
+  },
+  {
+    "suite": "coach-browser",
+    "code": 0,
+    "seconds": 11
+  }
+]

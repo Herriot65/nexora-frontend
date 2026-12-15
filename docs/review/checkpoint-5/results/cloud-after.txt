@@ -1,0 +1,4 @@
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+PASS: the single Notes editor syncs drafts across devices, handles conflicts, offline recovery and responsive layouts, and clears cloud drafts without delaying Save; Trade Notes is absent.

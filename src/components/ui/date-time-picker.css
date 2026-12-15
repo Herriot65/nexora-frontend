@@ -15,7 +15,11 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.trade-date-popover .rdp-month_grid { width: 100%; }
+/* DayPicker's fit-content months wrapper otherwise leaves the grid on one side. */
+.trade-date-popover .rdp-months { width: 100%; max-width: none; }
+.trade-date-popover .rdp-month { width: 100%; }
+.trade-date-popover .rdp-month_grid { width: 100%; table-layout: fixed; }
+.trade-date-popover .rdp-day_button { margin-inline: auto; }
 .trade-date-popover .rdp-dropdowns { max-width: calc(100% - 60px); gap: 0; }
 .trade-date-popover .rdp-selected { font-weight: 500; }
 .trade-date-popover .rdp-selected .rdp-day_button { background: var(--surface-raised); }
@@ -23,3 +27,14 @@
 .trade-date-popover .rdp-day_button:focus-visible { outline: 2px solid var(--ink-muted); outline-offset: -2px; }
 .trade-date-popover .rdp-chevron { fill: var(--ink-secondary); width: 16px; }
 .trade-date-popover .rdp-outside { opacity: 0.35; }
+
+@media (max-width: 639px) {
+ .trade-date-popover .rdp-root { --rdp-day-height: 32px; --rdp-day_button-height: 32px; --rdp-day_button-width: 32px; }
+ .trade-date-popover [data-sheet-grabber] [data-slot="dialog-title"] { padding-block: 10px; }
+ .trade-date-popover [data-sheet-scroll] { flex: 1 1 auto; }
+ .trade-date-popover [data-slot="select-trigger"] { min-height: 36px; }
+}
+
+@media (min-width: 640px) {
+ .trade-date-popover .rdp-root { --rdp-day-width: 32px; --rdp-day-height: 32px; --rdp-day_button-width: 30px; --rdp-day_button-height: 30px; }
+}

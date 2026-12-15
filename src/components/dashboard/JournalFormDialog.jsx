@@ -116,10 +116,12 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
                 type="number"
                 min="0"
                 step="any"
-                placeholder="10000"
+                placeholder={t("Optional if unknown")}
+                aria-describedby="starting-capital-help"
                 aria-invalid={!!errors.startingCapital}
                 {...register("startingCapital")}
               />
+              <p id="starting-capital-help" className="text-xs text-muted-foreground">{t("Leave blank if unknown.")}</p>
               <FieldError message={errors.startingCapital?.message} />
             </div>
 
@@ -136,6 +138,8 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
             </div>
           </div>
 
+          <details className="space-y-3">
+            <summary className="cursor-pointer text-sm text-muted-foreground">{t("Advanced settings")}</summary>
           {/* Break-Even Method */}
           <div className="space-y-1.5">
             <Label htmlFor="break-even-method">{t("Break-Even Method")}</Label>
@@ -162,6 +166,8 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
             />
             <FieldError message={errors.breakEvenValue?.message} />
           </div>
+
+          </details>
 
           <DialogFooter>
             <Button

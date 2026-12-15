@@ -1,0 +1,70 @@
+Skip to content
+nexora.
+
+TRADING INTELLIGENCE
+
+Dashboard
+Trades
+Analytics
+AI Coach
+Collapse sidebar
+Live journal
+Language
+US
+English (US)
+Français (FR)
+A
+Alex
+AI Coach.
+Coach ready
+Conversation
+Scheduled tasks
+Your coaching tasks
+Create a task
+Make coaching a habit
+
+Choose a template or create your own task.
+
+Create your first task
+Schedule a coaching task
+
+Choose what your coach does and when it runs.
+
+Start with a template
+Custom task
+Session preparation
+End-of-day reflection
+Weekly discipline check
+Monthly full report
+Task name
+A short name to recognize this task later.
+What should the coach do?
+When should it run?
+Repeat
+Once
+Daily
+Weekly
+Monthly
+Start date
+Time
+
+Every day, including weekends at 08:30 · America/New_York
+
+Advanced options
+Cancel
+Save task
+Close
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Edit task details', { exact: true })[22m
+
+    at /workspace/tradetrack-frontend/tests/coach-browser.mjs:243:58 {
+  log: [ "  - waiting for getByText('Edit task details', { exact: true })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

@@ -1,0 +1,1 @@
+PASS: real PostgreSQL/Django global metrics, type/source/date scope, history, origin-aware create/edit/delete/custom fields and MT5 import, mobile captures; no API mocks.

@@ -1,0 +1,5 @@
+PASS: Theme is available before sign-in and persists after reload
+PASS: Sign-in, restored sessions and account settings preserve the browser theme without theme API writes
+PASS: Live System updates, explicit overrides, actual cross-tab synchronization and invalid preference fallback
+PASS: Landing, sign-in, registration and dashboard controls fit 320–1440px in English and French
+PASS: Sign-out preserves the theme; pointer and keyboard selection work with theme storage blocked and the API unavailable; no runtime errors

@@ -1,0 +1,6 @@
+1:03:57 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+1:03:59 PM [vite] (client) [optimizer] bundling dependencies...
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+PASS: no automatic write; explicit migration; retained backup; idempotence; keep server configuration.

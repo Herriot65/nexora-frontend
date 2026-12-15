@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { preview } from "vite";
 import { mkdir } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright");
+import { chromium } from "./support/browser.mjs";
 const server = await preview({ preview: { host: "127.0.0.1", port: 4207, strictPort: true } });
 let browser;
 try {
@@ -49,8 +48,9 @@ try {
   });
   const open = async () => {
     await page.getByRole("button", { name: "Account menu", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "Account settings", exact: true });
+    await page.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
+    const dialog = page.locator("#main-content");
+    await dialog.getByRole("heading", {name: "Personal settings", exact: true}).waitFor();
     await dialog.getByLabel("AI provider", { exact: true }).waitFor();
     return dialog;
   };
@@ -70,6 +70,7 @@ try {
   assert.deepEqual(writes.at(-1), { provider: "groq", model: "custom/groq-model", api_key: "fake-groq-key" });
   assert.equal(await dialog.getByLabel("API key", { exact: true }).inputValue(), "");
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.goto("http://127.0.0.1:4207/coach?journal=1");
   await page.getByText("Coach ready", { exact: false }).waitFor();
   dialog = await open();
   await choose(dialog, "Gemini");

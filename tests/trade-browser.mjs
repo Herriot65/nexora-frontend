@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import {createServer} from "vite";
 import {mkdir} from "node:fs/promises";
-import {pathToFileURL} from "node:url";
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:"playwright");
+import { chromium } from "./support/browser.mjs";
 const server=await createServer({define:{"import.meta.env.VITE_USE_MOCK":JSON.stringify("false")},server:{host:"127.0.0.1",port:4180}});
 await server.listen();let browser;
 try {
@@ -21,9 +20,8 @@ try {
  await page.getByRole("slider",{name:"Trade score",exact:true}).focus();
  await page.keyboard.press("End");
  await page.getByRole("button",{name:"Entry date/time",exact:true}).click();
- await page.getByText("Times are shown in UTC. Stored in UTC.").waitFor();
- await page.getByRole("combobox",{name:"Entry date/time hour",exact:true}).click();
- await page.getByRole("option",{name:"09",exact:true}).click();
+ assert.equal(await page.getByText("Times are shown in UTC. Stored in UTC.").count(),0);
+ await page.getByRole("textbox",{name:"Entry date/time hour",exact:true}).fill("09");await page.getByRole("textbox",{name:"Entry date/time hour",exact:true}).press("Tab");
  await page.getByRole("button",{name:"Done",exact:true}).click();
  await page.getByRole("button",{name:"Exit date/time",exact:true}).click();
  await page.getByRole("combobox",{name:"Choose the Month",exact:true}).click();
@@ -54,18 +52,16 @@ try {
  // New trades use the same controls and preserve a score/P&L of zero.
  await page.getByRole("button",{name:"Cancel",exact:true}).click();
  await page.getByRole("button",{name:"New trade",exact:true}).click();
- await page.getByPlaceholder("e.g. EURUSD").fill("EURUSD");
- await page.getByRole("button",{name:"EURUSD",exact:true}).click();
+ await page.getByRole("combobox",{name:"Asset",exact:true}).click();await page.getByRole("option",{name:"EURUSD",exact:true}).click();await page.getByRole("combobox",{name:"Side",exact:true}).click();await page.getByRole("option",{name:"BUY",exact:true}).click();await page.getByRole("spinbutton",{name:"Risk (%)",exact:true}).fill("1");
  await page.getByRole("button",{name:"Entry date/time",exact:true}).click();
  await page.getByRole("button",{name:"Now",exact:true}).click();
  await page.getByRole("button",{name:"Done",exact:true}).click();
- await page.getByPlaceholder("e.g. 2.00").fill("0");
+ await page.getByRole("spinbutton",{name:"PnL (R)",exact:true}).fill("0");
  await page.getByRole("button",{name:"Reference TF",exact:true}).click();
  await page.getByRole("button",{name:"Select W1",exact:true}).click();
- await page.getByRole("slider",{name:"Trade score",exact:true}).focus();
+ await page.getByRole("button",{name:"Set trade rating",exact:true}).click();await page.getByRole("slider",{name:"Trade score",exact:true}).focus();
  await page.keyboard.press("End");await page.keyboard.press("Home");
- const emotions=page.getByPlaceholder(/Select emotions/);
- await emotions.fill("Calm");await emotions.press("Enter");
+ await page.getByRole("combobox",{name:"Emotion",exact:true}).click();await page.getByRole("option",{name:"Calm",exact:true}).click();await page.keyboard.press("Escape");
  await page.getByRole("button",{name:"Save Trade",exact:true}).click();
  await page.getByRole("dialog").waitFor({state:"hidden"});
  const created=await page.evaluate(()=>window.__tradePayload);

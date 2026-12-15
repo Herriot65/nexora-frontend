@@ -1,0 +1,20 @@
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.evaluate: Error: strict mode violation: locator('.rich-notes-editor') resolved to 3 elements:
+    1) <div data-empty="true" data-embedded="true" data-has-images="true" class="rich-notes-editor min-w-0  ">…</div> aka locator('.rich-notes-editor').first()
+    2) <div data-empty="true" data-embedded="true" class="rich-notes-editor min-w-0 rich-notes-continuation ">…</div> aka locator('.rich-notes-editor.min-w-0.rich-notes-continuation').first()
+    3) <div data-empty="true" data-embedded="true" class="rich-notes-editor min-w-0 rich-notes-continuation ">…</div> aka locator('div:nth-child(4) > .rich-notes-editor')
+
+Call log:
+[2m  - waiting for locator('.rich-notes-editor')[22m
+
+    at /workspace/tradetrack-frontend/tests/image-review-browser.mjs:20:56 {
+  log: [ "  - waiting for locator('.rich-notes-editor')" ]
+}
+
+Node.js v24.22.1

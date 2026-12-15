@@ -119,12 +119,12 @@ export function useJournalAnalytics({
   const effectiveUnit = unitOptions.some(o => o.value === unit) ? unit : "R";
 
   const analytics = useMemo(
-    () =>
-      computeAnalytics(filteredTrades, {
-        unit: effectiveUnit,
-        startingCapital,
-        breakEvenThreshold,
-      }),
+    () => {
+      const result=computeAnalytics(filteredTrades,{unit:effectiveUnit,startingCapital,breakEvenThreshold});
+      // Reuse the existing R reducer: never relabel money/% drawdown as R.
+      const rSummary=effectiveUnit==='R'?result.summary:computeAnalytics(filteredTrades,{unit:'R',startingCapital,breakEvenThreshold}).summary;
+      return {...result,rSummary};
+    },
     [filteredTrades, effectiveUnit, startingCapital, breakEvenThreshold],
   );
 

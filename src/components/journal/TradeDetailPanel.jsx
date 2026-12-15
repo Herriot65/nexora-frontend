@@ -21,6 +21,7 @@ import RichNotesContent from "@/components/notes/RichNotesContent";
 import { Button } from "@/components/ui/button";
 import TradeImage from "./TradeImage";
 import ImageLightbox from "./ImageLightbox";
+import AssetLabel from "./AssetLabel";
 
 const STATUS_COLORS = {
   WIN:  "bg-emerald-500/15 text-emerald-400 ring-emerald-500/20",
@@ -102,7 +103,7 @@ export default function TradeDetailPanel({ trade: summaryTrade, open, onClose })
       <SheetContent style={{maxWidth: wide ? "1100px" : "560px"}}>
         <SheetHeader onClose={onClose}>
           <SheetTitle className="text-base font-semibold">
-            {typeof trade.asset === "object" ? trade.asset?.symbol : trade.asset}
+            <AssetLabel asset={trade.asset} />
             {trade.side && (
               <Badge colorClass={sideColor + " ring-0 ml-2"}>{trade.side}</Badge>
             )}

@@ -1,0 +1,23 @@
+=========================== short test summary info ============================
+FAILED tests/test_coach.py::test_tool_loop_and_evidence[openai] - core.coach....
+FAILED tests/test_coach.py::test_tool_loop_and_evidence[gemini] - core.coach....
+FAILED tests/test_coach.py::test_tool_loop_and_evidence[groq] - core.coach.Co...
+FAILED tests/test_coach.py::test_groq_screenshot_tool_round_trip - core.coach...
+FAILED tests/test_coach.py::test_gemini_tool_loop_preserves_signatures_and_scoped_evidence
+FAILED tests/test_coach.py::test_provider_errors_are_actionable_and_never_log_secrets[401-body0-coach_provider_auth]
+FAILED tests/test_coach.py::test_provider_errors_are_actionable_and_never_log_secrets[403-body1-coach_provider_auth]
+FAILED tests/test_coach.py::test_provider_errors_are_actionable_and_never_log_secrets[400-body2-coach_provider_auth]
+FAILED tests/test_coach.py::test_provider_errors_are_actionable_and_never_log_secrets[429-body3-coach_provider_quota]
+FAILED tests/test_coach.py::test_provider_errors_are_actionable_and_never_log_secrets[404-body4-coach_provider_model]
+FAILED tests/test_coach.py::test_provider_errors_are_actionable_and_never_log_secrets[400-body5-coach_provider_request]
+FAILED tests/test_coach.py::test_provider_errors_are_actionable_and_never_log_secrets[400-body6-coach_provider_region]
+FAILED tests/test_coach.py::test_provider_errors_are_actionable_and_never_log_secrets[503-body7-coach_provider_unavailable]
+FAILED tests/test_coach.py::test_provider_timeout_is_distinguished - Assertio...
+FAILED tests/test_coach.py::test_transient_provider_outage_retries_once_without_replaying_tools[502]
+FAILED tests/test_coach.py::test_transient_provider_outage_retries_once_without_replaying_tools[503]
+FAILED tests/test_coach.py::test_transient_provider_outage_retries_once_without_replaying_tools[504]
+FAILED tests/test_coach_scope.py::test_greeting_does_not_query_journal_or_apply_report_sections
+FAILED tests/test_coach_scope.py::test_scope_gate_calendar_context_and_invalid_citation_repair
+FAILED tests/test_coach_scope.py::test_repeated_unknown_trade_citation_fails_closed
+FAILED tests/test_coach_settings.py::test_chat_and_scheduled_runs_use_personal_credentials
+21 failed, 253 passed, 171 warnings in 92.60s (0:01:32)

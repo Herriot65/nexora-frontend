@@ -79,7 +79,7 @@
   background: hsl(var(--background) / .82);
   box-shadow: 0 2px 8px rgb(0 0 0 / .06);
 }
-.coach-message:not(.coach-message-user) .coach-message-actions { right: auto; left: 0; justify-content: flex-start; }
+.coach-message:not(.coach-message-user) .coach-message-actions { position: static; margin-top: .5rem; right: auto; left: 0; justify-content: flex-start; opacity: 1; pointer-events: auto; transform: none; }
 .coach-message[data-actions-visible="true"] .coach-message-actions,
 .coach-message:focus-within .coach-message-actions { opacity: 1; pointer-events: auto; transform: translateY(0); }
 

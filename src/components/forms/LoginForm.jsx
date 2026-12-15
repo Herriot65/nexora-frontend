@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, Link } from "react-router-dom";
+import LandingLink from "@/components/landing/LandingLink";
 
 import { useAuth } from "../../auth/useAuth";
 import { loginSchema } from "../../schemas/loginSchema";
@@ -110,8 +111,7 @@ export default function LoginForm({ sessionExpired = false }) {
           </p>
 
           <div className="pt-1">
-            <Link
-              to="/"
+            <LandingLink
               className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <svg
@@ -126,7 +126,7 @@ export default function LoginForm({ sessionExpired = false }) {
                 strokeLinejoin="round"
               >
                 <path d="m15 18-6-6 6-6" />
-              </svg>{t("Back to home")}</Link>
+              </svg>{t("Back to home")}</LandingLink>
           </div>
         </form>
       </CardContent>

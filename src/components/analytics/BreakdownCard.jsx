@@ -51,10 +51,10 @@ function NetCell({ value, maxAbs, unit, diverging = false, muted = false, barTop
   const width = maxAbs > 0 ? Math.min(100, Math.abs(value) / maxAbs * 100) : 0;
   return (
     <div className="flex min-w-0 items-center justify-end gap-2">
-      <div className="relative h-1.5 w-[110px] shrink-0 overflow-hidden rounded-full bg-surface-raised">
+      <div className="relative h-1 w-[110px] shrink-0 overflow-hidden rounded-full bg-surface-raised">
         {diverging && <span className="absolute left-1/2 top-0 h-full w-px bg-ink-muted"/>}
         <div
-          className={cn("h-full rounded-full", value > 0 ? "bg-profit" : value < 0 ? "bg-loss" : "bg-ink-muted")}
+          className={cn("h-full rounded-full opacity-[0.65]", value > 0 ? "bg-profit" : value < 0 ? "bg-loss" : "bg-ink-muted")}
           style={{ position: "absolute", width: `${diverging ? width/2 : width}%`, left: diverging ? (value < 0 ? `${50-width/2}%` : "50%") : 0 }}
         />
       </div>

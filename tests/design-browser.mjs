@@ -1,9 +1,8 @@
 // Built frontend with API stubs only; no live accounts or data are changed.
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
 import {preview} from 'vite';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+import { chromium } from "./support/browser.mjs";
 const origin='http://127.0.0.1:4186';
 const server=await preview({preview:{host:'127.0.0.1',port:4186,strictPort:true}});
 let browser;
@@ -23,13 +22,20 @@ try {
  const page=await context.newPage();page.setDefaultTimeout(15000);
  const choose=async(target,label)=>{await target.getByRole('button',{name:'Theme',exact:true}).click();await target.getByRole('menuitemradio',{name:label,exact:true}).click();};
  const design=async(target,value)=>target.waitForFunction(value=>document.documentElement.dataset.design===value,value);
+ const checkMotion=async()=>{
+  await page.waitForFunction(()=>document.querySelector('.nx-immersive-scene')?.dataset.running==='true');
+  const orbit=page.locator('.nx-orbit-system');assert.notEqual(await orbit.evaluate(el=>getComputedStyle(el).animationName),'none');
+  const before=await orbit.evaluate(el=>getComputedStyle(el).transform);
+  await page.waitForFunction(before=>getComputedStyle(document.querySelector('.nx-orbit-system')).transform!==before,before,{timeout:3000});
+ };
  await page.goto(origin);await design(page,'3d');await page.locator('.nx-immersive-scene').waitFor();
  await choose(page,'Classic');await design(page,'classic');
  const classic=await page.locator('h1').evaluate(el=>({size:getComputedStyle(el).fontSize,color:getComputedStyle(el).color}));
  assert.equal(await page.locator('.nx-immersive-scene').count(),0);
  await choose(page,'3D');await design(page,'3d');await page.locator('.nx-immersive-scene').waitFor();
  assert.equal(await page.evaluate(()=>localStorage.getItem('nexora-design')),'3d');
- await choose(page,'Graphite');await design(page,'graphite');
+ await checkMotion();
+ await choose(page,'Graphite');await design(page,'graphite');await checkMotion();
  assert.equal(await page.evaluate(()=>document.documentElement.dataset.designLayout),'3d');
  assert.equal(await page.evaluate(()=>localStorage.getItem('nexora-design')),'graphite');
  await choose(page,'3D');await design(page,'3d');

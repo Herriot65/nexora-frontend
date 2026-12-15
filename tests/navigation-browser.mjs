@@ -1,9 +1,9 @@
+import { editProperty } from './support/controls.mjs';
 // Real app/providers and routes; intercepted synthetic API responses only.
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
-import { pathToFileURL } from 'node:url';
 import { mkdir } from 'node:fs/promises';
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+import { chromium } from "./support/browser.mjs";
 const server = await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('false')},server:{host:'127.0.0.1',port:4212,strictPort:true}});
 await server.listen();
 const base='http://127.0.0.1:4212', output='artifacts/navigation';
@@ -28,6 +28,7 @@ try{
    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS'};
    const reply=(data,status=200)=>route.fulfill({json:data,status,headers});
    if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+   if(path.endsWith('/drafts/1/')){assert.ok(['GET','DELETE'].includes(request.method()),'Navigation may only read or clear its recovery draft');return reply({revision:1,data:null});}
    if(request.method()!=='GET')writes.push(path);
    if(path==='/api/auth/me/')return reply({id:1,email:'navigation@example.test',first_name:'Alex',timezone:'UTC',theme:'dark'});
    if(path==='/api/journals/')return reply(empty?[]:journals);
@@ -93,9 +94,7 @@ try{
  await go('Analytics');await go('Journal');assert.equal(await main.getByLabel('Search assets',{exact:true}).inputValue(),'GBPUSD');
  await main.getByLabel('Search assets',{exact:true}).fill('');await capture('journal-desktop');
  await main.getByRole('button',{name:'New Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor();
- await page.getByRole('button',{name:'Customize Setup',exact:true}).click();
- await page.getByRole('button',{name:'Edit Reference TF field',exact:true}).click();
- await page.getByRole('button',{name:'Edit dropdown options',exact:true}).click();await page.getByRole('dialog',{name:'Manage Timeframes',exact:true}).getByRole('button',{name:'Done',exact:true}).click();
+ const property=await editProperty(page,'Reference TF');await property.getByRole('combobox',{name:'Dropdown options',exact:true}).click();await page.getByRole('dialog',{name:'Dropdown options options',exact:true}).waitFor();await page.keyboard.press('Escape');await property.getByRole('button',{name:'Cancel',exact:true}).click();
  await page.getByRole('button',{name:'Save Trade',exact:true}).waitFor();await page.getByRole('button',{name:'Cancel',exact:true}).click();
  // Saving a trade must update mounted Overview/Analytics without resetting their filters.
  await main.getByRole('row',{name:'Open trade 1',exact:true}).click();

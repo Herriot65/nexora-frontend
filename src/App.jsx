@@ -3,12 +3,15 @@ import { Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 
 import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
+import Journals from "./pages/Journals";
+import LegacyJournalRoute from "./pages/LegacyJournalRoute";
+import PersonalSettings from "./pages/PersonalSettings";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import GuestRoute from "./auth/GuestRoute";
+import { preloadLandingPage } from "@/lib/landingPage";
 
-const Landing = lazy(() => import("./pages/Landing"));
+const Landing = lazy(preloadLandingPage);
 const Register = lazy(() => import("./pages/Register"));
 const Coach = lazy(() => import("./pages/Coach"));
 const Journal = lazy(() => import("./pages/Journal"));
@@ -26,7 +29,7 @@ export default function App() {
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <Dashboard />
+              <Journal section="overview" />
             </ProtectedRoute>
           }
         />
@@ -35,10 +38,17 @@ export default function App() {
           path="/journal/:journalId"
           element={
             <ProtectedRoute>
-              <Journal />
+              <LegacyJournalRoute />
             </ProtectedRoute>
           }
         />
+        <Route path="/journals" element={<ProtectedRoute><Journals /></ProtectedRoute>} />
+        <Route path="/journals/:journalId/settings" element={<ProtectedRoute><Journal section="settings" /></ProtectedRoute>} />
+        <Route path="/trades" element={<ProtectedRoute><Journal section="trades" /></ProtectedRoute>} />
+        <Route path="/analytics" element={<ProtectedRoute><Journal section="analytics" /></ProtectedRoute>} />
+        <Route path="/settings" element={<ProtectedRoute><PersonalSettings /></ProtectedRoute>} />
+        <Route path="/workspace/:workspaceId" element={<ProtectedRoute><LegacyJournalRoute /></ProtectedRoute>} />
+        <Route path="/workspace/:workspaceId/hub" element={<ProtectedRoute><LegacyJournalRoute /></ProtectedRoute>} />
         <Route path="/coach" element={<ProtectedRoute><Coach /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>

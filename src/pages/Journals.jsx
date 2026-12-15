@@ -18,6 +18,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import JournalSettingsDialog from "@/components/journal/JournalSettingsDialog";
+import { scopeHref } from "@/journals/journalScope";
 import JournalFormDialog from "@/components/dashboard/JournalFormDialog";
 import AppShell from "@/components/layout/AppShell";
 
@@ -26,7 +28,7 @@ const JOURNAL_TYPE_LABEL = {
   backtest: "Backtest Journal",
 };
 
-function JournalCard({ journal, onDelete, onOpen }) {
+function JournalCard({ journal, onDelete, onOpen, onRename, onSettings, onArchive, busy }) {
   useLanguage();
   const [design] = useDesign();
   const typeLabel = JOURNAL_TYPE_LABEL[journal.journalType] ?? "Journal";
@@ -40,12 +42,12 @@ function JournalCard({ journal, onDelete, onOpen }) {
           type="button"
           onClick={() => onDelete(journal)}
           className="rounded-md p-2 text-zinc-500 transition-colors hover:bg-destructive/10 hover:text-destructive"
-          aria-label={`Delete ${journal.name}`}
+          aria-label={t("Delete journal {name}", {name: journal.name})}
         >
           <Trash2 className="size-3.5" />
         </button>
       </div>
-      <p className="nx-eyebrow !text-muted-foreground">{t(typeLabel)}</p>
+      <p className="nx-eyebrow !text-muted-foreground">{t(typeLabel)}{journal.is_archived ? ` · ${t("Archived")}` : ""}</p>
       <button
         type="button"
         onClick={onOpen}
@@ -70,6 +72,11 @@ function JournalCard({ journal, onDelete, onOpen }) {
           <dd className="mt-1 text-[12px] text-zinc-300">{journal.currency || "—"}</dd>
         </div>
       </dl>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={onRename}>{t("Rename")}</Button>
+        <Button size="sm" variant="outline" onClick={onSettings}>{t("Journal settings")}</Button>
+        <Button size="sm" variant="outline" disabled={busy} onClick={onArchive}>{t(journal.is_archived ? "Restore" : "Archive")}</Button>
+      </div>
       {design !== "classic" && <button type="button" onClick={onOpen} className="nx-open-account"><span>{t("Open journal")}</span><ArrowUpRight className="size-4" /></button>}
     </article>
   );
@@ -128,13 +135,24 @@ function OnboardingHero({ userName, onCreateClick }) {
   );
 }
 
-export default function Dashboard() {
+export default function Journals() {
   useLanguage();
   const [design] = useDesign();
   const immersive = design !== "classic";
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { journals, loading, createJournal, deleteJournal } = useJournal();
+  const { journals, activeJournals, loading, error, createJournal, deleteJournal, updateJournal } = useJournal();
+  const [status, setStatus] = useState("active");
+  const [editing, setEditing] = useState(null);
+  const [archiving, setArchiving] = useState(null);
+  const [archiveError, setArchiveError] = useState(null);
+  const visibleJournals = journals.filter(journal => status === "archived" ? journal.is_archived : !journal.is_archived);
+  async function archive(journal) {
+    setArchiving(journal.id); setArchiveError(null);
+    try { await updateJournal(journal.id, {isArchived: !journal.is_archived}); }
+    catch (err) { setArchiveError(err?.response?.data?.detail ?? err.message); }
+    finally { setArchiving(null); }
+  }
   const [createOpen, setCreateOpen] = useState(false);
   const [journalToDelete, setJournalToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -142,7 +160,7 @@ export default function Dashboard() {
 
   const handleCreate = async (payload) => {
     const created = await createJournal(payload);
-    navigate(`/journal/${created.id}?tab=overview`);
+    navigate(scopeHref("/trades", String(created.id)));
   };
 
   const handleDeleteConfirm = async () => {
@@ -163,17 +181,18 @@ export default function Dashboard() {
 
   return (
     <AppShell>
+      {(error || archiveError) && <p role="alert" className="mb-4 text-sm text-destructive">{error || archiveError}</p>}
       <div className="space-y-8">
         {/* Page header — only shown when journals exist */}
         {(loading || hasJournals) && (
           <div className={`nx-page-header${immersive ? " nx-accounts-hero" : ""}`}>
             <div>
-              <p className={immersive ? "nx-hero-tag" : "nx-eyebrow mb-3"}>{immersive && <span />}{t("Your trading workspace")}</p>
+              <p className={immersive ? "nx-hero-tag" : "nx-eyebrow mb-3"}>{immersive && <span />}{t("Your trading journals")}</p>
               {immersive && <p className="nx-welcome">{user?.first_name ? t("Welcome back, {name}.", { name: user.first_name }) : t("Welcome back.")}</p>}
               <h1 className="nx-page-title">
-                {t("Trading accounts")}
+                {t("Manage journals")}
               </h1>
-              <p className="nx-subtitle">{t("Choose an account to review your performance or manage your trades.")}</p>
+              <p className="nx-subtitle">{t("Create, configure and organize your journals.")}</p>
               {immersive && <div className="nx-hero-actions">
                 <Button onClick={() => setCreateOpen(true)}><Plus className="size-4" />{t("New Journal")}</Button>
                 <Button variant="ghost" onClick={() => navigate("/coach")}><Sparkles className="size-4" />{t("AI Coach")}<ArrowUpRight className="size-3.5" /></Button>
@@ -202,16 +221,25 @@ export default function Dashboard() {
         {hasJournals && (
           <div>
             {immersive && <div className="nx-workspace-stats">
-              {[[Layers3, "Total accounts", journals.length], [BookOpen, "Trading accounts", journals.filter(j => j.journalType === "trading").length], [FlaskConical, "Backtest accounts", journals.filter(j => j.journalType === "backtest").length]].map(([Icon, label, value]) => <div key={label}><span className="nx-stat-icon"><Icon className="size-4" /></span><div><p>{t(label)}</p><strong>{value}</strong></div></div>)}
+              {[[Layers3, "Active journals", activeJournals.length], [BookOpen, "Trading journals", activeJournals.filter(j => j.journalType === "trading").length], [FlaskConical, "Backtesting journals", activeJournals.filter(j => j.journalType === "backtest").length]].map(([Icon, label, value]) => <div key={label}><span className="nx-stat-icon"><Icon className="size-4" /></span><div><p>{t(label)}</p><strong>{value}</strong></div></div>)}
             </div>}
+            <nav className="nx-tabs mb-4" aria-label={t("Journal status")}>
+              <button type="button" className="nx-tab" aria-current={status === "active" ? "page" : undefined} onClick={() => setStatus("active")}>{t("Active journals")}</button>
+              <button type="button" className="nx-tab" aria-current={status === "archived" ? "page" : undefined} onClick={() => setStatus("archived")}>{t("Archived journals")}</button>
+            </nav>
+            {!visibleJournals.length && <p className="mb-4 text-sm text-muted-foreground">{t(status === "archived" ? "No archived journals" : "No active journals")}</p>}
             <h2 className="nx-eyebrow mb-4 !text-muted-foreground">{t("Your Journals")}</h2>
             <div className="nx-account-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {journals.map((j) => (
+              {visibleJournals.map((j) => (
                 <div key={j.id}>
                   <JournalCard
                     journal={j}
                     onDelete={setJournalToDelete}
-                    onOpen={() => navigate(`/journal/${j.id}?tab=overview`)}
+                    onOpen={() => navigate(scopeHref("/dashboard", String(j.id)))}
+                    onRename={() => setEditing(j.id)}
+                    onSettings={() => navigate(scopeHref(`/journals/${j.id}/settings`, String(j.id)))}
+                    onArchive={() => archive(j)}
+                    busy={archiving === j.id}
                   />
                 </div>
               ))}
@@ -221,6 +249,7 @@ export default function Dashboard() {
         )}
       </div>
 
+      <JournalSettingsDialog open={editing != null} journal={journals.find(journal => journal.id === editing)} onClose={() => setEditing(null)} />
       <JournalFormDialog open={createOpen} onOpenChange={setCreateOpen} onSubmit={handleCreate} />
 
       <Dialog

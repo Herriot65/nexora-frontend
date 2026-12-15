@@ -1,0 +1,89 @@
+{
+  "results": [
+    {
+      "name": "positive",
+      "theme": "light",
+      "total": 6,
+      "eligible": 3,
+      "missing": 0
+    },
+    {
+      "name": "negative",
+      "theme": "light",
+      "total": -6,
+      "eligible": 3,
+      "missing": 0
+    },
+    {
+      "name": "mixed",
+      "theme": "light",
+      "total": 2,
+      "eligible": 4,
+      "missing": 0
+    },
+    {
+      "name": "missing",
+      "theme": "light",
+      "total": 1,
+      "eligible": 3,
+      "missing": 1
+    },
+    {
+      "name": "empty",
+      "theme": "light",
+      "total": null,
+      "eligible": 0,
+      "missing": 0
+    },
+    {
+      "name": "truncated",
+      "theme": "light",
+      "total": 2,
+      "eligible": 3,
+      "missing": 0
+    },
+    {
+      "name": "positive",
+      "theme": "dark",
+      "total": 6,
+      "eligible": 3,
+      "missing": 0
+    },
+    {
+      "name": "negative",
+      "theme": "dark",
+      "total": -6,
+      "eligible": 3,
+      "missing": 0
+    },
+    {
+      "name": "mixed",
+      "theme": "dark",
+      "total": 2,
+      "eligible": 4,
+      "missing": 0
+    },
+    {
+      "name": "missing",
+      "theme": "dark",
+      "total": 1,
+      "eligible": 3,
+      "missing": 1
+    },
+    {
+      "name": "empty",
+      "theme": "dark",
+      "total": null,
+      "eligible": 0,
+      "missing": 0
+    },
+    {
+      "name": "truncated",
+      "theme": "dark",
+      "total": 2,
+      "eligible": 3,
+      "missing": 0
+    }
+  ],
+  "errors": []
+}

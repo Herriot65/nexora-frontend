@@ -1,0 +1,461 @@
+{
+  "fixture": "126 deterministic mixed trades; same fixture in before and after",
+  "records": [
+    {
+      "key": "individual-dashboard-dark-320",
+      "overflow": false,
+      "metrics": "Dashboard\n\nVisual review · USD\n\nYour journal at a glance.\n\nAll time\nR\n$\n%\n\nNet result\n\n+61.60R\n\nFrom closed trades\n\nWin rate\n\n44.4%\n\nof closed trades\n\nMax drawdown\n\n−1.50R\n\nPeak-to-trough decline\n\nClosed trades\n\n126\n\nIn the selected period\n\nEquity curve\n\nYour cumulative return over the selected period.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nNov\nJan\nMar\nJun\nAug\nNov\nTrade status\n\nIn the selected period\n\nOpen positions\n0\nWinning trades\n56\nLosing trades\n56\nBreak-even trades\n14\nExplore analytics\nRecent trades\nView trades\nRecent trades in the selected period\nDate\tSymbol\tDirection\tResult\tNet result\nNov 12, 2026\tXAUUSD\tLong\tWin\t+1.20R\nNov 9, 2026\tGBPUSD\tLong\tLoss\t−0.80R\nNov 6, 2026\tEURUSD\tLong\tWin\t+3.00R\nNov 3, 2026\tXAUUSD\tLong\tLoss\t−1.00R\nOct 31, 2026\tGBPUSD\tLong\tBreak even\t0.00R",
+      "values": [
+        "+61.60R",
+        "44.4%",
+        "−1.50R",
+        "126",
+        "Open positions0Winning trades56Losing trades56Break-even trades14",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultNov 12, 2026XAUUSDLongWin+1.20RNov 9, 2026GBPUSDLongLoss−0.80RNov 6, 2026EURUSDLongWin+3.00RNov 3, 2026XAUUSDLongLoss−1.00ROct 31, 2026GBPUSDLongBreak even0.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-dark-320",
+      "overflow": false,
+      "metrics": "Analytics\n\nVisual review · USD\n\nPerformance\nBreakdown\nYTD\n3M\n12M\nAll\nCustom\nR\n$\n%\nFilter\nExport CSV\nAll time\nAll assets\n\nNet result\n\n+61.60R\n\n126 trades\n\nExpectancy\n\n+0.49R\n\nper trade\n\nPayoff ratio\n\n2.33\n\navg win ÷ avg loss\n\nMax drawdown\n\n−1.50R\n\nRecovery factor 41.1\n\nWin / loss\n44.4%\nWin rate\nWins\n56\n44.4%\nLosses\n56\n44.4%\nBreak-even\n14\n11.1%\n\n50.0% excluding break-even\n\nProfit / loss\n2.33\nProfit factor\nGross profit\n+107.80R\n70.0%\nGross loss\n−46.20R\n30.0%\nNet\n+61.60R\nEquity and drawdown\n\nYour cumulative return and the declines from each peak.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nDrawdown\n−2R\n−1R\n0R\nNov\nJan\nMar\nJun\nAug\nNov\n\nAvg win\n\n+1.93R\n\nAvg loss\n\n−0.82R\n\nWin streak\n\n2 avg 1.3\n\nLoss streak\n\n2 avg 1.3\n\nR per trade\n\nIndividual trade results and their distribution.\n\nSequence\nDistribution\n\nHover to inspect a trade\n\n−4R\n−2R\n0R\n2R\n4R\nExpectancy +0.49R\n#1\n#25\n#50\n#75\n#100\n#126\nBy asset\n\nCompare your markets. Select an asset to focus the entire report.\n\nAsset\nTrades\nWin rate\nExpectancy\nNet R\n↓\nEURUSD\n42\n66.7%\n+1.17R\n+49.00R\nXAUUSD\n42\n66.7%\n+0.73R\n+30.80R\nGBPUSD\n42\n0.0%\n−0.43R\n−18.20R\nAll assets\n126\n44.4%\n+0.49R\n+61.60R\nDay and hour heatmap\n\nFind the entry times that work best for you.\n\nNet R\nWin rate\nTrades\n\nUTC · Sessions as of Nov 12, 2026\n\nHover to inspect entry times\n\nAsia\nLondon\nLDN + NY\nNew York\n00\n03\n06\n09\n12\n15\n18\n21\nTotal\nMon\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nTue\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nWed\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nThu\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nFri\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSat\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSun\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nAll\n−14.00R\n−7.00R\n+28.00R\n+21.00R\n0.00R\n−14.00R\n+42.00R\n−11.20R\n+16.80R\n+61.60R\nNovember 2026\n\n+2.40R·4 trades·2/4 green days\n\nMon\nTue\nWed\nThu\nFri\nSat\nSun\nWeek\n1\n—\n2\n3\n−1.00\n4\n5\n6\n+3.00\n7\n8\n+2.00R\n2 trades\n9\n−0.80\n10\n11\n12\n+1.20\n13\n14\n15\n+0.40R\n2 trades\n16\n17\n18\n19\n20\n21\n22\n—\n23\n24\n25\n26\n27\n28\n29\n—\n30\n—\nMonthly net R\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\n2025\n+3.40R\n+3.90R\n2026\n+7.90R\n+4.40R\n+4.40R\n+3.40R\n+6.60R\n+5.60R\n+3.40R\n+3.90R\n+6.40R\n+5.90R\n+2.40R",
+      "values": [
+        "+61.60R",
+        "+0.49R",
+        "2.33",
+        "−1.50R"
+      ]
+    },
+    {
+      "key": "global-dashboard-dark-320",
+      "overflow": false,
+      "metrics": "Dashboard\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nJan 4, 2026\nMay 13, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R"
+      ]
+    },
+    {
+      "key": "global-analytics-dark-320",
+      "overflow": false,
+      "metrics": "Analytics\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nJan 4, 2026\nMay 13, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R\n\nWIN / LOSS\n\n44.44%\nWIN RATE\n56W\n56L\n14BE\nPerformance by asset and journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD · EURUSD\t42\t42\t+49.00R\nVisual review · USD · GBPUSD\t42\t42\t−18.20R\nVisual review · USD · XAUUSD\t42\t42\t+30.80R\nMonthly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025-11\t10\t10\t+3.40R\n2025-12\t10\t10\t+3.90R\n2026-01\t11\t11\t+7.90R\n2026-02\t9\t9\t+4.40R\n2026-03\t10\t10\t+4.40R\n2026-04\t10\t10\t+3.40R\n2026-05\t11\t11\t+6.60R\n2026-06\t10\t10\t+5.60R\n2026-07\t10\t10\t+3.40R\n2026-08\t10\t10\t+3.90R\n2026-09\t10\t10\t+6.40R\n2026-10\t11\t11\t+5.90R\n2026-11\t4\t4\t+2.40R\nYearly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025\t20\t20\t+7.30R\n2026\t106\t106\t+54.30R\nPerformance by closing day\nGroup\tTrades\tEligible R\tTotal realized R\nSunday\t18\t18\t+8.80R\nWednesday\t18\t18\t+8.80R\nSaturday\t18\t18\t+8.80R\nTuesday\t18\t18\t+8.80R\nFriday\t18\t18\t+8.80R\nMonday\t18\t18\t+8.80R\nThursday\t18\t18\t+8.80R\nPerformance by closing hour\nGroup\tTrades\tEligible R\tTotal realized R\n9:00 (UTC)\t14\t14\t−14.00R\n10:00 (UTC)\t14\t14\t−7.00R\n11:00 (UTC)\t14\t14\t+28.00R\n12:00 (UTC)\t14\t14\t+21.00R\n13:00 (UTC)\t14\t14\t0.00R\n14:00 (UTC)\t14\t14\t−14.00R\n15:00 (UTC)\t14\t14\t+42.00R\n16:00 (UTC)\t14\t14\t−11.20R\n17:00 (UTC)\t14\t14\t+16.80R\n\nCross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R",
+        "GroupTradesEligible RTotal realized RVisual review · USD · EURUSD4242+49.00RVisual review · USD · GBPUSD4242−18.20RVisual review · USD · XAUUSD4242+30.80R",
+        "GroupTradesEligible RTotal realized R2025-111010+3.40R2025-121010+3.90R2026-011111+7.90R2026-0299+4.40R2026-031010+4.40R2026-041010+3.40R2026-051111+6.60R2026-061010+5.60R2026-071010+3.40R2026-081010+3.90R2026-091010+6.40R2026-101111+5.90R2026-1144+2.40R",
+        "GroupTradesEligible RTotal realized R20252020+7.30R2026106106+54.30R",
+        "GroupTradesEligible RTotal realized RSunday1818+8.80RWednesday1818+8.80RSaturday1818+8.80RTuesday1818+8.80RFriday1818+8.80RMonday1818+8.80RThursday1818+8.80R",
+        "GroupTradesEligible RTotal realized R9:00 (UTC)1414−14.00R10:00 (UTC)1414−7.00R11:00 (UTC)1414+28.00R12:00 (UTC)1414+21.00R13:00 (UTC)14140.00R14:00 (UTC)1414−14.00R15:00 (UTC)1414+42.00R16:00 (UTC)1414−11.20R17:00 (UTC)1414+16.80R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-dark-390",
+      "overflow": false,
+      "metrics": "Dashboard\n\nVisual review · USD\n\nYour journal at a glance.\n\nAll time\nR\n$\n%\n\nNet result\n\n+61.60R\n\nFrom closed trades\n\nWin rate\n\n44.4%\n\nof closed trades\n\nMax drawdown\n\n−1.50R\n\nPeak-to-trough decline\n\nClosed trades\n\n126\n\nIn the selected period\n\nEquity curve\n\nYour cumulative return over the selected period.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nNov\nJan\nMar\nJun\nAug\nNov\nTrade status\n\nIn the selected period\n\nOpen positions\n0\nWinning trades\n56\nLosing trades\n56\nBreak-even trades\n14\nExplore analytics\nRecent trades\nView trades\nRecent trades in the selected period\nDate\tSymbol\tDirection\tResult\tNet result\nNov 12, 2026\tXAUUSD\tLong\tWin\t+1.20R\nNov 9, 2026\tGBPUSD\tLong\tLoss\t−0.80R\nNov 6, 2026\tEURUSD\tLong\tWin\t+3.00R\nNov 3, 2026\tXAUUSD\tLong\tLoss\t−1.00R\nOct 31, 2026\tGBPUSD\tLong\tBreak even\t0.00R",
+      "values": [
+        "+61.60R",
+        "44.4%",
+        "−1.50R",
+        "126",
+        "Open positions0Winning trades56Losing trades56Break-even trades14",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultNov 12, 2026XAUUSDLongWin+1.20RNov 9, 2026GBPUSDLongLoss−0.80RNov 6, 2026EURUSDLongWin+3.00RNov 3, 2026XAUUSDLongLoss−1.00ROct 31, 2026GBPUSDLongBreak even0.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-dark-390",
+      "overflow": false,
+      "metrics": "Analytics\n\nVisual review · USD\n\nPerformance\nBreakdown\nYTD\n3M\n12M\nAll\nCustom\nR\n$\n%\nFilter\nExport CSV\nAll time\nAll assets\n\nNet result\n\n+61.60R\n\n126 trades\n\nExpectancy\n\n+0.49R\n\nper trade\n\nPayoff ratio\n\n2.33\n\navg win ÷ avg loss\n\nMax drawdown\n\n−1.50R\n\nRecovery factor 41.1\n\nWin / loss\n44.4%\nWin rate\nWins\n56\n44.4%\nLosses\n56\n44.4%\nBreak-even\n14\n11.1%\n\n50.0% excluding break-even\n\nProfit / loss\n2.33\nProfit factor\nGross profit\n+107.80R\n70.0%\nGross loss\n−46.20R\n30.0%\nNet\n+61.60R\nEquity and drawdown\n\nYour cumulative return and the declines from each peak.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nDrawdown\n−2R\n−1R\n0R\nNov\nJan\nMar\nJun\nAug\nNov\n\nAvg win\n\n+1.93R\n\nAvg loss\n\n−0.82R\n\nWin streak\n\n2 avg 1.3\n\nLoss streak\n\n2 avg 1.3\n\nR per trade\n\nIndividual trade results and their distribution.\n\nSequence\nDistribution\n\nHover to inspect a trade\n\n−4R\n−2R\n0R\n2R\n4R\nExpectancy +0.49R\n#1\n#25\n#50\n#75\n#100\n#126\nBy asset\n\nCompare your markets. Select an asset to focus the entire report.\n\nAsset\nTrades\nWin rate\nExpectancy\nNet R\n↓\nEURUSD\n42\n66.7%\n+1.17R\n+49.00R\nXAUUSD\n42\n66.7%\n+0.73R\n+30.80R\nGBPUSD\n42\n0.0%\n−0.43R\n−18.20R\nAll assets\n126\n44.4%\n+0.49R\n+61.60R\nDay and hour heatmap\n\nFind the entry times that work best for you.\n\nNet R\nWin rate\nTrades\n\nUTC · Sessions as of Nov 12, 2026\n\nHover to inspect entry times\n\nAsia\nLondon\nLDN + NY\nNew York\n00\n03\n06\n09\n12\n15\n18\n21\nTotal\nMon\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nTue\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nWed\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nThu\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nFri\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSat\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSun\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nAll\n−14.00R\n−7.00R\n+28.00R\n+21.00R\n0.00R\n−14.00R\n+42.00R\n−11.20R\n+16.80R\n+61.60R\nNovember 2026\n\n+2.40R·4 trades·2/4 green days\n\nMon\nTue\nWed\nThu\nFri\nSat\nSun\nWeek\n1\n—\n2\n3\n−1.00\n4\n5\n6\n+3.00\n7\n8\n+2.00R\n2 trades\n9\n−0.80\n10\n11\n12\n+1.20\n13\n14\n15\n+0.40R\n2 trades\n16\n17\n18\n19\n20\n21\n22\n—\n23\n24\n25\n26\n27\n28\n29\n—\n30\n—\nMonthly net R\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\n2025\n+3.40R\n+3.90R\n2026\n+7.90R\n+4.40R\n+4.40R\n+3.40R\n+6.60R\n+5.60R\n+3.40R\n+3.90R\n+6.40R\n+5.90R\n+2.40R",
+      "values": [
+        "+61.60R",
+        "+0.49R",
+        "2.33",
+        "−1.50R"
+      ]
+    },
+    {
+      "key": "global-dashboard-dark-390",
+      "overflow": false,
+      "metrics": "Dashboard\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nJan 7, 2026\nApr 10, 2026\nJul 9, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R"
+      ]
+    },
+    {
+      "key": "global-analytics-dark-390",
+      "overflow": false,
+      "metrics": "Analytics\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nJan 7, 2026\nApr 10, 2026\nJul 9, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R\n\nWIN / LOSS\n\n44.44%\nWIN RATE\n56W\n56L\n14BE\nPerformance by asset and journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD · EURUSD\t42\t42\t+49.00R\nVisual review · USD · GBPUSD\t42\t42\t−18.20R\nVisual review · USD · XAUUSD\t42\t42\t+30.80R\nMonthly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025-11\t10\t10\t+3.40R\n2025-12\t10\t10\t+3.90R\n2026-01\t11\t11\t+7.90R\n2026-02\t9\t9\t+4.40R\n2026-03\t10\t10\t+4.40R\n2026-04\t10\t10\t+3.40R\n2026-05\t11\t11\t+6.60R\n2026-06\t10\t10\t+5.60R\n2026-07\t10\t10\t+3.40R\n2026-08\t10\t10\t+3.90R\n2026-09\t10\t10\t+6.40R\n2026-10\t11\t11\t+5.90R\n2026-11\t4\t4\t+2.40R\nYearly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025\t20\t20\t+7.30R\n2026\t106\t106\t+54.30R\nPerformance by closing day\nGroup\tTrades\tEligible R\tTotal realized R\nSunday\t18\t18\t+8.80R\nWednesday\t18\t18\t+8.80R\nSaturday\t18\t18\t+8.80R\nTuesday\t18\t18\t+8.80R\nFriday\t18\t18\t+8.80R\nMonday\t18\t18\t+8.80R\nThursday\t18\t18\t+8.80R\nPerformance by closing hour\nGroup\tTrades\tEligible R\tTotal realized R\n9:00 (UTC)\t14\t14\t−14.00R\n10:00 (UTC)\t14\t14\t−7.00R\n11:00 (UTC)\t14\t14\t+28.00R\n12:00 (UTC)\t14\t14\t+21.00R\n13:00 (UTC)\t14\t14\t0.00R\n14:00 (UTC)\t14\t14\t−14.00R\n15:00 (UTC)\t14\t14\t+42.00R\n16:00 (UTC)\t14\t14\t−11.20R\n17:00 (UTC)\t14\t14\t+16.80R\n\nCross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R",
+        "GroupTradesEligible RTotal realized RVisual review · USD · EURUSD4242+49.00RVisual review · USD · GBPUSD4242−18.20RVisual review · USD · XAUUSD4242+30.80R",
+        "GroupTradesEligible RTotal realized R2025-111010+3.40R2025-121010+3.90R2026-011111+7.90R2026-0299+4.40R2026-031010+4.40R2026-041010+3.40R2026-051111+6.60R2026-061010+5.60R2026-071010+3.40R2026-081010+3.90R2026-091010+6.40R2026-101111+5.90R2026-1144+2.40R",
+        "GroupTradesEligible RTotal realized R20252020+7.30R2026106106+54.30R",
+        "GroupTradesEligible RTotal realized RSunday1818+8.80RWednesday1818+8.80RSaturday1818+8.80RTuesday1818+8.80RFriday1818+8.80RMonday1818+8.80RThursday1818+8.80R",
+        "GroupTradesEligible RTotal realized R9:00 (UTC)1414−14.00R10:00 (UTC)1414−7.00R11:00 (UTC)1414+28.00R12:00 (UTC)1414+21.00R13:00 (UTC)14140.00R14:00 (UTC)1414−14.00R15:00 (UTC)1414+42.00R16:00 (UTC)1414−11.20R17:00 (UTC)1414+16.80R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-dark-768",
+      "overflow": false,
+      "metrics": "Dashboard\n\nVisual review · USD\n\nJournal settings\n\nYour journal at a glance.\n\nAll time\nR\n$\n%\n\nNet result\n\n+61.60R\n\nFrom closed trades\n\nWin rate\n\n44.4%\n\nof closed trades\n\nMax drawdown\n\n−1.50R\n\nPeak-to-trough decline\n\nClosed trades\n\n126\n\nIn the selected period\n\nEquity curve\n\nYour cumulative return over the selected period.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nNov\nJan\nMar\nJun\nAug\nNov\nTrade status\n\nIn the selected period\n\nOpen positions\n0\nWinning trades\n56\nLosing trades\n56\nBreak-even trades\n14\nExplore analytics\nRecent trades\nView trades\nRecent trades in the selected period\nDate\tSymbol\tDirection\tResult\tNet result\nNov 12, 2026\tXAUUSD\tLong\tWin\t+1.20R\nNov 9, 2026\tGBPUSD\tLong\tLoss\t−0.80R\nNov 6, 2026\tEURUSD\tLong\tWin\t+3.00R\nNov 3, 2026\tXAUUSD\tLong\tLoss\t−1.00R\nOct 31, 2026\tGBPUSD\tLong\tBreak even\t0.00R",
+      "values": [
+        "+61.60R",
+        "44.4%",
+        "−1.50R",
+        "126",
+        "Open positions0Winning trades56Losing trades56Break-even trades14",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultNov 12, 2026XAUUSDLongWin+1.20RNov 9, 2026GBPUSDLongLoss−0.80RNov 6, 2026EURUSDLongWin+3.00RNov 3, 2026XAUUSDLongLoss−1.00ROct 31, 2026GBPUSDLongBreak even0.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-dark-768",
+      "overflow": false,
+      "metrics": "Analytics\n\nVisual review · USD\n\nJournal settings\nPerformance\nBreakdown\nYTD\n3M\n12M\nAll\nCustom\nR\n$\n%\nFilter\nExport CSV\nAll time\nAll assets\n\nNet result\n\n+61.60R\n\n126 trades\n\nExpectancy\n\n+0.49R\n\nper trade\n\nPayoff ratio\n\n2.33\n\navg win ÷ avg loss\n\nMax drawdown\n\n−1.50R\n\nRecovery factor 41.1\n\nWin / loss\n44.4%\nWin rate\nWins\n56\n44.4%\nLosses\n56\n44.4%\nBreak-even\n14\n11.1%\n\n50.0% excluding break-even\n\nProfit / loss\n2.33\nProfit factor\nGross profit\n+107.80R\n70.0%\nGross loss\n−46.20R\n30.0%\nNet\n+61.60R\nEquity and drawdown\n\nYour cumulative return and the declines from each peak.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nDrawdown\n−2R\n−1R\n0R\nNov\nJan\nMar\nJun\nAug\nNov\n\nAvg win\n\n+1.93R\n\nAvg loss\n\n−0.82R\n\nWin streak\n\n2 avg 1.3\n\nLoss streak\n\n2 avg 1.3\n\nR per trade\n\nIndividual trade results and their distribution.\n\nSequence\nDistribution\n\nHover to inspect a trade\n\n−4R\n−2R\n0R\n2R\n4R\nExpectancy +0.49R\n#1\n#25\n#50\n#75\n#100\n#126\nBy asset\n\nCompare your markets. Select an asset to focus the entire report.\n\nAsset\nTrades\nWin rate\nExpectancy\nNet R\n↓\nEURUSD\n42\n66.7%\n+1.17R\n+49.00R\nXAUUSD\n42\n66.7%\n+0.73R\n+30.80R\nGBPUSD\n42\n0.0%\n−0.43R\n−18.20R\nAll assets\n126\n44.4%\n+0.49R\n+61.60R\nDay and hour heatmap\n\nFind the entry times that work best for you.\n\nNet R\nWin rate\nTrades\n\nUTC · Sessions as of Nov 12, 2026\n\nHover to inspect entry times\n\nAsia\nLondon\nLDN + NY\nNew York\n00\n03\n06\n09\n12\n15\n18\n21\nTotal\nMon\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nTue\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nWed\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nThu\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nFri\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSat\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSun\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nAll\n−14.00R\n−7.00R\n+28.00R\n+21.00R\n0.00R\n−14.00R\n+42.00R\n−11.20R\n+16.80R\n+61.60R\nNovember 2026\n\n+2.40R·4 trades·2/4 green days\n\nMon\nTue\nWed\nThu\nFri\nSat\nSun\nWeek\n1\n—\n2\n3\n−1.00\n4\n5\n6\n+3.00\n7\n8\n+2.00R\n2 trades\n9\n−0.80\n10\n11\n12\n+1.20\n13\n14\n15\n+0.40R\n2 trades\n16\n17\n18\n19\n20\n21\n22\n—\n23\n24\n25\n26\n27\n28\n29\n—\n30\n—\nMonthly net R\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\n2025\n+3.40R\n+3.90R\n2026\n+7.90R\n+4.40R\n+4.40R\n+3.40R\n+6.60R\n+5.60R\n+3.40R\n+3.90R\n+6.40R\n+5.90R\n+2.40R",
+      "values": [
+        "+61.60R",
+        "+0.49R",
+        "2.33",
+        "−1.50R"
+      ]
+    },
+    {
+      "key": "global-dashboard-dark-768",
+      "overflow": false,
+      "metrics": "Dashboard\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nDec 8, 2025\nFeb 6, 2026\nApr 10, 2026\nJun 9, 2026\nAug 14, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R"
+      ]
+    },
+    {
+      "key": "global-analytics-dark-768",
+      "overflow": false,
+      "metrics": "Analytics\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nDec 8, 2025\nFeb 6, 2026\nApr 10, 2026\nJun 9, 2026\nAug 14, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R\n\nWIN / LOSS\n\n44.44%\nWIN RATE\n56W\n56L\n14BE\nPerformance by asset and journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD · EURUSD\t42\t42\t+49.00R\nVisual review · USD · GBPUSD\t42\t42\t−18.20R\nVisual review · USD · XAUUSD\t42\t42\t+30.80R\nMonthly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025-11\t10\t10\t+3.40R\n2025-12\t10\t10\t+3.90R\n2026-01\t11\t11\t+7.90R\n2026-02\t9\t9\t+4.40R\n2026-03\t10\t10\t+4.40R\n2026-04\t10\t10\t+3.40R\n2026-05\t11\t11\t+6.60R\n2026-06\t10\t10\t+5.60R\n2026-07\t10\t10\t+3.40R\n2026-08\t10\t10\t+3.90R\n2026-09\t10\t10\t+6.40R\n2026-10\t11\t11\t+5.90R\n2026-11\t4\t4\t+2.40R\nYearly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025\t20\t20\t+7.30R\n2026\t106\t106\t+54.30R\nPerformance by closing day\nGroup\tTrades\tEligible R\tTotal realized R\nSunday\t18\t18\t+8.80R\nWednesday\t18\t18\t+8.80R\nSaturday\t18\t18\t+8.80R\nTuesday\t18\t18\t+8.80R\nFriday\t18\t18\t+8.80R\nMonday\t18\t18\t+8.80R\nThursday\t18\t18\t+8.80R\nPerformance by closing hour\nGroup\tTrades\tEligible R\tTotal realized R\n9:00 (UTC)\t14\t14\t−14.00R\n10:00 (UTC)\t14\t14\t−7.00R\n11:00 (UTC)\t14\t14\t+28.00R\n12:00 (UTC)\t14\t14\t+21.00R\n13:00 (UTC)\t14\t14\t0.00R\n14:00 (UTC)\t14\t14\t−14.00R\n15:00 (UTC)\t14\t14\t+42.00R\n16:00 (UTC)\t14\t14\t−11.20R\n17:00 (UTC)\t14\t14\t+16.80R\n\nCross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R",
+        "GroupTradesEligible RTotal realized RVisual review · USD · EURUSD4242+49.00RVisual review · USD · GBPUSD4242−18.20RVisual review · USD · XAUUSD4242+30.80R",
+        "GroupTradesEligible RTotal realized R2025-111010+3.40R2025-121010+3.90R2026-011111+7.90R2026-0299+4.40R2026-031010+4.40R2026-041010+3.40R2026-051111+6.60R2026-061010+5.60R2026-071010+3.40R2026-081010+3.90R2026-091010+6.40R2026-101111+5.90R2026-1144+2.40R",
+        "GroupTradesEligible RTotal realized R20252020+7.30R2026106106+54.30R",
+        "GroupTradesEligible RTotal realized RSunday1818+8.80RWednesday1818+8.80RSaturday1818+8.80RTuesday1818+8.80RFriday1818+8.80RMonday1818+8.80RThursday1818+8.80R",
+        "GroupTradesEligible RTotal realized R9:00 (UTC)1414−14.00R10:00 (UTC)1414−7.00R11:00 (UTC)1414+28.00R12:00 (UTC)1414+21.00R13:00 (UTC)14140.00R14:00 (UTC)1414−14.00R15:00 (UTC)1414+42.00R16:00 (UTC)1414−11.20R17:00 (UTC)1414+16.80R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-dark-1440",
+      "overflow": false,
+      "metrics": "Dashboard\n\nVisual review · USD\n\nJournal settings\n\nYour journal at a glance.\n\nAll time\nR\n$\n%\n\nNet result\n\n+61.60R\n\nFrom closed trades\n\nWin rate\n\n44.4%\n\nof closed trades\n\nMax drawdown\n\n−1.50R\n\nPeak-to-trough decline\n\nClosed trades\n\n126\n\nIn the selected period\n\nEquity curve\n\nYour cumulative return over the selected period.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nNov\nJan\nMar\nJun\nAug\nNov\nTrade status\n\nIn the selected period\n\nOpen positions\n0\nWinning trades\n56\nLosing trades\n56\nBreak-even trades\n14\nExplore analytics\nRecent trades\nView trades\nRecent trades in the selected period\nDate\tSymbol\tDirection\tResult\tNet result\nNov 12, 2026\tXAUUSD\tLong\tWin\t+1.20R\nNov 9, 2026\tGBPUSD\tLong\tLoss\t−0.80R\nNov 6, 2026\tEURUSD\tLong\tWin\t+3.00R\nNov 3, 2026\tXAUUSD\tLong\tLoss\t−1.00R\nOct 31, 2026\tGBPUSD\tLong\tBreak even\t0.00R",
+      "values": [
+        "+61.60R",
+        "44.4%",
+        "−1.50R",
+        "126",
+        "Open positions0Winning trades56Losing trades56Break-even trades14",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultNov 12, 2026XAUUSDLongWin+1.20RNov 9, 2026GBPUSDLongLoss−0.80RNov 6, 2026EURUSDLongWin+3.00RNov 3, 2026XAUUSDLongLoss−1.00ROct 31, 2026GBPUSDLongBreak even0.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-dark-1440",
+      "overflow": false,
+      "metrics": "Analytics\n\nVisual review · USD\n\nJournal settings\nPerformance\nBreakdown\nYTD\n3M\n12M\nAll\nCustom\nR\n$\n%\nFilter\nExport CSV\nAll time\nAll assets\n\nNet result\n\n+61.60R\n\n126 trades\n\nExpectancy\n\n+0.49R\n\nper trade\n\nPayoff ratio\n\n2.33\n\navg win ÷ avg loss\n\nMax drawdown\n\n−1.50R\n\nRecovery factor 41.1\n\nWin / loss\n44.4%\nWin rate\nWins\n56\n44.4%\nLosses\n56\n44.4%\nBreak-even\n14\n11.1%\n\n50.0% excluding break-even\n\nProfit / loss\n2.33\nProfit factor\nGross profit\n+107.80R\n70.0%\nGross loss\n−46.20R\n30.0%\nNet\n+61.60R\nEquity and drawdown\n\nYour cumulative return and the declines from each peak.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nDrawdown\n−2R\n−1R\n0R\nNov\nJan\nMar\nJun\nAug\nNov\n\nAvg win\n\n+1.93R\n\nAvg loss\n\n−0.82R\n\nWin streak\n\n2 avg 1.3\n\nLoss streak\n\n2 avg 1.3\n\nR per trade\n\nIndividual trade results and their distribution.\n\nSequence\nDistribution\n\nHover to inspect a trade\n\n−4R\n−2R\n0R\n2R\n4R\nExpectancy +0.49R\n#1\n#25\n#50\n#75\n#100\n#126\nBy asset\n\nCompare your markets. Select an asset to focus the entire report.\n\nAsset\nTrades\nWin rate\nExpectancy\nNet R\n↓\nEURUSD\n42\n66.7%\n+1.17R\n+49.00R\nXAUUSD\n42\n66.7%\n+0.73R\n+30.80R\nGBPUSD\n42\n0.0%\n−0.43R\n−18.20R\nAll assets\n126\n44.4%\n+0.49R\n+61.60R\nDay and hour heatmap\n\nFind the entry times that work best for you.\n\nNet R\nWin rate\nTrades\n\nUTC · Sessions as of Nov 12, 2026\n\nHover to inspect entry times\n\nAsia\nLondon\nLDN + NY\nNew York\n00\n03\n06\n09\n12\n15\n18\n21\nTotal\nMon\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nTue\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nWed\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nThu\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nFri\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSat\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSun\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nAll\n−14.00R\n−7.00R\n+28.00R\n+21.00R\n0.00R\n−14.00R\n+42.00R\n−11.20R\n+16.80R\n+61.60R\nNovember 2026\n\n+2.40R·4 trades·2/4 green days\n\nMon\nTue\nWed\nThu\nFri\nSat\nSun\nWeek\n1\n—\n2\n3\n−1.00R\n1 trades\n4\n5\n6\n+3.00R\n1 trades\n7\n8\n+2.00R\n2 trades\n9\n−0.80R\n1 trades\n10\n11\n12\n+1.20R\n1 trades\n13\n14\n15\n+0.40R\n2 trades\n16\n17\n18\n19\n20\n21\n22\n—\n23\n24\n25\n26\n27\n28\n29\n—\n30\n—\nMonthly net R\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\n2025\n+3.40R\n+3.90R\n2026\n+7.90R\n+4.40R\n+4.40R\n+3.40R\n+6.60R\n+5.60R\n+3.40R\n+3.90R\n+6.40R\n+5.90R\n+2.40R",
+      "values": [
+        "+61.60R",
+        "+0.49R",
+        "2.33",
+        "−1.50R"
+      ]
+    },
+    {
+      "key": "global-dashboard-dark-1440",
+      "overflow": false,
+      "metrics": "Dashboard\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nNov 2, 2025\nNov 29, 2025\nDec 26, 2025\nJan 22, 2026\nFeb 18, 2026\nMar 17, 2026\nApr 13, 2026\nMay 7, 2026\nJun 3, 2026\nJun 27, 2026\nJul 21, 2026\nAug 17, 2026\nSep 13, 2026\nOct 7, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R"
+      ]
+    },
+    {
+      "key": "global-analytics-dark-1440",
+      "overflow": false,
+      "metrics": "Analytics\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nNov 2, 2025\nNov 29, 2025\nDec 26, 2025\nJan 22, 2026\nFeb 18, 2026\nMar 17, 2026\nApr 13, 2026\nMay 7, 2026\nJun 3, 2026\nJun 27, 2026\nJul 21, 2026\nAug 17, 2026\nSep 13, 2026\nOct 7, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R\n\nWIN / LOSS\n\n44.44%\nWIN RATE\n56W\n56L\n14BE\nPerformance by asset and journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD · EURUSD\t42\t42\t+49.00R\nVisual review · USD · GBPUSD\t42\t42\t−18.20R\nVisual review · USD · XAUUSD\t42\t42\t+30.80R\nMonthly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025-11\t10\t10\t+3.40R\n2025-12\t10\t10\t+3.90R\n2026-01\t11\t11\t+7.90R\n2026-02\t9\t9\t+4.40R\n2026-03\t10\t10\t+4.40R\n2026-04\t10\t10\t+3.40R\n2026-05\t11\t11\t+6.60R\n2026-06\t10\t10\t+5.60R\n2026-07\t10\t10\t+3.40R\n2026-08\t10\t10\t+3.90R\n2026-09\t10\t10\t+6.40R\n2026-10\t11\t11\t+5.90R\n2026-11\t4\t4\t+2.40R\nYearly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025\t20\t20\t+7.30R\n2026\t106\t106\t+54.30R\nPerformance by closing day\nGroup\tTrades\tEligible R\tTotal realized R\nSunday\t18\t18\t+8.80R\nWednesday\t18\t18\t+8.80R\nSaturday\t18\t18\t+8.80R\nTuesday\t18\t18\t+8.80R\nFriday\t18\t18\t+8.80R\nMonday\t18\t18\t+8.80R\nThursday\t18\t18\t+8.80R\nPerformance by closing hour\nGroup\tTrades\tEligible R\tTotal realized R\n9:00 (UTC)\t14\t14\t−14.00R\n10:00 (UTC)\t14\t14\t−7.00R\n11:00 (UTC)\t14\t14\t+28.00R\n12:00 (UTC)\t14\t14\t+21.00R\n13:00 (UTC)\t14\t14\t0.00R\n14:00 (UTC)\t14\t14\t−14.00R\n15:00 (UTC)\t14\t14\t+42.00R\n16:00 (UTC)\t14\t14\t−11.20R\n17:00 (UTC)\t14\t14\t+16.80R\n\nCross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R",
+        "GroupTradesEligible RTotal realized RVisual review · USD · EURUSD4242+49.00RVisual review · USD · GBPUSD4242−18.20RVisual review · USD · XAUUSD4242+30.80R",
+        "GroupTradesEligible RTotal realized R2025-111010+3.40R2025-121010+3.90R2026-011111+7.90R2026-0299+4.40R2026-031010+4.40R2026-041010+3.40R2026-051111+6.60R2026-061010+5.60R2026-071010+3.40R2026-081010+3.90R2026-091010+6.40R2026-101111+5.90R2026-1144+2.40R",
+        "GroupTradesEligible RTotal realized R20252020+7.30R2026106106+54.30R",
+        "GroupTradesEligible RTotal realized RSunday1818+8.80RWednesday1818+8.80RSaturday1818+8.80RTuesday1818+8.80RFriday1818+8.80RMonday1818+8.80RThursday1818+8.80R",
+        "GroupTradesEligible RTotal realized R9:00 (UTC)1414−14.00R10:00 (UTC)1414−7.00R11:00 (UTC)1414+28.00R12:00 (UTC)1414+21.00R13:00 (UTC)14140.00R14:00 (UTC)1414−14.00R15:00 (UTC)1414+42.00R16:00 (UTC)1414−11.20R17:00 (UTC)1414+16.80R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-light-320",
+      "overflow": false,
+      "metrics": "Dashboard\n\nVisual review · USD\n\nYour journal at a glance.\n\nAll time\nR\n$\n%\n\nNet result\n\n+61.60R\n\nFrom closed trades\n\nWin rate\n\n44.4%\n\nof closed trades\n\nMax drawdown\n\n−1.50R\n\nPeak-to-trough decline\n\nClosed trades\n\n126\n\nIn the selected period\n\nEquity curve\n\nYour cumulative return over the selected period.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nNov\nJan\nMar\nJun\nAug\nNov\nTrade status\n\nIn the selected period\n\nOpen positions\n0\nWinning trades\n56\nLosing trades\n56\nBreak-even trades\n14\nExplore analytics\nRecent trades\nView trades\nRecent trades in the selected period\nDate\tSymbol\tDirection\tResult\tNet result\nNov 12, 2026\tXAUUSD\tLong\tWin\t+1.20R\nNov 9, 2026\tGBPUSD\tLong\tLoss\t−0.80R\nNov 6, 2026\tEURUSD\tLong\tWin\t+3.00R\nNov 3, 2026\tXAUUSD\tLong\tLoss\t−1.00R\nOct 31, 2026\tGBPUSD\tLong\tBreak even\t0.00R",
+      "values": [
+        "+61.60R",
+        "44.4%",
+        "−1.50R",
+        "126",
+        "Open positions0Winning trades56Losing trades56Break-even trades14",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultNov 12, 2026XAUUSDLongWin+1.20RNov 9, 2026GBPUSDLongLoss−0.80RNov 6, 2026EURUSDLongWin+3.00RNov 3, 2026XAUUSDLongLoss−1.00ROct 31, 2026GBPUSDLongBreak even0.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-light-320",
+      "overflow": false,
+      "metrics": "Analytics\n\nVisual review · USD\n\nPerformance\nBreakdown\nYTD\n3M\n12M\nAll\nCustom\nR\n$\n%\nFilter\nExport CSV\nAll time\nAll assets\n\nNet result\n\n+61.60R\n\n126 trades\n\nExpectancy\n\n+0.49R\n\nper trade\n\nPayoff ratio\n\n2.33\n\navg win ÷ avg loss\n\nMax drawdown\n\n−1.50R\n\nRecovery factor 41.1\n\nWin / loss\n44.4%\nWin rate\nWins\n56\n44.4%\nLosses\n56\n44.4%\nBreak-even\n14\n11.1%\n\n50.0% excluding break-even\n\nProfit / loss\n2.33\nProfit factor\nGross profit\n+107.80R\n70.0%\nGross loss\n−46.20R\n30.0%\nNet\n+61.60R\nEquity and drawdown\n\nYour cumulative return and the declines from each peak.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nDrawdown\n−2R\n−1R\n0R\nNov\nJan\nMar\nJun\nAug\nNov\n\nAvg win\n\n+1.93R\n\nAvg loss\n\n−0.82R\n\nWin streak\n\n2 avg 1.3\n\nLoss streak\n\n2 avg 1.3\n\nR per trade\n\nIndividual trade results and their distribution.\n\nSequence\nDistribution\n\nHover to inspect a trade\n\n−4R\n−2R\n0R\n2R\n4R\nExpectancy +0.49R\n#1\n#25\n#50\n#75\n#100\n#126\nBy asset\n\nCompare your markets. Select an asset to focus the entire report.\n\nAsset\nTrades\nWin rate\nExpectancy\nNet R\n↓\nEURUSD\n42\n66.7%\n+1.17R\n+49.00R\nXAUUSD\n42\n66.7%\n+0.73R\n+30.80R\nGBPUSD\n42\n0.0%\n−0.43R\n−18.20R\nAll assets\n126\n44.4%\n+0.49R\n+61.60R\nDay and hour heatmap\n\nFind the entry times that work best for you.\n\nNet R\nWin rate\nTrades\n\nUTC · Sessions as of Nov 12, 2026\n\nHover to inspect entry times\n\nAsia\nLondon\nLDN + NY\nNew York\n00\n03\n06\n09\n12\n15\n18\n21\nTotal\nMon\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nTue\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nWed\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nThu\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nFri\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSat\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSun\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nAll\n−14.00R\n−7.00R\n+28.00R\n+21.00R\n0.00R\n−14.00R\n+42.00R\n−11.20R\n+16.80R\n+61.60R\nNovember 2026\n\n+2.40R·4 trades·2/4 green days\n\nMon\nTue\nWed\nThu\nFri\nSat\nSun\nWeek\n1\n—\n2\n3\n−1.00\n4\n5\n6\n+3.00\n7\n8\n+2.00R\n2 trades\n9\n−0.80\n10\n11\n12\n+1.20\n13\n14\n15\n+0.40R\n2 trades\n16\n17\n18\n19\n20\n21\n22\n—\n23\n24\n25\n26\n27\n28\n29\n—\n30\n—\nMonthly net R\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\n2025\n+3.40R\n+3.90R\n2026\n+7.90R\n+4.40R\n+4.40R\n+3.40R\n+6.60R\n+5.60R\n+3.40R\n+3.90R\n+6.40R\n+5.90R\n+2.40R",
+      "values": [
+        "+61.60R",
+        "+0.49R",
+        "2.33",
+        "−1.50R"
+      ]
+    },
+    {
+      "key": "global-dashboard-light-320",
+      "overflow": false,
+      "metrics": "Dashboard\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nJan 4, 2026\nMay 13, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R"
+      ]
+    },
+    {
+      "key": "global-analytics-light-320",
+      "overflow": false,
+      "metrics": "Analytics\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nJan 4, 2026\nMay 13, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R\n\nWIN / LOSS\n\n44.44%\nWIN RATE\n56W\n56L\n14BE\nPerformance by asset and journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD · EURUSD\t42\t42\t+49.00R\nVisual review · USD · GBPUSD\t42\t42\t−18.20R\nVisual review · USD · XAUUSD\t42\t42\t+30.80R\nMonthly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025-11\t10\t10\t+3.40R\n2025-12\t10\t10\t+3.90R\n2026-01\t11\t11\t+7.90R\n2026-02\t9\t9\t+4.40R\n2026-03\t10\t10\t+4.40R\n2026-04\t10\t10\t+3.40R\n2026-05\t11\t11\t+6.60R\n2026-06\t10\t10\t+5.60R\n2026-07\t10\t10\t+3.40R\n2026-08\t10\t10\t+3.90R\n2026-09\t10\t10\t+6.40R\n2026-10\t11\t11\t+5.90R\n2026-11\t4\t4\t+2.40R\nYearly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025\t20\t20\t+7.30R\n2026\t106\t106\t+54.30R\nPerformance by closing day\nGroup\tTrades\tEligible R\tTotal realized R\nSunday\t18\t18\t+8.80R\nWednesday\t18\t18\t+8.80R\nSaturday\t18\t18\t+8.80R\nTuesday\t18\t18\t+8.80R\nFriday\t18\t18\t+8.80R\nMonday\t18\t18\t+8.80R\nThursday\t18\t18\t+8.80R\nPerformance by closing hour\nGroup\tTrades\tEligible R\tTotal realized R\n9:00 (UTC)\t14\t14\t−14.00R\n10:00 (UTC)\t14\t14\t−7.00R\n11:00 (UTC)\t14\t14\t+28.00R\n12:00 (UTC)\t14\t14\t+21.00R\n13:00 (UTC)\t14\t14\t0.00R\n14:00 (UTC)\t14\t14\t−14.00R\n15:00 (UTC)\t14\t14\t+42.00R\n16:00 (UTC)\t14\t14\t−11.20R\n17:00 (UTC)\t14\t14\t+16.80R\n\nCross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R",
+        "GroupTradesEligible RTotal realized RVisual review · USD · EURUSD4242+49.00RVisual review · USD · GBPUSD4242−18.20RVisual review · USD · XAUUSD4242+30.80R",
+        "GroupTradesEligible RTotal realized R2025-111010+3.40R2025-121010+3.90R2026-011111+7.90R2026-0299+4.40R2026-031010+4.40R2026-041010+3.40R2026-051111+6.60R2026-061010+5.60R2026-071010+3.40R2026-081010+3.90R2026-091010+6.40R2026-101111+5.90R2026-1144+2.40R",
+        "GroupTradesEligible RTotal realized R20252020+7.30R2026106106+54.30R",
+        "GroupTradesEligible RTotal realized RSunday1818+8.80RWednesday1818+8.80RSaturday1818+8.80RTuesday1818+8.80RFriday1818+8.80RMonday1818+8.80RThursday1818+8.80R",
+        "GroupTradesEligible RTotal realized R9:00 (UTC)1414−14.00R10:00 (UTC)1414−7.00R11:00 (UTC)1414+28.00R12:00 (UTC)1414+21.00R13:00 (UTC)14140.00R14:00 (UTC)1414−14.00R15:00 (UTC)1414+42.00R16:00 (UTC)1414−11.20R17:00 (UTC)1414+16.80R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-light-390",
+      "overflow": false,
+      "metrics": "Dashboard\n\nVisual review · USD\n\nYour journal at a glance.\n\nAll time\nR\n$\n%\n\nNet result\n\n+61.60R\n\nFrom closed trades\n\nWin rate\n\n44.4%\n\nof closed trades\n\nMax drawdown\n\n−1.50R\n\nPeak-to-trough decline\n\nClosed trades\n\n126\n\nIn the selected period\n\nEquity curve\n\nYour cumulative return over the selected period.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nNov\nJan\nMar\nJun\nAug\nNov\nTrade status\n\nIn the selected period\n\nOpen positions\n0\nWinning trades\n56\nLosing trades\n56\nBreak-even trades\n14\nExplore analytics\nRecent trades\nView trades\nRecent trades in the selected period\nDate\tSymbol\tDirection\tResult\tNet result\nNov 12, 2026\tXAUUSD\tLong\tWin\t+1.20R\nNov 9, 2026\tGBPUSD\tLong\tLoss\t−0.80R\nNov 6, 2026\tEURUSD\tLong\tWin\t+3.00R\nNov 3, 2026\tXAUUSD\tLong\tLoss\t−1.00R\nOct 31, 2026\tGBPUSD\tLong\tBreak even\t0.00R",
+      "values": [
+        "+61.60R",
+        "44.4%",
+        "−1.50R",
+        "126",
+        "Open positions0Winning trades56Losing trades56Break-even trades14",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultNov 12, 2026XAUUSDLongWin+1.20RNov 9, 2026GBPUSDLongLoss−0.80RNov 6, 2026EURUSDLongWin+3.00RNov 3, 2026XAUUSDLongLoss−1.00ROct 31, 2026GBPUSDLongBreak even0.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-light-390",
+      "overflow": false,
+      "metrics": "Analytics\n\nVisual review · USD\n\nPerformance\nBreakdown\nYTD\n3M\n12M\nAll\nCustom\nR\n$\n%\nFilter\nExport CSV\nAll time\nAll assets\n\nNet result\n\n+61.60R\n\n126 trades\n\nExpectancy\n\n+0.49R\n\nper trade\n\nPayoff ratio\n\n2.33\n\navg win ÷ avg loss\n\nMax drawdown\n\n−1.50R\n\nRecovery factor 41.1\n\nWin / loss\n44.4%\nWin rate\nWins\n56\n44.4%\nLosses\n56\n44.4%\nBreak-even\n14\n11.1%\n\n50.0% excluding break-even\n\nProfit / loss\n2.33\nProfit factor\nGross profit\n+107.80R\n70.0%\nGross loss\n−46.20R\n30.0%\nNet\n+61.60R\nEquity and drawdown\n\nYour cumulative return and the declines from each peak.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nDrawdown\n−2R\n−1R\n0R\nNov\nJan\nMar\nJun\nAug\nNov\n\nAvg win\n\n+1.93R\n\nAvg loss\n\n−0.82R\n\nWin streak\n\n2 avg 1.3\n\nLoss streak\n\n2 avg 1.3\n\nR per trade\n\nIndividual trade results and their distribution.\n\nSequence\nDistribution\n\nHover to inspect a trade\n\n−4R\n−2R\n0R\n2R\n4R\nExpectancy +0.49R\n#1\n#25\n#50\n#75\n#100\n#126\nBy asset\n\nCompare your markets. Select an asset to focus the entire report.\n\nAsset\nTrades\nWin rate\nExpectancy\nNet R\n↓\nEURUSD\n42\n66.7%\n+1.17R\n+49.00R\nXAUUSD\n42\n66.7%\n+0.73R\n+30.80R\nGBPUSD\n42\n0.0%\n−0.43R\n−18.20R\nAll assets\n126\n44.4%\n+0.49R\n+61.60R\nDay and hour heatmap\n\nFind the entry times that work best for you.\n\nNet R\nWin rate\nTrades\n\nUTC · Sessions as of Nov 12, 2026\n\nHover to inspect entry times\n\nAsia\nLondon\nLDN + NY\nNew York\n00\n03\n06\n09\n12\n15\n18\n21\nTotal\nMon\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nTue\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nWed\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nThu\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nFri\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSat\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSun\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nAll\n−14.00R\n−7.00R\n+28.00R\n+21.00R\n0.00R\n−14.00R\n+42.00R\n−11.20R\n+16.80R\n+61.60R\nNovember 2026\n\n+2.40R·4 trades·2/4 green days\n\nMon\nTue\nWed\nThu\nFri\nSat\nSun\nWeek\n1\n—\n2\n3\n−1.00\n4\n5\n6\n+3.00\n7\n8\n+2.00R\n2 trades\n9\n−0.80\n10\n11\n12\n+1.20\n13\n14\n15\n+0.40R\n2 trades\n16\n17\n18\n19\n20\n21\n22\n—\n23\n24\n25\n26\n27\n28\n29\n—\n30\n—\nMonthly net R\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\n2025\n+3.40R\n+3.90R\n2026\n+7.90R\n+4.40R\n+4.40R\n+3.40R\n+6.60R\n+5.60R\n+3.40R\n+3.90R\n+6.40R\n+5.90R\n+2.40R",
+      "values": [
+        "+61.60R",
+        "+0.49R",
+        "2.33",
+        "−1.50R"
+      ]
+    },
+    {
+      "key": "global-dashboard-light-390",
+      "overflow": false,
+      "metrics": "Dashboard\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nJan 7, 2026\nApr 10, 2026\nJul 9, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R"
+      ]
+    },
+    {
+      "key": "global-analytics-light-390",
+      "overflow": false,
+      "metrics": "Analytics\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nJan 7, 2026\nApr 10, 2026\nJul 9, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R\n\nWIN / LOSS\n\n44.44%\nWIN RATE\n56W\n56L\n14BE\nPerformance by asset and journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD · EURUSD\t42\t42\t+49.00R\nVisual review · USD · GBPUSD\t42\t42\t−18.20R\nVisual review · USD · XAUUSD\t42\t42\t+30.80R\nMonthly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025-11\t10\t10\t+3.40R\n2025-12\t10\t10\t+3.90R\n2026-01\t11\t11\t+7.90R\n2026-02\t9\t9\t+4.40R\n2026-03\t10\t10\t+4.40R\n2026-04\t10\t10\t+3.40R\n2026-05\t11\t11\t+6.60R\n2026-06\t10\t10\t+5.60R\n2026-07\t10\t10\t+3.40R\n2026-08\t10\t10\t+3.90R\n2026-09\t10\t10\t+6.40R\n2026-10\t11\t11\t+5.90R\n2026-11\t4\t4\t+2.40R\nYearly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025\t20\t20\t+7.30R\n2026\t106\t106\t+54.30R\nPerformance by closing day\nGroup\tTrades\tEligible R\tTotal realized R\nSunday\t18\t18\t+8.80R\nWednesday\t18\t18\t+8.80R\nSaturday\t18\t18\t+8.80R\nTuesday\t18\t18\t+8.80R\nFriday\t18\t18\t+8.80R\nMonday\t18\t18\t+8.80R\nThursday\t18\t18\t+8.80R\nPerformance by closing hour\nGroup\tTrades\tEligible R\tTotal realized R\n9:00 (UTC)\t14\t14\t−14.00R\n10:00 (UTC)\t14\t14\t−7.00R\n11:00 (UTC)\t14\t14\t+28.00R\n12:00 (UTC)\t14\t14\t+21.00R\n13:00 (UTC)\t14\t14\t0.00R\n14:00 (UTC)\t14\t14\t−14.00R\n15:00 (UTC)\t14\t14\t+42.00R\n16:00 (UTC)\t14\t14\t−11.20R\n17:00 (UTC)\t14\t14\t+16.80R\n\nCross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R",
+        "GroupTradesEligible RTotal realized RVisual review · USD · EURUSD4242+49.00RVisual review · USD · GBPUSD4242−18.20RVisual review · USD · XAUUSD4242+30.80R",
+        "GroupTradesEligible RTotal realized R2025-111010+3.40R2025-121010+3.90R2026-011111+7.90R2026-0299+4.40R2026-031010+4.40R2026-041010+3.40R2026-051111+6.60R2026-061010+5.60R2026-071010+3.40R2026-081010+3.90R2026-091010+6.40R2026-101111+5.90R2026-1144+2.40R",
+        "GroupTradesEligible RTotal realized R20252020+7.30R2026106106+54.30R",
+        "GroupTradesEligible RTotal realized RSunday1818+8.80RWednesday1818+8.80RSaturday1818+8.80RTuesday1818+8.80RFriday1818+8.80RMonday1818+8.80RThursday1818+8.80R",
+        "GroupTradesEligible RTotal realized R9:00 (UTC)1414−14.00R10:00 (UTC)1414−7.00R11:00 (UTC)1414+28.00R12:00 (UTC)1414+21.00R13:00 (UTC)14140.00R14:00 (UTC)1414−14.00R15:00 (UTC)1414+42.00R16:00 (UTC)1414−11.20R17:00 (UTC)1414+16.80R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-light-768",
+      "overflow": false,
+      "metrics": "Dashboard\n\nVisual review · USD\n\nJournal settings\n\nYour journal at a glance.\n\nAll time\nR\n$\n%\n\nNet result\n\n+61.60R\n\nFrom closed trades\n\nWin rate\n\n44.4%\n\nof closed trades\n\nMax drawdown\n\n−1.50R\n\nPeak-to-trough decline\n\nClosed trades\n\n126\n\nIn the selected period\n\nEquity curve\n\nYour cumulative return over the selected period.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nNov\nJan\nMar\nJun\nAug\nNov\nTrade status\n\nIn the selected period\n\nOpen positions\n0\nWinning trades\n56\nLosing trades\n56\nBreak-even trades\n14\nExplore analytics\nRecent trades\nView trades\nRecent trades in the selected period\nDate\tSymbol\tDirection\tResult\tNet result\nNov 12, 2026\tXAUUSD\tLong\tWin\t+1.20R\nNov 9, 2026\tGBPUSD\tLong\tLoss\t−0.80R\nNov 6, 2026\tEURUSD\tLong\tWin\t+3.00R\nNov 3, 2026\tXAUUSD\tLong\tLoss\t−1.00R\nOct 31, 2026\tGBPUSD\tLong\tBreak even\t0.00R",
+      "values": [
+        "+61.60R",
+        "44.4%",
+        "−1.50R",
+        "126",
+        "Open positions0Winning trades56Losing trades56Break-even trades14",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultNov 12, 2026XAUUSDLongWin+1.20RNov 9, 2026GBPUSDLongLoss−0.80RNov 6, 2026EURUSDLongWin+3.00RNov 3, 2026XAUUSDLongLoss−1.00ROct 31, 2026GBPUSDLongBreak even0.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-light-768",
+      "overflow": false,
+      "metrics": "Analytics\n\nVisual review · USD\n\nJournal settings\nPerformance\nBreakdown\nYTD\n3M\n12M\nAll\nCustom\nR\n$\n%\nFilter\nExport CSV\nAll time\nAll assets\n\nNet result\n\n+61.60R\n\n126 trades\n\nExpectancy\n\n+0.49R\n\nper trade\n\nPayoff ratio\n\n2.33\n\navg win ÷ avg loss\n\nMax drawdown\n\n−1.50R\n\nRecovery factor 41.1\n\nWin / loss\n44.4%\nWin rate\nWins\n56\n44.4%\nLosses\n56\n44.4%\nBreak-even\n14\n11.1%\n\n50.0% excluding break-even\n\nProfit / loss\n2.33\nProfit factor\nGross profit\n+107.80R\n70.0%\nGross loss\n−46.20R\n30.0%\nNet\n+61.60R\nEquity and drawdown\n\nYour cumulative return and the declines from each peak.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nDrawdown\n−2R\n−1R\n0R\nNov\nJan\nMar\nJun\nAug\nNov\n\nAvg win\n\n+1.93R\n\nAvg loss\n\n−0.82R\n\nWin streak\n\n2 avg 1.3\n\nLoss streak\n\n2 avg 1.3\n\nR per trade\n\nIndividual trade results and their distribution.\n\nSequence\nDistribution\n\nHover to inspect a trade\n\n−4R\n−2R\n0R\n2R\n4R\nExpectancy +0.49R\n#1\n#25\n#50\n#75\n#100\n#126\nBy asset\n\nCompare your markets. Select an asset to focus the entire report.\n\nAsset\nTrades\nWin rate\nExpectancy\nNet R\n↓\nEURUSD\n42\n66.7%\n+1.17R\n+49.00R\nXAUUSD\n42\n66.7%\n+0.73R\n+30.80R\nGBPUSD\n42\n0.0%\n−0.43R\n−18.20R\nAll assets\n126\n44.4%\n+0.49R\n+61.60R\nDay and hour heatmap\n\nFind the entry times that work best for you.\n\nNet R\nWin rate\nTrades\n\nUTC · Sessions as of Nov 12, 2026\n\nHover to inspect entry times\n\nAsia\nLondon\nLDN + NY\nNew York\n00\n03\n06\n09\n12\n15\n18\n21\nTotal\nMon\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nTue\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nWed\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nThu\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nFri\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSat\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSun\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nAll\n−14.00R\n−7.00R\n+28.00R\n+21.00R\n0.00R\n−14.00R\n+42.00R\n−11.20R\n+16.80R\n+61.60R\nNovember 2026\n\n+2.40R·4 trades·2/4 green days\n\nMon\nTue\nWed\nThu\nFri\nSat\nSun\nWeek\n1\n—\n2\n3\n−1.00\n4\n5\n6\n+3.00\n7\n8\n+2.00R\n2 trades\n9\n−0.80\n10\n11\n12\n+1.20\n13\n14\n15\n+0.40R\n2 trades\n16\n17\n18\n19\n20\n21\n22\n—\n23\n24\n25\n26\n27\n28\n29\n—\n30\n—\nMonthly net R\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\n2025\n+3.40R\n+3.90R\n2026\n+7.90R\n+4.40R\n+4.40R\n+3.40R\n+6.60R\n+5.60R\n+3.40R\n+3.90R\n+6.40R\n+5.90R\n+2.40R",
+      "values": [
+        "+61.60R",
+        "+0.49R",
+        "2.33",
+        "−1.50R"
+      ]
+    },
+    {
+      "key": "global-dashboard-light-768",
+      "overflow": false,
+      "metrics": "Dashboard\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nDec 8, 2025\nFeb 6, 2026\nApr 10, 2026\nJun 9, 2026\nAug 14, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R"
+      ]
+    },
+    {
+      "key": "global-analytics-light-768",
+      "overflow": false,
+      "metrics": "Analytics\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nDec 8, 2025\nFeb 6, 2026\nApr 10, 2026\nJun 9, 2026\nAug 14, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R\n\nWIN / LOSS\n\n44.44%\nWIN RATE\n56W\n56L\n14BE\nPerformance by asset and journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD · EURUSD\t42\t42\t+49.00R\nVisual review · USD · GBPUSD\t42\t42\t−18.20R\nVisual review · USD · XAUUSD\t42\t42\t+30.80R\nMonthly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025-11\t10\t10\t+3.40R\n2025-12\t10\t10\t+3.90R\n2026-01\t11\t11\t+7.90R\n2026-02\t9\t9\t+4.40R\n2026-03\t10\t10\t+4.40R\n2026-04\t10\t10\t+3.40R\n2026-05\t11\t11\t+6.60R\n2026-06\t10\t10\t+5.60R\n2026-07\t10\t10\t+3.40R\n2026-08\t10\t10\t+3.90R\n2026-09\t10\t10\t+6.40R\n2026-10\t11\t11\t+5.90R\n2026-11\t4\t4\t+2.40R\nYearly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025\t20\t20\t+7.30R\n2026\t106\t106\t+54.30R\nPerformance by closing day\nGroup\tTrades\tEligible R\tTotal realized R\nSunday\t18\t18\t+8.80R\nWednesday\t18\t18\t+8.80R\nSaturday\t18\t18\t+8.80R\nTuesday\t18\t18\t+8.80R\nFriday\t18\t18\t+8.80R\nMonday\t18\t18\t+8.80R\nThursday\t18\t18\t+8.80R\nPerformance by closing hour\nGroup\tTrades\tEligible R\tTotal realized R\n9:00 (UTC)\t14\t14\t−14.00R\n10:00 (UTC)\t14\t14\t−7.00R\n11:00 (UTC)\t14\t14\t+28.00R\n12:00 (UTC)\t14\t14\t+21.00R\n13:00 (UTC)\t14\t14\t0.00R\n14:00 (UTC)\t14\t14\t−14.00R\n15:00 (UTC)\t14\t14\t+42.00R\n16:00 (UTC)\t14\t14\t−11.20R\n17:00 (UTC)\t14\t14\t+16.80R\n\nCross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R",
+        "GroupTradesEligible RTotal realized RVisual review · USD · EURUSD4242+49.00RVisual review · USD · GBPUSD4242−18.20RVisual review · USD · XAUUSD4242+30.80R",
+        "GroupTradesEligible RTotal realized R2025-111010+3.40R2025-121010+3.90R2026-011111+7.90R2026-0299+4.40R2026-031010+4.40R2026-041010+3.40R2026-051111+6.60R2026-061010+5.60R2026-071010+3.40R2026-081010+3.90R2026-091010+6.40R2026-101111+5.90R2026-1144+2.40R",
+        "GroupTradesEligible RTotal realized R20252020+7.30R2026106106+54.30R",
+        "GroupTradesEligible RTotal realized RSunday1818+8.80RWednesday1818+8.80RSaturday1818+8.80RTuesday1818+8.80RFriday1818+8.80RMonday1818+8.80RThursday1818+8.80R",
+        "GroupTradesEligible RTotal realized R9:00 (UTC)1414−14.00R10:00 (UTC)1414−7.00R11:00 (UTC)1414+28.00R12:00 (UTC)1414+21.00R13:00 (UTC)14140.00R14:00 (UTC)1414−14.00R15:00 (UTC)1414+42.00R16:00 (UTC)1414−11.20R17:00 (UTC)1414+16.80R"
+      ]
+    },
+    {
+      "key": "individual-dashboard-light-1440",
+      "overflow": false,
+      "metrics": "Dashboard\n\nVisual review · USD\n\nJournal settings\n\nYour journal at a glance.\n\nAll time\nR\n$\n%\n\nNet result\n\n+61.60R\n\nFrom closed trades\n\nWin rate\n\n44.4%\n\nof closed trades\n\nMax drawdown\n\n−1.50R\n\nPeak-to-trough decline\n\nClosed trades\n\n126\n\nIn the selected period\n\nEquity curve\n\nYour cumulative return over the selected period.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nNov\nJan\nMar\nJun\nAug\nNov\nTrade status\n\nIn the selected period\n\nOpen positions\n0\nWinning trades\n56\nLosing trades\n56\nBreak-even trades\n14\nExplore analytics\nRecent trades\nView trades\nRecent trades in the selected period\nDate\tSymbol\tDirection\tResult\tNet result\nNov 12, 2026\tXAUUSD\tLong\tWin\t+1.20R\nNov 9, 2026\tGBPUSD\tLong\tLoss\t−0.80R\nNov 6, 2026\tEURUSD\tLong\tWin\t+3.00R\nNov 3, 2026\tXAUUSD\tLong\tLoss\t−1.00R\nOct 31, 2026\tGBPUSD\tLong\tBreak even\t0.00R",
+      "values": [
+        "+61.60R",
+        "44.4%",
+        "−1.50R",
+        "126",
+        "Open positions0Winning trades56Losing trades56Break-even trades14",
+        "Recent trades in the selected periodDateSymbolDirectionResultNet resultNov 12, 2026XAUUSDLongWin+1.20RNov 9, 2026GBPUSDLongLoss−0.80RNov 6, 2026EURUSDLongWin+3.00RNov 3, 2026XAUUSDLongLoss−1.00ROct 31, 2026GBPUSDLongBreak even0.00R"
+      ]
+    },
+    {
+      "key": "individual-analytics-light-1440",
+      "overflow": false,
+      "metrics": "Analytics\n\nVisual review · USD\n\nJournal settings\nPerformance\nBreakdown\nYTD\n3M\n12M\nAll\nCustom\nR\n$\n%\nFilter\nExport CSV\nAll time\nAll assets\n\nNet result\n\n+61.60R\n\n126 trades\n\nExpectancy\n\n+0.49R\n\nper trade\n\nPayoff ratio\n\n2.33\n\navg win ÷ avg loss\n\nMax drawdown\n\n−1.50R\n\nRecovery factor 41.1\n\nWin / loss\n44.4%\nWin rate\nWins\n56\n44.4%\nLosses\n56\n44.4%\nBreak-even\n14\n11.1%\n\n50.0% excluding break-even\n\nProfit / loss\n2.33\nProfit factor\nGross profit\n+107.80R\n70.0%\nGross loss\n−46.20R\n30.0%\nNet\n+61.60R\nEquity and drawdown\n\nYour cumulative return and the declines from each peak.\n\nHover to inspect a trade\n\n−20R\n0R\n20R\n40R\n60R\n80R\nDrawdown\n−2R\n−1R\n0R\nNov\nJan\nMar\nJun\nAug\nNov\n\nAvg win\n\n+1.93R\n\nAvg loss\n\n−0.82R\n\nWin streak\n\n2 avg 1.3\n\nLoss streak\n\n2 avg 1.3\n\nR per trade\n\nIndividual trade results and their distribution.\n\nSequence\nDistribution\n\nHover to inspect a trade\n\n−4R\n−2R\n0R\n2R\n4R\nExpectancy +0.49R\n#1\n#25\n#50\n#75\n#100\n#126\nBy asset\n\nCompare your markets. Select an asset to focus the entire report.\n\nAsset\nTrades\nWin rate\nExpectancy\nNet R\n↓\nEURUSD\n42\n66.7%\n+1.17R\n+49.00R\nXAUUSD\n42\n66.7%\n+0.73R\n+30.80R\nGBPUSD\n42\n0.0%\n−0.43R\n−18.20R\nAll assets\n126\n44.4%\n+0.49R\n+61.60R\nDay and hour heatmap\n\nFind the entry times that work best for you.\n\nNet R\nWin rate\nTrades\n\nUTC · Sessions as of Nov 12, 2026\n\nHover to inspect entry times\n\nAsia\nLondon\nLDN + NY\nNew York\n00\n03\n06\n09\n12\n15\n18\n21\nTotal\nMon\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nTue\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nWed\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nThu\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nFri\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSat\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nSun\n−2.00R\n−1.00R\n+4.00R\n+3.00R\n0.00R\n−2.00R\n+6.00R\n−1.60R\n+2.40R\n+8.80R\nAll\n−14.00R\n−7.00R\n+28.00R\n+21.00R\n0.00R\n−14.00R\n+42.00R\n−11.20R\n+16.80R\n+61.60R\nNovember 2026\n\n+2.40R·4 trades·2/4 green days\n\nMon\nTue\nWed\nThu\nFri\nSat\nSun\nWeek\n1\n—\n2\n3\n−1.00R\n1 trades\n4\n5\n6\n+3.00R\n1 trades\n7\n8\n+2.00R\n2 trades\n9\n−0.80R\n1 trades\n10\n11\n12\n+1.20R\n1 trades\n13\n14\n15\n+0.40R\n2 trades\n16\n17\n18\n19\n20\n21\n22\n—\n23\n24\n25\n26\n27\n28\n29\n—\n30\n—\nMonthly net R\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\n2025\n+3.40R\n+3.90R\n2026\n+7.90R\n+4.40R\n+4.40R\n+3.40R\n+6.60R\n+5.60R\n+3.40R\n+3.90R\n+6.40R\n+5.90R\n+2.40R",
+      "values": [
+        "+61.60R",
+        "+0.49R",
+        "2.33",
+        "−1.50R"
+      ]
+    },
+    {
+      "key": "global-dashboard-light-1440",
+      "overflow": false,
+      "metrics": "Dashboard\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nNov 2, 2025\nNov 29, 2025\nDec 26, 2025\nJan 22, 2026\nFeb 18, 2026\nMar 17, 2026\nApr 13, 2026\nMay 7, 2026\nJun 3, 2026\nJun 27, 2026\nJul 21, 2026\nAug 17, 2026\nSep 13, 2026\nOct 7, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R"
+      ]
+    },
+    {
+      "key": "global-analytics-light-1440",
+      "overflow": false,
+      "metrics": "Analytics\n\nAll active journals · Trading\n\nJournal type\nTrading\nBacktesting\nFrom\nTo\nInclude synthetic sample data\nSearch trades\nStatus\nAll\nOPEN\nWIN\nLOSS\nBE\nUNKNOWN\n\n126 Total trades · 0 Open · 126 Closed trades · 126 Eligible realized R trades · 0 Closed trades missing R\n\nR\nMoney\n%\n\nTotal realized R\n\n+61.60R\n\nEligible realized R trades\n\nWin rate\n\n44.44%\n\nEligible wins, losses and break-even\n\nAverage R / Expectancy\n\n+0.49R\n\nPer eligible realized R trade\n\nProfit factor (R)\n\n2.33\n\nPositive R ÷ absolute negative R\n\nNormalized R drawdown\n\n−1.50R\n\nNot financial account drawdown\n\nEligible sample size\n\n126\n\nClosed trades with recorded R\n\nWins 56 · Losses 56 · Break Even 14\n\nPerformance period\ndaily\nmonthly\nyearly\nNormalized R performance\nCumulative realized R, not account equity\nNov 2, 2025\nNov 29, 2025\nDec 26, 2025\nJan 22, 2026\nFeb 18, 2026\nMar 17, 2026\nApr 13, 2026\nMay 7, 2026\nJun 3, 2026\nJun 27, 2026\nJul 21, 2026\nAug 17, 2026\nSep 13, 2026\nOct 7, 2026\nNov 12, 2026\n-25R\n0R\n25R\n50R\n75R\n\nNormalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown. Date filters select entry dates; the series and time breakdowns use closing dates.\n\nMonetary P&L by currency\n\nCurrencies are never combined\n\nUSD: 6160.00 · 126 eligible · 0 missing\n\nEUR: — · 0 eligible · 2 missing\n\nPerformance by journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD\t126\t126\t+61.60R\n\nWIN / LOSS\n\n44.44%\nWIN RATE\n56W\n56L\n14BE\nPerformance by asset and journal\nGroup\tTrades\tEligible R\tTotal realized R\nVisual review · USD · EURUSD\t42\t42\t+49.00R\nVisual review · USD · GBPUSD\t42\t42\t−18.20R\nVisual review · USD · XAUUSD\t42\t42\t+30.80R\nMonthly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025-11\t10\t10\t+3.40R\n2025-12\t10\t10\t+3.90R\n2026-01\t11\t11\t+7.90R\n2026-02\t9\t9\t+4.40R\n2026-03\t10\t10\t+4.40R\n2026-04\t10\t10\t+3.40R\n2026-05\t11\t11\t+6.60R\n2026-06\t10\t10\t+5.60R\n2026-07\t10\t10\t+3.40R\n2026-08\t10\t10\t+3.90R\n2026-09\t10\t10\t+6.40R\n2026-10\t11\t11\t+5.90R\n2026-11\t4\t4\t+2.40R\nYearly realized performance\nGroup\tTrades\tEligible R\tTotal realized R\n2025\t20\t20\t+7.30R\n2026\t106\t106\t+54.30R\nPerformance by closing day\nGroup\tTrades\tEligible R\tTotal realized R\nSunday\t18\t18\t+8.80R\nWednesday\t18\t18\t+8.80R\nSaturday\t18\t18\t+8.80R\nTuesday\t18\t18\t+8.80R\nFriday\t18\t18\t+8.80R\nMonday\t18\t18\t+8.80R\nThursday\t18\t18\t+8.80R\nPerformance by closing hour\nGroup\tTrades\tEligible R\tTotal realized R\n9:00 (UTC)\t14\t14\t−14.00R\n10:00 (UTC)\t14\t14\t−7.00R\n11:00 (UTC)\t14\t14\t+28.00R\n12:00 (UTC)\t14\t14\t+21.00R\n13:00 (UTC)\t14\t14\t0.00R\n14:00 (UTC)\t14\t14\t−14.00R\n15:00 (UTC)\t14\t14\t+42.00R\n16:00 (UTC)\t14\t14\t−11.20R\n17:00 (UTC)\t14\t14\t+16.80R\n\nCross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.",
+      "values": [
+        "+61.60R",
+        "44.44%",
+        "+0.49R",
+        "2.33",
+        "−1.50R",
+        "126",
+        "GroupTradesEligible RTotal realized RVisual review · USD126126+61.60R",
+        "GroupTradesEligible RTotal realized RVisual review · USD · EURUSD4242+49.00RVisual review · USD · GBPUSD4242−18.20RVisual review · USD · XAUUSD4242+30.80R",
+        "GroupTradesEligible RTotal realized R2025-111010+3.40R2025-121010+3.90R2026-011111+7.90R2026-0299+4.40R2026-031010+4.40R2026-041010+3.40R2026-051111+6.60R2026-061010+5.60R2026-071010+3.40R2026-081010+3.90R2026-091010+6.40R2026-101111+5.90R2026-1144+2.40R",
+        "GroupTradesEligible RTotal realized R20252020+7.30R2026106106+54.30R",
+        "GroupTradesEligible RTotal realized RSunday1818+8.80RWednesday1818+8.80RSaturday1818+8.80RTuesday1818+8.80RFriday1818+8.80RMonday1818+8.80RThursday1818+8.80R",
+        "GroupTradesEligible RTotal realized R9:00 (UTC)1414−14.00R10:00 (UTC)1414−7.00R11:00 (UTC)1414+28.00R12:00 (UTC)1414+21.00R13:00 (UTC)14140.00R14:00 (UTC)1414−14.00R15:00 (UTC)1414+42.00R16:00 (UTC)1414−11.20R17:00 (UTC)1414+16.80R"
+      ]
+    }
+  ]
+}

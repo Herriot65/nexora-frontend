@@ -1,0 +1,11 @@
+Global trade queries for 1/30 rows: [6, 6]
+Global performance queries: 11
+Dashboard summary queries: 6
+.
+=============================== warnings summary ===============================
+tests/test_global_scope.py::test_ownership_validation_filters_pagination_and_read_only
+  /workspace/.tradetrack/venv/lib/python3.12/site-packages/django/core/handlers/base.py:62: UserWarning: No directory at: /workspace/tradetrack-backend/staticfiles/
+    mw_instance = middleware(adapted_handler)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 5.51s

@@ -1,6 +1,7 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { Link } from "react-router-dom";
+import LandingLink from "./LandingLink";
 
 import { footerLinks } from "./landingData";
 
@@ -13,7 +14,7 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-10 sm:grid-cols-2">
           <div>
-            <Link to="/" className="flex items-center gap-2.5">
+            <LandingLink className="flex items-center gap-2.5">
               <img
                 src="/nexora.png"
                 alt="Nexora"
@@ -22,7 +23,7 @@ export default function Footer() {
               <span className="text-sm font-semibold text-foreground">
                 Nexora Analytics
               </span>
-            </Link>
+            </LandingLink>
           </div>
 
           <div>

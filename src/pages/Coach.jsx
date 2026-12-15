@@ -41,9 +41,9 @@ export default function Coach() {
     {loading ? <p role="status" className="text-muted-foreground">{t("Loading your journal…")}</p> : error ? <p role="alert" className="text-destructive">{t(error)}</p> : !activeJournal ? (
       <div className="nx-surface p-10 text-center">
         <Sparkles className="mx-auto mb-4 size-8 text-primary" />
-        <h1 className="text-xl font-medium">{t("Your trading coach")}</h1>
-        <p className="my-3 text-sm text-muted-foreground">{t("Create a journal to start working with your coach.")}</p>
-        <Button asChild><Link to="/dashboard">{t("Go to journals")}</Link></Button>
+        <h1 className="text-xl font-medium">{t("AI Coach")}</h1>
+        <p className="my-3 text-sm text-muted-foreground">{t("Select an individual journal to work with your coach.")}</p>
+        <Button asChild><Link to="/journals">{t("Manage journals")}</Link></Button>
       </div>
     ) : <CoachWorkspace key={`${user?.id}:${activeJournal.id}`} journal={activeJournal} accountTimezone={user?.timezone || getUserTimezone()} />}
   </AppShell>;

@@ -1,0 +1,5 @@
+{
+  "views": 32,
+  "result": "pass",
+  "comparison": "KPI/status/table values unchanged against 199801b under identical source trades, scopes, dates and units. Only the display connector and gradient change."
+}

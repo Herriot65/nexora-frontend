@@ -4,9 +4,8 @@ import { spawn, execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { preview } from 'vite';
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+import { chromium } from "./support/browser.mjs";
 const backend = resolve('../tradetrack-backend');
 const python = process.env.BACKEND_PYTHON || 'python';
 const temporary = await mkdtemp(join(tmpdir(), 'nexora-session-'));
@@ -50,7 +49,7 @@ try {
     const response = page.waitForResponse(response => response.url().endsWith('/auth/login/') && response.status() === 200);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     const data = await (await response).json();
-    await page.getByRole('heading', { name: 'Welcome, Session!' }).waitFor();
+    await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
     return data;
   }
   async function signOut() {
@@ -68,7 +67,7 @@ try {
   assert.equal(await page.evaluate(() => document.cookie.includes('nexora_refresh')), false);
   const firstRefresh = cookie.value;
   await page.reload();
-  await page.getByRole('heading', { name: 'Welcome, Session!' }).waitFor();
+  await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
   cookie = (await context.cookies()).find(cookie => cookie.name === 'nexora_refresh');
   assert.notEqual(cookie.value, firstRefresh);
   assert.equal(cookie.expires, -1);
@@ -77,13 +76,13 @@ try {
     ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' })
     : route.continue());
   await page.reload();
-  await page.getByRole('heading', { name: 'Welcome, Session!' }).waitFor();
+  await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
   assert.ok(recoveries >= 3, 'temporary server errors recover without signing out');
   await page.unroute('**/api/auth/me/');
   const second = await context.newPage();
   await Promise.all([page.reload(), second.goto(`${origin}/dashboard`)]);
-  await page.getByRole('heading', { name: 'Welcome, Session!' }).waitFor();
-  await second.getByRole('heading', { name: 'Welcome, Session!' }).waitFor();
+  await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
+  await second.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
   await signOut();
   await second.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
   await page.waitForFunction(() => localStorage.getItem('nexora_logout_pending') === null);
@@ -94,7 +93,7 @@ try {
   cookie = (await context.cookies()).find(cookie => cookie.name === 'nexora_refresh');
   assert.ok(cookie.expires > Date.now() / 1000 + 6 * 86400);
   await page.getByRole('button', { name: 'Account menu', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Settings', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Personal settings', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out all devices', exact: true }).click();
   await page.getByLabel('Password', { exact: true }).fill('wrong-password');
   await page.getByRole('button', { name: 'Confirm and sign out all devices' }).click();

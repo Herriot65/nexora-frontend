@@ -1,23 +1,23 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
-import { Link } from "react-router-dom";
 import { ArrowUpRight, BookOpen, BarChart3, ScanLine } from "lucide-react";
 import LanguageSelector from "@/components/layout/LanguageSelector";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import DepthScene from "@/components/motion/DepthScene";
 import { useDesign } from "@/lib/design";
+import LandingLink from "@/components/landing/LandingLink";
 export default function AuthLayout({ children }) {
   useLanguage();
   const [design] = useDesign();
   return (
     <div className="nx-auth">
       <aside className="nx-auth-story">
-        <Link to="/" className="flex w-fit items-center gap-3">
+        <LandingLink className="flex w-fit items-center gap-3">
           <img src="/nexora.png" alt="" className="size-10 rounded-xl" />
           <span className="text-2xl font-semibold tracking-[-0.06em]">
             nexora<span className="text-primary">.</span>
           </span>
-        </Link>
+        </LandingLink>
         <div className="nx-auth-story-copy relative my-16 max-w-md">
           {design !== "classic" && <div className="nx-auth-depth"><DepthScene /></div>}
           <p className="nx-eyebrow mb-6">{t("The journal behind your edge")}</p>
@@ -42,8 +42,8 @@ export default function AuthLayout({ children }) {
         </div>
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
           <span>Nexora Analytics</span>
-          <Link to="/" className="flex items-center gap-1 hover:text-primary">{t("Explore the platform")}<ArrowUpRight className="size-3" />
-          </Link>
+          <LandingLink className="flex items-center gap-1 hover:text-primary">{t("Explore the platform")}<ArrowUpRight className="size-3" />
+          </LandingLink>
         </div>
       </aside>
       <main className="nx-auth-content relative !pt-24">
@@ -52,10 +52,10 @@ export default function AuthLayout({ children }) {
           <LanguageSelector />
         </div>
         <div className="nx-auth-form-surface w-full max-w-[400px]">
-          <Link to="/" className="mb-10 flex items-center justify-center gap-2 md:hidden">
+          <LandingLink className="mb-10 flex items-center justify-center gap-2 md:hidden">
             <img src="/nexora.png" alt="" className="size-9 rounded-lg" />
             <span className="text-xl font-semibold tracking-tight">nexora.</span>
-          </Link>
+          </LandingLink>
           {children}
         </div>
       </main>

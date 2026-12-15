@@ -2,6 +2,7 @@ import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import LandingLink from "@/components/landing/LandingLink";
 
 export default function NotFound() {
   useLanguage();
@@ -27,7 +28,7 @@ export default function NotFound() {
           <Link to="/dashboard">{t("Go to Dashboard")}</Link>
         </Button>
         <Button variant="outline" asChild>
-          <Link to="/">{t("Home")}</Link>
+          <LandingLink>{t("Home")}</LandingLink>
         </Button>
       </div>
     </div>

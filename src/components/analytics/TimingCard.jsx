@@ -1,3 +1,4 @@
+import {chartHeatmapTone} from "@/components/charts/chartTheme";
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useState } from "react";
@@ -15,7 +16,7 @@ function Cell({bucket,metric,scales,title,onHover,total=false}) {
   const tone = metric === "trades" ? heatmapTone(0,scales.count,bucket.count,"trades") : metric === "winRate" ? heatmapTone(bucket.winRate-50,50,bucket.count) : heatmapTone(bucket.totalR,scales.net,bucket.count);
   const text = !bucket.count ? "" : metric === "trades" ? bucket.count : metric === "winRate" ? formatPercent(bucket.winRate) : formatValue(bucket.totalR,"R");
   return <button type="button" aria-label={`${title}: ${bucket.count ? `${bucket.count} trades, ${formatValue(bucket.totalR,"R")}, win ${formatPercent(bucket.winRate)}` : "no trades"}`}
-    className="relative h-[28px] min-w-0 rounded-[4px] text-[11px] outline-none" style={{backgroundColor:tone.background,color:tone.color}}
+    className="relative h-[28px] min-w-0 rounded-[4px] text-[11px] outline-none" style={{...chartHeatmapTone(tone, metric === "trades" ? "ink-muted" : (metric === "winRate" ? bucket.winRate-50 : bucket.totalR) < 0 ? "loss" : "profit")}}
     onPointerEnter={()=>onHover({bucket,title})} onPointerLeave={()=>onHover(null)} onFocus={()=>onHover({bucket,title})} onBlur={()=>onHover(null)} onPointerDown={()=>onHover({bucket,title})}>
     {total ? text : <span className="sr-only">{t(text)}</span>}
   </button>;
@@ -32,7 +33,7 @@ export default function TimingCard({analytics}) {
   const hourScales = scale(byHour);
   const dayScales = scale(byDay);
   const total = {count:summary.closedCount,totalR:summary.totalR,winRate:summary.winRate};
-  const readout = hover ? `${hover.title} \u00b7 ${hover.bucket.count ? `${hover.bucket.count} trades \u00b7 ${formatValue(hover.bucket.totalR,"R")} \u00b7 win ${formatPercent(hover.bucket.winRate)}` : "no trades"}` : "Hover to inspect entry times";
+  const readout = hover ? `${hover.title} \u00b7 ${hover.bucket.count ? `${hover.bucket.count} trades \u00b7 ${formatValue(hover.bucket.totalR,"R")} \u00b7 win ${formatPercent(hover.bucket.winRate)}` : "no trades"}` : "Tap a cell to inspect entry times";
   return <AnalyticsCard>
     <CardHeading title={t("Day and hour heatmap")} detail={t("Find the entry times that work best for you.")} action={<SegmentedControl label={t("Day and hour metric")} options={OPTIONS} value={metric} onChange={setMetric}/>}/>
     <p className="px-5 pt-3 min-[900px]:px-6 text-[11px] text-ink-muted">{timezone} {"\u00b7"}{" " + t("Sessions as of") + " "}{formatDateLabel(reference,"MMM d, yyyy")}</p>

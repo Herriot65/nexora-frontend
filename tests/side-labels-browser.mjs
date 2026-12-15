@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import { chromium } from "./support/browser.mjs";
+const server=await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('true')},server:{host:'127.0.0.1',port:4243,strictPort:true}});await server.listen();let browser;
+try{
+ browser=await chromium.launch({headless:true});
+ for(const width of [320,390,1280]){
+  const page=await browser.newPage({viewport:{width,height:844}}),errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:4243/tests/trade-form.html');
+  const side=page.getByRole('combobox',{name:'Side',exact:true,includeHidden:true});await side.click();const panel=page.getByRole('dialog',{name:'Side options',exact:true});
+  async function start(value){await panel.getByRole('combobox',{name:'Search Side',exact:true}).fill(value);await panel.getByRole('button',{name:`Create “${value}”`,exact:true}).click();return page.getByRole('dialog',{name:`Create ${value}`,exact:true});}
+  let dialog=await start('CANCELLED');await dialog.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(await panel.getByRole('option',{name:'CANCELLED',exact:true}).count(),0);
+  dialog=await start('BUY LIMIT');assert.equal(await dialog.getByRole('button',{name:'BUY',exact:true}).getAttribute('aria-pressed'),'true');await dialog.getByRole('button',{name:'Create label',exact:true}).click();await panel.getByRole('button',{name:'Actions for BUY LIMIT',exact:true}).waitFor();assert.equal(await side.getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.match(await side.innerText(),/BUY LIMIT/);
+  await side.click();dialog=await start('CUSTOM SHORT');await dialog.getByRole('button',{name:'SELL',exact:true}).click();await dialog.getByRole('button',{name:'Create label',exact:true}).click();await panel.getByRole('button',{name:'Actions for CUSTOM SHORT',exact:true}).waitFor();
+  await panel.getByRole('combobox',{name:'Search Side',exact:true}).fill('');await panel.getByRole('button',{name:'Actions for CUSTOM SHORT',exact:true}).click();await panel.getByRole('textbox',{name:'Option name',exact:true}).fill('SELL LIMIT');await panel.getByRole('radio',{name:'Purple',exact:true}).click();await panel.getByRole('button',{name:'Save',exact:true}).click();await panel.getByRole('option',{name:'SELL LIMIT',exact:true}).click();
+  await page.getByRole('combobox',{name:'Asset',exact:true}).click();await page.getByRole('option',{name:'EURUSD',exact:true}).click();await page.getByRole('button',{name:'Entry date/time',exact:true}).click();const calendar=page.locator('.trade-date-popover');await calendar.getByRole('button',{name:'Now',exact:true}).click();
+  assert.equal(await calendar.getByText('Africa/Tunis',{exact:true}).count(),0);assert.equal(await calendar.getByText(/Times are shown/).count(),0);
+  if(width<640){assert.equal(await calendar.getByText('Entry date/time',{exact:true}).count(),1);const done=await calendar.getByRole('button',{name:'Done',exact:true}).boundingBox();assert.ok(done.y+done.height<=844);assert.equal(await side.locator('svg').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).display==='none')),true);}
+  if(width===390)await page.screenshot({path:'/workspace/scratch/mobile-entry-preview/simple-calendar.png'});
+  await calendar.getByRole('button',{name:'Done',exact:true}).click();await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});
+  const saved=JSON.parse(await page.getByTestId('saved-trade').innerText());assert.equal(saved.side,'SELL');const definitions=await page.evaluate(()=>JSON.parse(localStorage.getItem('journal_custom_fields_1')));const buy=definitions.find(field=>field.label==='BUY side labels'),sell=definitions.find(field=>field.label==='SELL side labels');assert.ok(buy.options.includes('BUY LIMIT'));assert.equal(saved.custom_fields[String(sell.id)],'SELL LIMIT');assert.equal(saved.custom_fields[String(buy.id)],'');
+  await page.getByRole('button',{name:'Edit saved trade',exact:true}).click();await side.waitFor();assert.match(await side.innerText(),/SELL LIMIT/);assert.equal(await page.getByRole('button',{name:'Property settings for BUY side labels',exact:true}).count(),0);
+  await side.click();await panel.getByRole('option',{name:'BUY LIMIT',exact:true}).click();await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});const changed=JSON.parse(await page.getByTestId('saved-trade').innerText());assert.equal(changed.side,'BUY');assert.equal(changed.custom_fields[String(buy.id)],'BUY LIMIT');assert.equal(changed.custom_fields[String(sell.id)],'');
+  assert.deepEqual(errors,[]);await page.close();
+ }
+ console.log('PASS: create/cancel side labels, BUY/SELL mapping, rename/color, save/reopen, independent per-trade labels, compact calendar and hidden mobile arrows at 320/390/1280px.');
+}finally{await browser?.close();await server.close();}
