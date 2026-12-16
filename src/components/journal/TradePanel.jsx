@@ -696,22 +696,22 @@ export default function TradePanel({
           >
             <span className="absolute inset-y-0 left-0.5 w-px bg-zinc-800 transition-colors group-hover:bg-zinc-500" />
           </div>
-          <SheetHeader>
+          <SheetHeader className="[&>div]:min-w-0">
             <div className="flex items-center justify-between gap-3">
-              <SheetTitle>
+              <SheetTitle className="min-w-0 truncate">
                 {isEdit
                   ? (trade?.asset ? <AssetLabel asset={trade.asset} /> : t("Edit Trade"))
                   : t("New Trade")}
               </SheetTitle>
+              <span role="status" aria-live="polite" className="max-w-1/2 shrink-0 truncate text-right text-xs text-muted-foreground">
+                {['saved','restored'].includes(draft.status) ? t('Draft saved') : ''}
+              </span>
             </div>
             <SheetDescription className="sr-only">
               {isEdit ? t("Edit trade details") : t("Log a new trade")}
             </SheetDescription>
           </SheetHeader>
 
-          {['saved','restored'].includes(draft.status)&&<div className="flex shrink-0 items-center border-b border-border px-6 py-2 text-xs text-muted-foreground">
-            {['saved','restored'].includes(draft.status)&&<span role="status" aria-live="polite">{t('Draft saved')}</span>}
-          </div>}
           {draft.cloudStatus==='conflict'&&<div className="flex shrink-0 flex-wrap gap-2 border-b border-border px-6 py-2 text-xs text-muted-foreground"><span className="sr-only">{t('Draft changed on another device')}</span><button type="button" disabled={isSubmitting} onClick={draft.loadCloud} className="min-h-9 rounded border border-border px-2">{t('Load cloud draft')}</button><button type="button" disabled={isSubmitting} onClick={draft.keepLocal} className="min-h-9 rounded border border-border px-2">{t('Keep this draft')}</button></div>}
           {configurationNotification}
           <SheetBody className={`trade-panel-body${flatEntry ? " trade-panel-flat" : ""}`}>
