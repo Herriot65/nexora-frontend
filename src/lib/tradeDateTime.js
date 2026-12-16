@@ -33,3 +33,11 @@ export function changeTradeTime(value, kind, next) {
   parts[kind === "hour" ? 0 : 1] = next;
   return `${value?.split("T")[0] || new Date().toISOString().slice(0,10)}T${parts.join(":")}`;
 }
+
+// Apply one complete clock edit without losing the stored date or sub-minute precision.
+export function changeTradeClock(value, clock, timezone = "UTC", now = new Date().toISOString()) {
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(clock)) return value || "";
+  const date = value?.split("T")[0] || toTradeDateTimeInput(now, timezone).split("T")[0];
+  const seconds = value?.split("T")[1]?.split(":")[2] || "00";
+  return `${date}T${clock}:${seconds}`;
+}

@@ -8,7 +8,7 @@ import api from "../src/api/axios";
 import "../src/index.css";
 import { JournalContext } from "../src/journals/JournalContext";
 import { setUserTimezone } from "../src/lib/timezone";
-setUserTimezone("UTC");
+setUserTimezone(new URLSearchParams(location.search).get("tz") || "UTC");
 const catalog = {
   loading: false,
   assets: ["EURUSD", "GBPUSD"],

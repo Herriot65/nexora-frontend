@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { customFieldOptions } from "../src/lib/tradeCustomFields.js";
 import { tradeSchema } from "../src/schemas/tradeSchema.js";
-import { parseTradeDateTime, toTradeDateTimeInput, fromTradeDateTimeInput, changeTradeDate, changeTradeTime } from "../src/lib/tradeDateTime.js";
+import { parseTradeDateTime, toTradeDateTimeInput, fromTradeDateTimeInput, changeTradeDate, changeTradeTime, changeTradeClock } from "../src/lib/tradeDateTime.js";
 const valid = {asset:"EURUSD",side:"BUY",entry_datetime:"2026-11-03T10:00:00.123",exit_datetime:"",emotions:["Calm"],mistakes:[],reference_timeframe:"H4"};
 
 test("timezone conversion preserves instants across midnight, fractional offsets and DST",()=>{
@@ -50,4 +50,11 @@ test("custom values preserve zero, false and null while rejecting nested or non-
  assert.equal(tradeSchema.safeParse({...valid,custom_fields:{"1":Infinity}}).success,false);
  assert.equal(tradeSchema.safeParse({...valid,custom_fields:{"1":{nested:true}}}).success,false);
  assert.deepEqual(customFieldOptions("Trending, Ranging\nTrending\n Volatile "),["Trending","Ranging","Volatile"]);
+});
+
+test("clock edits retain precision and use the local calendar day for empty dates",()=>{
+ assert.equal(changeTradeClock("2026-11-03T10:45:32.123","08:15","Africa/Tunis"),"2026-11-03T08:15:32.123");
+ assert.equal(changeTradeClock("","08:15","Pacific/Kiritimati","2026-12-31T10:30:00Z"),"2027-01-01T08:15:00");
+ assert.equal(changeTradeClock("","00:00","Pacific/Honolulu","2027-01-01T05:00:00Z"),"2026-12-31T00:00:00");
+ for(const invalid of ["24:00","12:60","9:00",""])assert.equal(changeTradeClock("2026-11-03T10:45:32.123",invalid),"2026-11-03T10:45:32.123");
 });
