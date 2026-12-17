@@ -13,7 +13,6 @@ import {
   Settings,
   Sparkles,
   X,
-  ChevronDown,
 } from "lucide-react";
 import { useJournal } from "@/journals/useJournal";
 import { useAuth } from "@/auth/useAuth";
@@ -172,24 +171,18 @@ export default function AppShell({ children }) {
             </Link>
           </Hint>)}
         </nav>
-        <div className={`flex shrink-0 items-center gap-1 border-t border-border/60 p-3 ${compact ? "flex-col" : ""}`}>
+        <div className="flex shrink-0 items-center border-t border-border/60 p-3">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   aria-label={t("Account menu")}
-                  className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring ${compact ? "justify-center" : ""}`}
+                  className="flex size-10 items-center justify-center rounded-lg outline-none transition-colors hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="flex size-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-[11px] font-medium uppercase text-primary">
-                    {initials}
-                  </span>
-                  {!compact && <span className="min-w-0 flex-1 truncate text-[12px] text-foreground">
-                    {name}
-                  </span>}
-                  {!compact && <ChevronDown className="size-3 shrink-0 rotate-180 text-muted-foreground" />}
+                  <span className="text-[12px] font-medium uppercase text-primary">{initials}</span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" sideOffset={12} collisionPadding={12} className="w-60">
+              <DropdownMenuContent side="top" align="start" sideOffset={12} collisionPadding={12} className="w-64 rounded-xl p-2">
                 <DropdownMenuLabel className="font-normal">
                   <p className="text-[13px] font-medium">{name}</p>
                   <p className="mt-1 truncate text-[11px] text-muted-foreground">{user?.email}</p>
@@ -197,23 +190,16 @@ export default function AppShell({ children }) {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate(scopeHref("/settings", journalScope, location.search))}>
                   <Settings className="size-4" />{t("Personal settings")}</DropdownMenuItem>
+                {!mobile && <DropdownMenuItem onClick={toggleCollapsed}>
+                  {compact ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
+                  {t(compact ? "Expand sidebar" : "Collapse sidebar")}
+                </DropdownMenuItem>}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout}>
                   <LogOut className="size-4" />{t("Sign out")}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          <Hint label={compact ? "Expand sidebar" : "Collapse sidebar"}>
-            <button
-              type="button"
-              onClick={toggleCollapsed}
-              aria-label={compact ? t("Expand sidebar") : t("Collapse sidebar")}
-              aria-expanded={!compact}
-              aria-controls="app-navigation"
-              className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
-            >
-              {compact ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
-            </button>
-          </Hint>
+
         </div>
       </aside>
       <div className="nx-shell-body" inert={mobile && mobileOpen ? true : undefined}>

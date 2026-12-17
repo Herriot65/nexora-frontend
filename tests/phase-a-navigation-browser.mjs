@@ -112,11 +112,12 @@ try {
  assert.equal(await page.locator('header').getByRole('button',{name:'Account menu',exact:true}).count(),0);
  const profile=sidebar.getByRole('button',{name:'Account menu',exact:true});
  const profileBox=await profile.boundingBox();assert.ok(profileBox.y>900,'Profile stays in the sidebar footer');
- await sidebar.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
+ assert.equal(await sidebar.getByRole('button',{name:'Collapse sidebar',exact:true}).count(),0);
+ await profile.click();await page.getByRole('menuitem',{name:'Collapse sidebar',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.nx-shell').dataset.collapsed==='true');
  await profile.click();await page.getByRole('menuitem',{name:'Personal settings',exact:true}).click();await heading('Personal settings');
  await capture({path:'artifacts/checkpoint-2/profile-collapsed-desktop.png',fullPage:true});
- await sidebar.getByRole('button',{name:'Expand sidebar',exact:true}).click();
+ await profile.click();await page.getByRole('menuitem',{name:'Expand sidebar',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.nx-shell').dataset.collapsed==='false');
  await capture({path:'artifacts/checkpoint-2/profile-expanded-desktop.png',fullPage:true});
  await main.getByLabel('Timezone',{exact:true}).waitFor();await main.getByLabel('AI provider',{exact:true}).waitFor();
@@ -136,6 +137,8 @@ try {
  await page.getByRole('button',{name:'Open navigation',exact:true}).click();
  await sidebar.getByRole('button',{name:'Account menu',exact:true}).click();
  await page.getByRole('menuitem',{name:'Personal settings',exact:true}).waitFor();
+ assert.equal(await page.getByRole('menuitem',{name:'Collapse sidebar',exact:true}).count(),0);
+ await capture({path:'artifacts/checkpoint-2/profile-mobile-menu.png',fullPage:true});
  await page.keyboard.press('Escape');
  await capture({path:'artifacts/checkpoint-2/profile-mobile.png',fullPage:true});
  assert.equal(await page.getByRole('navigation',{name:'Main sections',exact:true}).getByRole('link').count(),4);
