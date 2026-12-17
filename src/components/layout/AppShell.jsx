@@ -3,8 +3,7 @@ import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  ChevronsLeft,
-  ChevronsRight,
+  PanelLeft,
   LayoutDashboard,
   ArrowLeftRight,
   ChartNoAxesCombined,
@@ -139,7 +138,7 @@ export default function AppShell({ children }) {
             <button type="button" onClick={toggleCollapsed} aria-label={t("Expand sidebar")} aria-expanded={false} aria-controls="app-navigation"
               className="group relative flex size-8 shrink-0 items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <img src="/nexora.png" alt="" className="size-8 rounded-lg transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0" />
-              <ChevronsRight className="absolute size-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+              <PanelLeft className="absolute size-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
             </button>
           ) : <Link
             to="/dashboard"
@@ -159,7 +158,7 @@ export default function AppShell({ children }) {
           </Link>}
           {!compact && <Button type="button" variant="ghost" size="icon-xs" className="hidden shrink-0 md:inline-flex"
             onClick={toggleCollapsed} aria-label={t("Collapse sidebar")} aria-expanded={true} aria-controls="app-navigation">
-            <ChevronsLeft />
+            <PanelLeft />
           </Button>}
           <Button
             variant="ghost"
