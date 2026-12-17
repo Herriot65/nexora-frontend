@@ -11,7 +11,7 @@ import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
 const RING_RADIUS = 50;
 const RING_STROKE = 6;
 
-function Donut({ values, colors, centerValue, centerLabel, labels, hovered, onHover }) {
+function Donut({ values, colors, centerValue, centerLabel, labels, valueLabels = values, hovered, onHover }) {
   useLanguage();
   const circumference = 2 * Math.PI * RING_RADIUS;
   const segments = buildDonutSegments(values);
@@ -32,7 +32,7 @@ function Donut({ values, colors, centerValue, centerLabel, labels, hovered, onHo
           stroke="var(--surface-raised)"
           strokeWidth={RING_STROKE}
         />
-        {segments.map((segment, index) => (
+        {segments.map((segment, index) => segment.length > 0 && (
           <circle
             key={`${colors[index]}-${segment.start}`}
             cx="62"
@@ -48,7 +48,7 @@ function Donut({ values, colors, centerValue, centerLabel, labels, hovered, onHo
             opacity={hovered === null || hovered === index ? 1 : 0.25}
             tabIndex={0}
             role="button"
-            aria-label={`${labels[index]}: ${formatPercent(segment.ratio * 100)}`}
+            aria-label={`${labels[index]}: ${valueLabels[index]}`}
             onFocus={() => onHover(index)}
             onBlur={() => onHover(null)}
             onPointerDown={() => onHover(index)}
@@ -59,7 +59,7 @@ function Donut({ values, colors, centerValue, centerLabel, labels, hovered, onHo
       </svg>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-[20px] font-medium leading-6 tabular-nums text-ink">
-          {hovered === null ? centerValue : formatPercent(segments[hovered]?.ratio * 100)}
+          {hovered === null ? centerValue : valueLabels[hovered]}
         </span>
         <span className="mt-0.5 text-[11px] leading-4 text-ink-muted">
           {hovered === null ? centerLabel : labels[hovered]}
@@ -69,20 +69,21 @@ function Donut({ values, colors, centerValue, centerLabel, labels, hovered, onHo
   );
 }
 
-function LegendRow({ color, label, value, detail, hovered, onHover, index }) {
+function LegendRow({ color, label, value, hovered, onHover, index, interactive = true }) {
   useLanguage();
   return (
     <div
       className={cn(
         "grid cursor-default items-center gap-x-1.5 rounded-md px-1.5 py-2 text-[12px] leading-5 transition-colors",
+        !interactive && "opacity-50",
         hovered === index && "bg-surface-raised",
       )}
-      style={{ gridTemplateColumns: "8px minmax(0,1fr) auto 42px" }}
-      tabIndex={0}
-      onFocus={() => onHover(index)}
+      style={{ gridTemplateColumns: "8px minmax(0,1fr) auto" }}
+      tabIndex={interactive ? 0 : undefined}
+      onFocus={() => interactive && onHover(index)}
       onBlur={() => onHover(null)}
-      onPointerDown={() => onHover(index)}
-      onMouseEnter={() => onHover(index)}
+      onPointerDown={() => interactive && onHover(index)}
+      onMouseEnter={() => interactive && onHover(index)}
       onMouseLeave={() => onHover(null)}
     >
       <span className="size-2 rounded-[2px]" style={{ backgroundColor: color }} />
@@ -90,12 +91,11 @@ function LegendRow({ color, label, value, detail, hovered, onHover, index }) {
       <span className="whitespace-nowrap font-medium text-right tabular-nums text-ink">
         {value}
       </span>
-      <span className="whitespace-nowrap text-right tabular-nums text-ink-muted">{t(detail)}</span>
     </div>
   );
 }
 
-function DonutCard({ title, children, footnote, action }) {
+function DonutCard({ title, children, action }) {
   useLanguage();
   return (
     <AnalyticsCard className="analytics-outcome">
@@ -103,11 +103,7 @@ function DonutCard({ title, children, footnote, action }) {
       <div className="analytics-donut-layout flex flex-col items-center gap-3 px-4 pb-4 pt-3">
         {children}
       </div>
-      {footnote && (
-        <p className="px-5 pb-5 min-[900px]:px-6 text-[12px] leading-4 text-ink-muted">
-          {footnote}
-        </p>
-      )}
+
     </AnalyticsCard>
   );
 }
@@ -117,25 +113,27 @@ export default function DonutSection({ analytics }) {
   const { summary, unit } = analytics;
   const [outcomeHover, setOutcomeHover] = useState(null);
   const [profitHover, setProfitHover] = useState(null);
-  const total = Math.max(1, summary.closedCount);
+  const [includeBreakEven,setIncludeBreakEven]=useState(false);
+  const winRate=includeBreakEven ? (summary.closedCount ? formatPercent(summary.winRate) : "—") : (summary.decidedCount ? formatPercent(summary.decidedWinRate) : "—");
   const payoff = formatRatio(summary.payoff);
 
   return (
     <div className="analytics-outcomes-grid grid grid-cols-1 items-stretch gap-5">
       <DonutCard
         title={t("Win / loss")}
-        footnote={
-          summary.decidedCount > 0
-            ? `${formatPercent(summary.decidedWinRate)} excluding break-even`
-            : null
-        }
+        action={<button type="button" aria-label={t("Include break-even in win rate")} aria-pressed={includeBreakEven}
+          onClick={()=>{setIncludeBreakEven(value=>!value);setOutcomeHover(null);}}
+          className={cn("rounded-md border px-2 py-1 text-[11px] leading-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",includeBreakEven?"border-primary/30 bg-primary/10 text-primary":"border-hairline text-ink-muted hover:bg-surface-raised")}>
+          {t("Include BE")}
+        </button>}
       >
         <Donut
-          values={[summary.wins, summary.losses, summary.breakEven]}
+          values={[summary.wins, summary.losses, includeBreakEven ? summary.breakEven : 0]}
+          valueLabels={[summary.wins, summary.losses, summary.breakEven]}
           colors={["var(--profit)", "var(--loss)", "var(--chart-neutral)"]}
-          centerValue={formatPercent(summary.winRate)}
-          labels={["Wins", "Losses", "Break-even"]}
-          centerLabel="Win rate"
+          centerValue={winRate}
+          labels={[t("Wins"), t("Losses"), t("Break-even")]}
+          centerLabel={t("Win rate")}
           hovered={outcomeHover}
           onHover={setOutcomeHover}
         />
@@ -144,7 +142,6 @@ export default function DonutSection({ analytics }) {
             color="var(--profit)"
             label={t("Wins")}
             value={summary.wins}
-            detail={formatPercent((summary.wins / total) * 100)}
             hovered={outcomeHover}
             onHover={setOutcomeHover}
             index={0}
@@ -153,7 +150,6 @@ export default function DonutSection({ analytics }) {
             color="var(--loss)"
             label={t("Losses")}
             value={summary.losses}
-            detail={formatPercent((summary.losses / total) * 100)}
             hovered={outcomeHover}
             onHover={setOutcomeHover}
             index={1}
@@ -162,10 +158,10 @@ export default function DonutSection({ analytics }) {
             color="var(--chart-neutral)"
             label={t("Break-even")}
             value={summary.breakEven}
-            detail={formatPercent((summary.breakEven / total) * 100)}
             hovered={outcomeHover}
             onHover={setOutcomeHover}
             index={2}
+            interactive={includeBreakEven}
           />
         </div>
       </DonutCard>
@@ -173,6 +169,7 @@ export default function DonutSection({ analytics }) {
       <DonutCard title={t("Avg win / loss")} action={<InfoTip label="Payoff ratio" text="Shows how your average win compares with your average loss." />}>
         <Donut
           values={[summary.avgWin, Math.abs(summary.avgLoss)]}
+          valueLabels={[formatValue(summary.avgWin,unit),formatValue(summary.avgLoss,unit)]}
           colors={["var(--profit)", "var(--loss)"]}
           centerValue={payoff}
           labels={[t("Avg win"), t("Avg loss")]}
@@ -186,10 +183,6 @@ export default function DonutSection({ analytics }) {
               color="var(--profit)"
               label={t("Avg win")}
               value={formatValue(summary.avgWin, unit)}
-              detail={formatPercent(
-                (summary.avgWin / (summary.avgWin + Math.abs(summary.avgLoss) || 1)) *
-                  100,
-              )}
               hovered={profitHover}
               onHover={setProfitHover}
               index={0}
@@ -198,11 +191,6 @@ export default function DonutSection({ analytics }) {
               color="var(--loss)"
               label={t("Avg loss")}
               value={formatValue(summary.avgLoss, unit)}
-              detail={formatPercent(
-                (Math.abs(summary.avgLoss) /
-                  (summary.avgWin + Math.abs(summary.avgLoss) || 1)) *
-                  100,
-              )}
               hovered={profitHover}
               onHover={setProfitHover}
               index={1}

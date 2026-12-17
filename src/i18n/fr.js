@@ -504,6 +504,8 @@ export default {
   "Trade status": "Statut du trade",
   "All statuses": "Tous les statuts",
   "Avg win / loss": "Gain / perte moyens",
+  "Include BE": "Inclure BE",
+  "Include break-even in win rate": "Inclure les trades à l’équilibre dans le taux de réussite",
   "Open": "Ouvert",
   "Still open": "Toujours ouvert",
   "Win": "Gain",

@@ -50,6 +50,9 @@ if (new URLSearchParams(location.search).has("calendar")) {
     entry_datetime:`2026-12-${day}T10:00:00Z`,exit_datetime:`2026-12-${day}T11:00:00Z`,
   }));
 }
+// Win-rate denominator and zero-data cases for the BE toggle.
+const outcomeMode=new URLSearchParams(location.search).get('outcomes');
+if(outcomeMode) rows=({mixed:[2,-1,0],be:[0,0],nobe:[2,-1],open:[3]}[outcomeMode]??[]).map((r,i)=>({id:i+1,pnl_r:r,risk_percent:1,asset:'EURUSD',entry_datetime:`2026-01-0${i+1}T10:00:00Z`,exit_datetime:outcomeMode==='open'?null:`2026-01-0${i+1}T11:00:00Z`}));
 api.defaults.adapter = async (config) => {
   const detailId = config.url.match(/\/trades\/(\d+)\/$/)?.[1];
   return {
