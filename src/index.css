@@ -667,3 +667,15 @@ button:disabled[class], input:disabled[class], select:disabled[class], textarea:
 .nx-nav-item[aria-disabled="true"] { opacity: .45; cursor: default; }
 .nx-tabs[hidden], .nx-page [hidden] { display: none !important; }
 .nx-shell[data-collapsed="true"] .nx-sidebar > div:first-child { padding-inline: 20px; }
+
+/* iOS Safari zooms focused controls below 16px and retains that zoom on blur.
+   Keep editable text readable on touch devices without limiting pinch-to-zoom. */
+@media (pointer: coarse), (max-width: 639px) {
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable="false"]) {
+    /* Override compact utility classes and the trade property's 14px rule. */
+    font-size: 16px !important;
+  }
+}
