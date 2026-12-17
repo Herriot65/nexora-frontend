@@ -14,9 +14,6 @@
   .analytics-page .analytics-outcomes-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .analytics-page .analytics-stats-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
   .analytics-page .analytics-stats-skeleton {
     height: 74px;
   }

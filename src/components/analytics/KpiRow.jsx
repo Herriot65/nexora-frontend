@@ -13,8 +13,8 @@ function valueTone(value) {
 const DEFINITIONS = {
   "Avg win": "The average profit across your winning trades.",
   "Avg loss": "The average loss across your losing trades.",
-  "Win streak": "The most winning trades you had in a row.",
-  "Loss streak": "The most losing trades you had in a row.",
+  "Longest win streak": "The most winning trades you had in a row.",
+  "Longest loss streak": "The most losing trades you had in a row.",
   "Net result": "Your total result from completed trades in the current view.",
   "Closed trades": "The number of trades completed in this period.",
   "Win rate": "The share of completed trades that were profitable.",
@@ -99,25 +99,13 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
 
   const strip = [
     {
-      label: "Avg win",
-      value: formatValue(summary?.avgWin, unit),
-      detail: "",
-      tone: "text-profit",
-    },
-    {
-      label: "Avg loss",
-      value: formatValue(summary?.avgLoss, unit),
-      detail: "",
-      tone: "text-loss",
-    },
-    {
-      label: "Win streak",
+      label: "Longest win streak",
       value: String(summary?.maxWinStreak ?? 0),
       detail: "",
       tone: "text-ink",
     },
     {
-      label: "Loss streak",
+      label: "Longest loss streak",
       value: String(summary?.maxLossStreak ?? 0),
       detail: "",
       tone: "text-ink",

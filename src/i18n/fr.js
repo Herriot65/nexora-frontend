@@ -743,6 +743,8 @@ export default {
   "Max Win Streak": "Série gagnante maximale",
   "Max Loss Streak": "Série perdante maximale",
   "Win streak": "Série gagnante",
+  "Longest win streak": "Plus longue série gagnante",
+  "Longest loss streak": "Plus longue série perdante",
   "Loss streak": "Série perdante",
   "Wins": "Gains",
   "Losses": "Pertes",
