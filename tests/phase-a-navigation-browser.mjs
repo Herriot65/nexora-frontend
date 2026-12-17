@@ -58,7 +58,8 @@ try {
  await selector().click();
  assert.deepEqual(await page.getByRole('menuitem').allTextContents(),['All journals','Live Journal','Research','New journal','Manage journals']);
  await page.getByRole('menuitem',{name:'Live Journal',exact:true}).click();await main.getByText('No data yet',{exact:true}).waitFor();
- assert.ok(page.url().includes('/dashboard?journal=1'));
+ assert.ok(page.url().includes('/dashboard?journal=1'));assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);
+ await nav('Analytics');assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);
  await nav('Trades');assert.ok(page.url().includes('journal=1'));assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
  await choose('Research');assert.ok(page.url().includes('/trades?journal=2'));
  await page.reload();await heading('Trades');assert.ok((await selector().innerText()).includes('Research'));
@@ -112,12 +113,14 @@ try {
  assert.equal(await page.locator('header').getByRole('button',{name:'Account menu',exact:true}).count(),0);
  const profile=sidebar.getByRole('button',{name:'Account menu',exact:true});
  const profileBox=await profile.boundingBox();assert.ok(profileBox.y>900,'Profile stays in the sidebar footer');
- assert.equal(await sidebar.getByRole('button',{name:'Collapse sidebar',exact:true}).count(),0);
- await profile.click();await page.getByRole('menuitem',{name:'Collapse sidebar',exact:true}).click();
+ assert.match(await profile.innerText(),/Alex/);
+ await sidebar.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.nx-shell').dataset.collapsed==='true');
  await profile.click();await page.getByRole('menuitem',{name:'Personal settings',exact:true}).click();await heading('Personal settings');
  await capture({path:'artifacts/checkpoint-2/profile-collapsed-desktop.png',fullPage:true});
- await profile.click();await page.getByRole('menuitem',{name:'Expand sidebar',exact:true}).click();
+ const expand=sidebar.getByRole('button',{name:'Expand sidebar',exact:true});
+ await page.mouse.move(800,500);await expand.hover();await page.waitForFunction(()=>getComputedStyle(document.querySelector('button[aria-label="Expand sidebar"] svg')).opacity==='1');
+ await expand.click();
  await page.waitForFunction(()=>document.querySelector('.nx-shell').dataset.collapsed==='false');
  await capture({path:'artifacts/checkpoint-2/profile-expanded-desktop.png',fullPage:true});
  await main.getByLabel('Timezone',{exact:true}).waitFor();await main.getByLabel('AI provider',{exact:true}).waitFor();

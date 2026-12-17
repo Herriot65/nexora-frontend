@@ -112,9 +112,9 @@ try{
  await page.waitForURL(/journal\/2\?tab=breakdown/);
  assert.match(page.url(),/journal\/2\?tab=breakdown/,'Switching account preserves section');
  await page.reload();await main.getByRole('button',{name:'Breakdown',exact:true}).waitFor();assert.match(page.url(),/journal\/2\?tab=breakdown/);
- await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'Collapse sidebar',exact:true}).click();
+ await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
  await page.locator('.nx-shell[data-collapsed="true"]').waitFor();await page.locator('#app-navigation').getByRole('link',{name:'Overview',exact:true}).click();await main.getByText('Trade status',{exact:true}).waitFor();
- await capture('collapsed-desktop');await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'Expand sidebar',exact:true}).click();
+ await capture('collapsed-desktop');await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
  await context.close();
  // Mobile drawer, all destinations, and layouts at narrow widths.
  const mobile=await contextFor({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),touch=await mobile.newPage();

@@ -55,7 +55,7 @@ function JournalPage({ section }) {
   }
   return <AppShell>
     <div className="nx-page-header">
-      <div><h1 className="nx-page-title">{t(title)}</h1>{section !== "trades" && <p className="nx-subtitle">{journal?.name ?? t("All journals")}</p>}</div>
+      <div><h1 className="nx-page-title">{t(title)}</h1>{section === "settings" && <p className="nx-subtitle">{journal?.name ?? t("All journals")}</p>}</div>
       {available && section !== "settings" && <Button asChild variant="outline"><Link to={href(`/journals/${journal.id}/settings`)} aria-label={t("Journal settings")}><Settings2 className="size-4" /><span className="hidden sm:inline">{t("Journal settings")}</span></Link></Button>}
     </div>
     {loading ? <p role="status">{t("Loading…")}</p> : error ? <p role="alert">{t(error)}</p> : !available ? <section className="nx-surface space-y-4 p-6">
