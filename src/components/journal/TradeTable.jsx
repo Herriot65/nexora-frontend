@@ -8,7 +8,8 @@ import { tradeAmount, riskDisplayAmount, formatValue } from "@/lib/analytics";
 import { zonedDate } from "@/lib/timezone";
 import { useAuth } from "@/auth/useAuth";
 import AssetLabel from "./AssetLabel";
-import { useEntryFieldPreferences } from "@/hooks/useEntryFieldPreferences";
+import { fields as ENTRY_FIELDS, useEntryFieldPreferences } from "@/hooks/useEntryFieldPreferences";
+import { useDropdownOrder } from "@/hooks/useDropdownOrder";
 import { useOptionAppearance } from "@/hooks/useOptionAppearance";
 import { useTradeCustomFields } from "@/hooks/useTradeCustomFields";
 import { isExitReasonField, sideFieldDirection } from "@/lib/tradeCustomFields";
@@ -16,20 +17,9 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 
 // ─── Column definitions ───────────────────────────────────────────────────────
 
-const COLUMNS = [
-  { id: "asset", label: "Asset", sortKey: "asset" },
-  { id: "entryDate", field: "entry_datetime", label: "Entry date/time", sortKey: "date" },
-  { id: "exitDate", field: "exit_datetime", label: "Exit date/time", sortKey: null },
-  { id: "side", label: "Side", sortKey: null },
-  { id: "oppTf", field: "opportunity_timeframe", label: "Opportunity TF", sortKey: null },
-  { id: "entryTf", field: "entry_timeframe", label: "Entry TF", sortKey: null },
-  { id: "trend", field: "trend_direction", label: "Trend", sortKey: null },
-  { id: "riskPercent", field: "risk_percent", label: "Risk", sortKey: null },
-  { id: "pnl", field: "pnl_r", label: "PnL", sortKey: "r" },
-  { id: "status", label: "Status", sortKey: null },
-  { id: "commission", label: "Commission", sortKey: null },
-  { id: "swap", label: "Swap", sortKey: null },
-];
+// Stable IDs preserve existing visibility choices while the dialog registry supplies fields.
+const COLUMN_IDS = {entry_datetime:"entryDate",exit_datetime:"exitDate",opportunity_timeframe:"oppTf",entry_timeframe:"entryTf",trend_direction:"trend",risk_percent:"riskPercent",pnl_r:"pnl"};
+const SORT_KEYS = {asset:"asset",entry_datetime:"date",pnl_r:"r"};
 
 const DEFAULT_VISIBLE = {
   asset: true,
@@ -216,14 +206,18 @@ export default memo(function TradeTable({
   const preferences = useEntryFieldPreferences(journalId);
   const {metadata:sideAppearance}=useOptionAppearance("trade-side");
   const {metadata:statusAppearance}=useOptionAppearance("trade-status");
+  const {metadata:properties}=useOptionAppearance("__properties__");
+  const {order:fieldOrder}=useDropdownOrder("__trade_fields__");
   const definitions = useTradeCustomFields(journalId, {enabled: !!journalId && !showJournal});
-  const extraFields = [
-    {id:"exitReason", label:t("Exit reason"), definition:definitions.fields.find(isExitReasonField)},
-    ...[ ["reference_timeframe","Reference TF"], ["trade_score","Trade score"], ["session","Session"], ["setup","Setup"], ["emotions","Emotion"], ["mistakes","Mistake"] ].map(([id,label])=>({id,field:id,label:preferences.label(id,t(label))})),
-    ...definitions.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field)).map(field=>({id:`custom:${field.id}`,label:field.label,definition:field})),
+  const allColumns = [
+    ...Object.values(ENTRY_FIELDS).flat().map(([field,label])=>({id:COLUMN_IDS[field]??field,propertyId:field,field,label:preferences.label(field,t(label)),sortKey:SORT_KEYS[field]})),
+    {id:"exitReason",propertyId:"trade-exit-reason",label:t("Exit reason"),definition:definitions.fields.find(isExitReasonField)},
+    {id:"screenshots",propertyId:"screenshots",label:t("Trade Screenshots")},
+    ...definitions.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field)).map(field=>({id:`custom:${field.id}`,propertyId:`custom-${field.id}`,label:field.label,definition:field})),
   ];
-  const columns = [...COLUMNS.map(col=>({...col,label:preferences.label(col.field??col.id,t(col.label))})), ...extraFields];
-  const labelFor = id => columns.find(col=>col.id===id)?.label;
+  const columns = allColumns.filter(col=>!properties[col.propertyId]?.hidden&&(!col.field||preferences.visible(col.field)))
+    .map(col=>({...col,label:properties[col.propertyId]?.label?.trim()||col.label}))
+    .sort((a,b)=>{const ai=fieldOrder.indexOf(a.propertyId),bi=fieldOrder.indexOf(b.propertyId);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi);});
   function fieldValue(trade,col) {
     const value=col.definition?trade.custom_fields?.[String(col.definition.id)]:col.id==='exitReason'?null:trade[col.field];
     if(value===null||value===undefined||value==='')return <Dash />;
@@ -300,6 +294,22 @@ export default memo(function TradeTable({
   );
 
   const v = visibleCols;
+  const shownColumns=columns.filter(col=>v[col.id]);
+  const unitLabel=displayUnit==="USD"?"$":displayUnit==="PCT"?"%":"R";
+  function renderCell(trade,col) {
+    switch(col.id) {
+      case "asset": return <AssetLabel asset={trade.asset}/>;
+      case "entryDate": return <DateTimeCell iso={trade.entry_datetime}/>;
+      case "exitDate": return <DateTimeCell iso={trade.exit_datetime} openLabel={t("Open")}/>;
+      case "side": return <SidePill side={trade.side} label={sideLabel(trade)}/>;
+      case "riskPercent": return formatValue(riskDisplayAmount(trade,displayUnit),displayUnit,{signed:false});
+      case "pnl": return <PnlCell pnlR={showJournal?(trade.pnl_r==null?null:Number(trade.pnl_r)):tradeAmount(trade,displayUnit)} status={trade._status} unit={displayUnit}/>;
+      case "status": return <StatusBadge status={trade._status} label={statusAppearance[trade._status]?.label}/>;
+      case "commission": case "swap": return showJournal?`${trade.journal?.currency} ${trade[col.id]??"—"}`:`$${trade[col.id]??"0.00"}`;
+      case "screenshots": return Array.isArray(trade.screenshots)?trade.screenshots.length:<Dash/>;
+      default: return <span className="line-clamp-3">{fieldValue(trade,col)}</span>;
+    }
+  }
 
   return (
     <div className="nx-table [overflow:clip]">
@@ -317,119 +327,8 @@ export default memo(function TradeTable({
           <thead>
             <tr className="border-b border-zinc-800/60 bg-zinc-900/95 backdrop-blur-sm">
               {showJournal && <th className="px-3 py-2 text-left text-xs">{t("Journal")} / {t("Type")}</th>}
-              {v.asset && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="asset"
-                  label={labelFor("asset")}
-                  sortKey="asset"
-                />
-              )}
-              {v.entryDate && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="entryDate"
-                  label={labelFor("entryDate")}
-                  sortKey="date"
-                />
-              )}
-              {v.exitDate && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="exitDate"
-                  label={labelFor("exitDate")}
-                />
-              )}
-              {v.side && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="side"
-                  label={labelFor("side")}
-                />
-              )}
-              {v.oppTf && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="oppTf"
-                  label={labelFor("oppTf")}
-                />
-              )}
-              {v.entryTf && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="entryTf"
-                  label={labelFor("entryTf")}
-                />
-              )}
-              {v.trend && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="trend"
-                  label={labelFor("trend")}
-                />
-              )}
-              {v.riskPercent && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="riskPercent"
-                  label={`${labelFor("riskPercent")} (${displayUnit === "USD" ? "$" : displayUnit === "PCT" ? "%" : "R"})`}
-                />
-              )}
-              {v.pnl && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="pnl"
-                  label={`${labelFor("pnl")} (${displayUnit === "USD" ? "$" : displayUnit === "PCT" ? "%" : "R"})`}
-                  sortKey="r"
-                  className="text-right"
-                />
-              )}
-              {v.status && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="status"
-                  label={labelFor("status")}
-                />
-              )}
-              {v.commission && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="commission"
-                  label={labelFor("commission")}
-                />
-              )}
-              {v.swap && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="swap"
-                  label={labelFor("swap")}
-                />
-              )}
-              {extraFields.filter(col=>v[col.id]).map(col=><Th key={col.id} label={col.label} />)}
+              {shownColumns.map(col=><Th key={col.id} sortField={sortField} sortDir={sortDir} onSort={handleSort} sortKey={col.sortKey}
+                label={col.id==="pnl"||col.id==="riskPercent"?`${col.label} (${unitLabel})`:col.label} className={col.id==="pnl"?"text-right":""}/>)}
             </tr>
           </thead>
 
@@ -449,73 +348,7 @@ export default memo(function TradeTable({
                 className="cursor-pointer transition-colors duration-100 hover:bg-zinc-800/50"
               >
                 {showJournal && <td className="px-3 py-3 text-xs"><span className="block font-medium">{trade.journal?.name}</span><span className="text-muted-foreground">{t(trade.journal?.journal_type === "backtest" ? "Backtesting" : "Trading")}</span></td>}
-                {v.asset && (
-                  <td className="px-3 py-3.5 text-sm font-semibold text-zinc-100">
-                    <AssetLabel asset={trade.asset} />
-                  </td>
-                )}
-                {v.entryDate && (
-                  <td className="px-3 py-3.5">
-                    <DateTimeCell iso={trade.entry_datetime} />
-                  </td>
-                )}
-                {v.exitDate && (
-                  <td className="px-3 py-3.5">
-                    <DateTimeCell iso={trade.exit_datetime} openLabel="Open" />
-                  </td>
-                )}
-                {v.side && (
-                  <td className="px-3 py-3.5">
-                    <SidePill side={trade.side} label={sideLabel(trade)} />
-                  </td>
-                )}
-                {v.oppTf && (
-                  <td className="px-3 py-3.5 text-xs text-zinc-400">
-                    {trade.opportunity_timeframe ?? <Dash />}
-                  </td>
-                )}
-                {v.entryTf && (
-                  <td className="px-3 py-3.5 text-xs text-zinc-400">
-                    {trade.entry_timeframe ?? <Dash />}
-                  </td>
-                )}
-                {v.trend && (
-                  <td className="px-3 py-3.5 text-xs text-zinc-400">
-                    {trade.trend_direction ?? <Dash />}
-                  </td>
-                )}
-                {v.riskPercent && (
-                  <td className="px-3 py-3.5 text-xs tabular-nums text-zinc-400">
-                    {formatValue(riskDisplayAmount(trade, displayUnit), displayUnit, {
-                      signed: false,
-                    })}
-                  </td>
-                )}
-                {v.pnl && (
-                  <td className="px-3 py-3.5 text-right">
-                    <PnlCell
-                      pnlR={showJournal ? (trade.pnl_r == null ? null : Number(trade.pnl_r)) : tradeAmount(trade, displayUnit)}
-                      status={trade._status}
-                      unit={displayUnit}
-                    />
-                  </td>
-                )}
-                {v.status && (
-                  <td className="px-3 py-3.5">
-                    <StatusBadge status={trade._status} label={statusAppearance[trade._status]?.label} />
-                  </td>
-                )}
-                {v.commission && (
-                  <td className="px-3 py-3.5 text-xs tabular-nums text-zinc-400">
-                    {showJournal ? `${trade.journal?.currency} ${trade.commission ?? "—"}` : `$${trade.commission ?? "0.00"}`}
-                  </td>
-                )}
-                {v.swap && (
-                  <td className="px-3 py-3.5 text-xs tabular-nums text-zinc-400">
-                    {showJournal ? `${trade.journal?.currency} ${trade.swap ?? "—"}` : `$${trade.swap ?? "0.00"}`}
-                  </td>
-                )}
-                {extraFields.filter(col=>v[col.id]).map(col=><td key={col.id} className="max-w-64 px-3 py-3.5 text-xs text-muted-foreground"><span className="line-clamp-3">{fieldValue(trade,col)}</span></td>)}
+                {shownColumns.map(col=><td key={col.id} className={`max-w-64 px-3 py-3.5 ${col.id==="asset"?"text-sm font-semibold text-zinc-100":"text-xs text-zinc-400"} ${col.id==="pnl"?"text-right":""}`}>{renderCell(trade,col)}</td>)}
               </tr>
             ))}
           </tbody>

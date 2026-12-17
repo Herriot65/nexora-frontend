@@ -22,7 +22,19 @@ try {
   await page.reload();await page.getByRole('columnheader',{name:'Mindset',exact:true}).waitFor();
   await page.evaluate(()=>{window.__columnFields=window.__columnFields.filter(f=>f.id!==104).map(f=>f.id===103?{...f,label:'Mindset now'}:f);});
   await page.getByRole('button',{name:'Columns',exact:true}).click();await picker.getByRole('checkbox',{name:'Mindset now',exact:true}).waitFor();assert.equal(await picker.getByRole('checkbox',{name:'Plan followed',exact:true}).count(),0);
-  await page.keyboard.press('Escape');assert.deepEqual(errors,[]);await page.close();
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>{
+   const propertiesKey='nexora_option_appearance:browser:1:__properties__';const propertyValue=JSON.stringify({'trade-exit-reason':{label:'Exit plan'},'custom-103':{label:'Focus'},'custom-105':{hidden:true},setup:{hidden:true}});localStorage.setItem(propertiesKey,propertyValue);window.dispatchEvent(new StorageEvent('storage',{key:propertiesKey,newValue:propertyValue}));
+   const preferencesKey='nexora_entry_fields:browser:journal:1';localStorage.setItem(preferencesKey,JSON.stringify({asset:{label:'Instruments'},session:{visible:false}}));
+   const orderKey='nexora_dropdown_order:browser:1:__trade_fields__';const orderValue=JSON.stringify(['custom-103','trade-exit-reason','asset']);localStorage.setItem(orderKey,orderValue);window.dispatchEvent(new StorageEvent('storage',{key:orderKey,newValue:orderValue}));
+  });
+  await page.getByRole('button',{name:'Columns',exact:true}).click();await picker.getByRole('checkbox',{name:'Focus',exact:true}).waitFor();await picker.getByRole('checkbox',{name:'Instruments',exact:true}).waitFor();
+  for(const label of ['Session','Setup','Count','Mindset now','Exit reason'])assert.equal(await picker.getByRole('checkbox',{name:label,exact:true}).count(),0,`${label} must not remain stale`);
+  for(const label of ['General trade notes','Trade Screenshots'])await picker.getByRole('checkbox',{name:label,exact:true}).waitFor();
+  assert.deepEqual((await picker.getByRole('checkbox').allTextContents()).slice(0,3),['Focus','Exit plan','Instruments']);
+  await page.keyboard.press('Escape');assert.equal(await page.getByRole('columnheader',{name:'Count',exact:true}).count(),0,'Hiding a dialog field also removes its selected table column');
+  assert.deepEqual((await page.getByRole('columnheader').allTextContents()).slice(0,3).map(text=>text.replace(/[↑↓↕]/g,'').trim()),['Focus','Exit plan','Instruments']);
+  assert.deepEqual(errors,[]);await page.close();
  }
  console.log('PASS: current/renamed/custom columns, custom Side and Exit reason values, false/zero values, saved visibility, metadata refresh, mobile bounds and ledger trade count.');
 } finally {await browser?.close();await server.close();}
