@@ -59,12 +59,12 @@ try {
  assert.deepEqual(await page.getByRole('menuitem').allTextContents(),['All journals','Live Journal','Research','New journal','Manage journals']);
  await page.getByRole('menuitem',{name:'Live Journal',exact:true}).click();await main.getByText('No data yet',{exact:true}).waitFor();
  assert.ok(page.url().includes('/dashboard?journal=1'));
- await nav('Trades');assert.ok(page.url().includes('journal=1'));
+ await nav('Trades');assert.ok(page.url().includes('journal=1'));assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
  await choose('Research');assert.ok(page.url().includes('/trades?journal=2'));
  await page.reload();await heading('Trades');assert.ok((await selector().innerText()).includes('Research'));
- await page.goBack();await heading('Trades');assert.ok(page.url().includes('journal=1'));
+ await page.goBack();await heading('Trades');assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);assert.ok(page.url().includes('journal=1'));
  await page.goForward();await heading('Trades');assert.ok(page.url().includes('journal=2'));
- await choose('All journals');await main.getByText('No trades match your filters',{exact:true}).waitFor();
+ await choose('All journals');await main.getByText('No trades match your filters',{exact:true}).waitFor();assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
  await nav('Analytics');await main.getByText('No realized R data',{exact:true}).waitFor();
  await nav('AI Coach');await main.getByText('Select an individual journal to work with your coach.',{exact:true}).waitFor();
  const beforeCoach=requests.filter(p=>p.includes('/coach/chat/')).length;
@@ -81,7 +81,7 @@ try {
  assert.equal(await main.getByText('Timezone',{exact:true}).count(),0);
  assert.equal(await main.getByText('AI provider',{exact:true}).count(),0);
  await main.getByRole('button',{name:'Journal fields',exact:true}).click();await main.getByText('No custom fields yet',{exact:true}).waitFor();
- await main.getByRole('button',{name:'General and financial',exact:true}).click();
+ await main.getByRole('button',{name:'General and financial',exact:true}).click();await main.getByRole('button',{name:'Import MT5 Report',exact:true}).waitFor();assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),1);
  await main.getByRole('button',{name:'Edit journal settings',exact:true}).click();
  dialog=page.getByRole('dialog',{name:'Journal Settings',exact:true});
  await dialog.getByLabel('Currency',{exact:true}).fill('GBP');await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.waitFor({state:'detached'});

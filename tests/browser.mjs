@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { selectAnalyticsDate } from "./date-picker-helpers.mjs";
+import { selectAnalyticsDate, selectAnalyticsRange } from "./date-picker-helpers.mjs";
 import { createServer } from "vite";
 import { mkdir } from "node:fs/promises";
 // Install playwright locally or supply PLAYWRIGHT_MODULE pointing to its index.mjs.
@@ -13,7 +13,7 @@ try {
  page.setDefaultTimeout(10000);
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  await page.goto("http://127.0.0.1:4179/tests/analytics.html");
- await page.getByRole("button",{name:"All",exact:true}).click();
+ await selectAnalyticsRange(page, 'ALL');
  await page.getByRole("heading",{name:"Equity and drawdown"}).waitFor();
  assert.equal(await page.getByRole("heading",{name:"Monthly net R"}).count(),1);
  // Repeated analytics reads share one request, including simultaneous tab mounts.
@@ -36,7 +36,7 @@ try {
   } finally { api.defaults.adapter = adapter; clearQueryCache(); }
  });
 
- await page.getByRole("button",{name:"Custom",exact:true}).click();
+ await selectAnalyticsRange(page, 'CUSTOM');
  await selectAnalyticsDate(page, "analytics-start", "2025-01-01");
  await selectAnalyticsDate(page, "analytics-end", "2025-12-31");
  await page.getByText("8 trades",{exact:true}).first().waitFor();
@@ -92,7 +92,7 @@ try {
  await page.getByText("9 trades",{exact:true}).first().waitFor();
  // Check the new visual hierarchy with a realistic trade density as well.
  await page.goto("http://127.0.0.1:4179/tests/analytics.html?dense=1");
- await page.getByRole("button",{name:"All",exact:true}).click();
+ await selectAnalyticsRange(page, 'ALL');
  await page.getByText("126 trades",{exact:true}).first().waitFor();
  for(const width of [320,360,375,390,430,600,768,899,900,901,1024,1199,1200,1280,1440,1920,2560]) {
    console.log(`Checking responsive width ${width}`);
@@ -130,7 +130,7 @@ try {
  touchPage.setDefaultTimeout(10000);
  touchPage.on("pageerror",error=>errors.push(error.message));
  await touchPage.goto("http://127.0.0.1:4179/tests/analytics.html?dense=1");
- await touchPage.getByRole("button",{name:"All",exact:true}).tap();
+ await selectAnalyticsRange(touchPage, 'ALL');
  console.log("Touch fixture ready");
  const winSegment=touchPage.getByRole("button",{name:/^Wins:/});
  const ringBox=await winSegment.boundingBox();

@@ -1,3 +1,4 @@
+import {selectAnalyticsRange} from './date-picker-helpers.mjs';
 // Fixed synthetic visual audit. Real financial integration remains global-journal-browser.mjs.
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
@@ -30,7 +31,7 @@ try {
   if(route==='distribution'){
    await page.setViewportSize({width,height:900});
    await page.goto(`http://127.0.0.1:${port}/analytics?journal=1`);
-   await page.getByRole('button',{name:'All',exact:true}).click();
+   await selectAnalyticsRange(page, 'ALL');
    await page.getByRole('button',{name:'Distribution',exact:true}).click();
    const card=page.locator('section').filter({has:page.getByText('R per trade',{exact:true})});
    await card.screenshot({path:`${root}/individual-distribution-${theme}-${width}.png`});
@@ -50,7 +51,7 @@ try {
   await page.goto(`http://127.0.0.1:${port}/${route}?journal=${scope}`);
   await page.getByRole('heading',{name:route==='dashboard'?'Dashboard':'Analytics',level:1,exact:true}).waitFor();
   await page.getByText(scope==='all'?'Normalized R performance':route==='dashboard'?'Equity curve':'Equity and drawdown',{exact:true}).waitFor();
-  if(scope==='1' && route==='analytics')await page.getByRole('button',{name:'All',exact:true}).click();
+  if(scope==='1' && route==='analytics')await selectAnalyticsRange(page, 'ALL');
   await page.evaluate(()=>document.fonts.ready);
   await page.clock.runFor(1800);
   await page.waitForTimeout(100);
@@ -69,7 +70,7 @@ try {
  if(phase==='after' && !process.env.REVIEW_SECTION && !process.env.REVIEW_METRICS_ONLY){
   await page.setViewportSize({width:390,height:900});
   await page.goto(`http://127.0.0.1:${port}/analytics?journal=1`);
-  await page.getByRole('button',{name:'All',exact:true}).click();
+  await selectAnalyticsRange(page, 'ALL');
   const svg=page.locator('svg[aria-label^="Equity and drawdown across"]');
   await svg.scrollIntoViewIfNeeded();
   const box=await svg.boundingBox();

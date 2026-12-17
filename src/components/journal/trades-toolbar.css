@@ -1,0 +1,21 @@
+@media (max-width: 639px) {
+  .nx-toolbar.trades-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .nx-toolbar.trades-toolbar > .relative {
+    max-width: none;
+  }
+  .trades-toolbar .trade-table-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .trades-toolbar .trade-table-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

@@ -15,9 +15,16 @@ import {
 import { cn } from "@/lib/utils";
 
 import AnalyticsCard from "./AnalyticsCard";
+import "./calendar-card.css";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const GRID_TEMPLATE = "repeat(7, minmax(0,1fr)) 78px";
+// Remove redundant decimal zeros without changing the displayed R value.
+function compactDayValue(value, unit) {
+  if (unit !== "R") return formatValue(value, unit, { compact: true });
+  return formatValue(value, unit)
+    .replace(/([.,]\d*?[1-9])0+R$/, "$1R")
+    .replace(/[.,]0+R$/, "R");
+}
 
 function clampMonth(year, month, bounds) {
   if (!bounds) return { year, month };
@@ -39,7 +46,7 @@ function dayTone(net) {
 function DayPopover({ cell, entry, trades, unit, onOpenTrade }) {
   useLanguage();
   return (
-    <PopoverContent side="right" align="start" className="w-[280px] p-0">
+    <PopoverContent side="bottom" align="center" collisionPadding={12} aria-label={`${formatDateLabel(cell.key, "MMM d, yyyy")} – ${t("trades")}`} className="w-[min(300px,calc(100vw-24px))] p-0">
       <div className="flex w-full items-center justify-between gap-3 border-b border-hairline px-3 py-2.5">
         <div>
           <p className="text-[11px] font-medium text-ink">
@@ -134,7 +141,7 @@ export default function CalendarCard({
   }
 
   return (
-    <AnalyticsCard>
+    <AnalyticsCard className="trading-calendar">
       <div className="flex flex-wrap items-center justify-between gap-4 px-5 pb-2 pt-5 min-[900px]:px-6 min-[900px]:pt-6">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
@@ -181,24 +188,23 @@ export default function CalendarCard({
 
       <div role="region" aria-label={t("Trading calendar")} tabIndex={0} className="overflow-x-auto px-3 pb-3 pt-4 min-[900px]:px-6 min-[900px]:pb-6">
         <div className={cn("space-y-1", unit === "USD" && "min-w-[480px]")}>
-          <div className="analytics-calendar grid gap-1" style={{ gridTemplateColumns: GRID_TEMPLATE }}>
+          <div className="analytics-calendar grid gap-1">
             {WEEKDAYS.map((day) => (
               <div key={day} className="pb-2 text-center text-[11px] text-ink-muted">
                 {t(day)}
               </div>
             ))}
-            <div className="pb-2 text-center text-[11px] text-ink-muted">{t("Week")}</div>
+            <div className="calendar-week-heading pb-2 text-center text-[11px] text-ink-muted">{t("Week")}</div>
           </div>
 
           {weeks.map((week, weekIndex) => (
             <div
               key={`week-${weekIndex}`}
               className="analytics-calendar grid gap-1"
-              style={{ gridTemplateColumns: GRID_TEMPLATE }}
             >
               {week.cells.map((cell) => {
                 if (!cell.inMonth) {
-                  return <div key={cell.key} className="min-h-[58px] min-[900px]:min-h-[76px]" />;
+                  return <div key={cell.key} data-calendar-day className="min-h-[58px] min-[900px]:min-h-[76px]" />;
                 }
 
                 const entry = calendar?.[cell.key];
@@ -206,6 +212,7 @@ export default function CalendarCard({
                   return (
                     <div
                       key={cell.key}
+                      data-calendar-day
                       className="min-h-[58px] min-[900px]:min-h-[76px] rounded-md border border-hairline px-1.5 py-1"
                     >
                       <span className="text-[11px] tabular-nums text-ink-muted">
@@ -225,8 +232,10 @@ export default function CalendarCard({
                     <PopoverTrigger asChild>
                       <button
                         type="button"
+                        data-calendar-day={cell.key}
                         aria-label={`Open trades for ${cell.key}`}
-                        title={`${formatDateLabel(cell.key, "MMM d, yyyy")}: ${formatValue(entry.net, unit)}`}
+                        aria-description={`${formatValue(entry.net, unit)} · ${entry.count} ${entry.count === 1 ? t("trade") : t("trades")}`}
+                        title={`${formatDateLabel(cell.key, "MMM d, yyyy")}: ${formatValue(entry.net, unit)} · ${entry.count} ${entry.count === 1 ? t("trade") : t("trades")}`}
                         className={cn(
                           "flex min-w-0 min-h-[58px] min-[900px]:min-h-[76px] flex-col items-start justify-between rounded-md border border-white/[0.04] px-0.5 min-[900px]:px-1.5 py-1 text-left outline-none",
                           "transition-colors hover:border-hairline-strong focus-visible:ring-2 focus-visible:ring-white/20",
@@ -236,13 +245,16 @@ export default function CalendarCard({
                         <span className="text-[11px] tabular-nums text-ink-muted">{cell.day}</span>
                         <span
                           className={cn(
-                            "w-full min-w-0 truncate text-[10px] min-[900px]:text-[13px] font-medium tabular-nums",
+                            "calendar-day-value w-full min-w-0 text-[10px] min-[900px]:text-[13px] font-medium tabular-nums",
                             entry.net > 0 ? "text-profit" : entry.net < 0 ? "text-loss" : "text-ink-secondary",
                           )}
                         >
-                          <span className="min-[900px]:hidden">{formatValue(entry.net, unit, { compact: true }).replace(/R$/, "")}</span><span className="hidden min-[900px]:inline">{formatValue(entry.net, unit)}</span>
+                          <span className="calendar-day-compact min-[900px]:hidden">{compactDayValue(entry.net, unit)}</span><span className="calendar-day-full hidden min-[900px]:inline">{formatValue(entry.net, unit)}</span>
                         </span>
-                        <span className="trade-count hidden min-[900px]:block text-[11px] text-ink-muted">{entry.count}{" " + t("trades")}</span>
+                        <span className="calendar-day-count trade-count text-[11px] text-ink-muted">
+                          <span className="calendar-count-short" aria-hidden="true">{entry.count} tr.</span>
+                          <span className="calendar-count-full">{entry.count} {entry.count === 1 ? t("trade") : t("trades")}</span>
+                        </span>
                       </button>
                     </PopoverTrigger>
                     <DayPopover cell={cell} entry={entry} trades={trades} unit={unit} onOpenTrade={onOpenTrade} />
@@ -250,12 +262,13 @@ export default function CalendarCard({
                 );
               })}
 
-              <div title={formatValue(week.net, unit)} className="flex min-w-0 min-h-[58px] min-[900px]:min-h-[76px] flex-col items-start justify-center rounded-md border border-hairline bg-surface-raised px-1.5 py-1">
+              <div data-empty-week={week.count === 0 || undefined} title={formatValue(week.net, unit)} className="calendar-week-total flex min-w-0 min-h-[58px] min-[900px]:min-h-[76px] flex-col items-start justify-center rounded-md border border-hairline bg-surface-raised px-1.5 py-1">
                 {week.count > 0 ? (
                   <>
+                    <span className="calendar-week-caption text-[10px] text-ink-muted">{t("Week")} {week.cells.find(cell => cell.inMonth)?.day}–{week.cells.filter(cell => cell.inMonth).at(-1)?.day}</span>
                     <span
                       className={cn(
-                        "w-full truncate text-[12px] font-medium tabular-nums",
+                        "calendar-week-value w-full truncate text-[12px] font-medium tabular-nums",
                         week.net > 0 ? "text-profit" : week.net < 0 ? "text-loss" : "text-ink-secondary",
                       )}
                     >

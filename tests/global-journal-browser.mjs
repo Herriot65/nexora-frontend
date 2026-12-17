@@ -1,3 +1,4 @@
+import {selectOption} from './support/controls.mjs';
 // Real frontend + Django + disposable PostgreSQL; no intercepted API responses.
 import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
@@ -79,24 +80,24 @@ try {
  await main.getByRole('row',{name:`Open trade ${created.id}`,exact:true}).click();await sheet.waitFor();await sheet.getByRole('button',{name:'Delete',exact:true}).click();
  const deletion=page.waitForResponse(r=>r.request().method()==='DELETE'&&new URL(r.url()).pathname===`/api/journals/${ids.b}/trades/${created.id}/`);
  await page.getByRole('dialog',{name:'Delete trade?',exact:true}).getByRole('button',{name:'Delete',exact:true}).click();assert.equal((await deletion).status(),204);await sheet.waitFor({state:'hidden'});
- await main.getByRole('button',{name:'Import MT5 Report',exact:true}).click();await page.getByRole('dialog',{name:'Choose destination journal',exact:true}).waitFor();
- assert.equal(await page.getByRole('dialog',{name:'Import MT5 Report',exact:true}).count(),0);
- await page.getByRole('button',{name:'Live EUR · Trading',exact:true}).click();let dialog=page.getByRole('dialog',{name:'Import MT5 Report',exact:true});await dialog.waitFor();
+ assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
+ await page.goto(`${origin}/journals/${ids.b}/settings?journal=${ids.b}`);
+ await main.getByRole('button',{name:'Import MT5 Report',exact:true}).click();let dialog=page.getByRole('dialog',{name:'Import MT5 Report',exact:true});await dialog.waitFor();
  await dialog.locator('input[type=file]').setInputFiles({name:'isolated-mt5.html',mimeType:'text/html',buffer:Buffer.from(ids.mt5_html)});
  const imported=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname===`/api/journals/${ids.b}/imports/mt5/`);
  await dialog.getByRole('button',{name:'Import',exact:true}).click();assert.equal((await imported).status(),200);
  await dialog.getByText('Import complete',{exact:true}).waitFor();await dialog.getByRole('button',{name:'Close',exact:true}).last().click();
  assert.ok(writes.some(([method,path])=>method==='POST'&&path===`/api/journals/${ids.b}/imports/mt5/`));
- await main.getByText('102 trades',{exact:false}).waitFor();
+ await page.goto(`${origin}/trades?journal=all&journal_type=trading`);await main.getByText('102 trades',{exact:false}).waitFor();
  await capture('trades-desktop');
  for(const [route,name] of [['dashboard','dashboard'],['analytics','analytics'],['trades','trades']]) {
   await page.setViewportSize({width:390,height:1000});await page.goto(`${origin}/${route}?journal=all&journal_type=trading`);await main.getByText('Loading…',{exact:true}).waitFor({state:'hidden'});await main.locator(route==='trades'?'table':'[class*=analytics-card]').first().waitFor();await capture(`${name}-mobile`);
  }
  await page.goto(`${origin}/coach?journal=all`);await main.getByText('Select an individual journal to work with your coach.',{exact:true}).waitFor();
  await page.goto(`${origin}/analytics?journal=all&journal_type=trading`);
- await page.locator('header').getByLabel('Select language',{exact:true}).selectOption('fr-FR');
+ await selectOption(page.locator('header').getByLabel('Select language',{exact:true}),'fr-FR');
  await main.getByText('Total R réalisé',{exact:true}).first().waitFor();await page.reload();await main.getByText('Total R réalisé',{exact:true}).first().waitFor();
- await page.locator('header').getByLabel('Choisir la langue',{exact:true}).selectOption('en-US');
+ await selectOption(page.locator('header').getByLabel('Choisir la langue',{exact:true}),'en-US');
  await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'Sign out',exact:true}).click();await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
  await page.goto(`${origin}/login`);await page.getByLabel('Email',{exact:true}).fill('global-other@example.test');await page.getByLabel('Password',{exact:true}).fill('Synthetic-global-123!');await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await waitMetric('Total realized R','+777.00R');assert.equal(await main.getByText('Live EUR',{exact:true}).count(),0);

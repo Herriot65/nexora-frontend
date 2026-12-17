@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { mkdir } from 'node:fs/promises';
-import { selectAnalyticsDate } from './date-picker-helpers.mjs';
+import { selectAnalyticsDate, selectAnalyticsRange } from './date-picker-helpers.mjs';
 
 import { chromium } from "./support/browser.mjs";
 const server = await createServer({ server: { host: '127.0.0.1', port: 4231, strictPort: true } });
@@ -14,7 +14,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await mkdir('artifacts/analytics-controls', { recursive: true });
   await page.goto('http://127.0.0.1:4231/tests/analytics.html?dense=1&capital=1000000');
-  await page.getByRole('button', { name: 'Custom', exact: true }).click();
+  await selectAnalyticsRange(page, 'CUSTOM');
   assert.equal(await page.locator('.analytics-filters input[type="date"]').count(), 0);
   await selectAnalyticsDate(page, 'analytics-start', '2025-01-01');
   await selectAnalyticsDate(page, 'analytics-end', '2025-12-31');

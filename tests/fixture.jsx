@@ -43,6 +43,13 @@ if (new URLSearchParams(location.search).has("dense")) {
     };
   });
 }
+// Synthetic calendar cases for responsive values, counts, and genuine zero results.
+if (new URLSearchParams(location.search).has("calendar")) {
+  rows = [[15,-1],[17,1.25],[17,1.75],[20,0],[21,-0.95]].map(([day,r],i)=>({
+    id:i+1,pnl_r:r,risk_percent:1,asset:i===4?"GBPUSD":"EURUSD",side:"BUY",
+    entry_datetime:`2026-12-${day}T10:00:00Z`,exit_datetime:`2026-12-${day}T11:00:00Z`,
+  }));
+}
 api.defaults.adapter = async (config) => {
   const detailId = config.url.match(/\/trades\/(\d+)\/$/)?.[1];
   return {

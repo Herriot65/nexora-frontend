@@ -502,6 +502,7 @@ export default {
   "Sell": "Vente",
   "Status": "Statut",
   "Trade status": "Statut du trade",
+  "All statuses": "Tous les statuts",
   "Open": "Ouvert",
   "Still open": "Toujours ouvert",
   "Win": "Gain",

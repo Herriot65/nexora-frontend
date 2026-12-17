@@ -1,3 +1,4 @@
+import {selectAnalyticsRange} from './date-picker-helpers.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {mkdir} from 'node:fs/promises';
@@ -12,7 +13,7 @@ try{
  for(const capital of [50,100000,100000000]) for(const width of [320,390,768,1280,1920]) {
   await page.setViewportSize({width,height:900});
   await page.goto(`http://127.0.0.1:4186/tests/analytics.html?dense&capital=${capital}`);
-  await page.getByRole('group',{name:'Date range',exact:true}).getByRole('button',{name:'All',exact:true}).click();
+  await selectAnalyticsRange(page, 'ALL');
   for(const label of ['$', 'R', '%', '$']) {
    await page.evaluate(()=>scrollTo(0,0));
    const selector=page.getByRole('group',{name:'Display unit',exact:true});

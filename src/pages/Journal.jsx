@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { FileUp, Settings2 } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useJournal } from "@/journals/useJournal";
 import { scopeHref } from "@/journals/journalScope";
@@ -55,11 +55,8 @@ function JournalPage({ section }) {
   }
   return <AppShell>
     <div className="nx-page-header">
-      <div><h1 className="nx-page-title">{t(title)}</h1><p className="nx-subtitle">{journal?.name ?? t("All journals")}</p></div>
-      {available && <div className="flex flex-wrap gap-2">
-        {(section === "trades" || section === "settings") && <Button variant="outline" onClick={() => setImportOpen(true)}><FileUp className="size-4" />{t("Import MT5 Report")}</Button>}
-        {section !== "settings" && <Button asChild variant="outline"><Link to={href(`/journals/${journal.id}/settings`)} aria-label={t("Journal settings")}><Settings2 className="size-4" /><span className="hidden sm:inline">{t("Journal settings")}</span></Link></Button>}
-      </div>}
+      <div><h1 className="nx-page-title">{t(title)}</h1>{section !== "trades" && <p className="nx-subtitle">{journal?.name ?? t("All journals")}</p>}</div>
+      {available && section !== "settings" && <Button asChild variant="outline"><Link to={href(`/journals/${journal.id}/settings`)} aria-label={t("Journal settings")}><Settings2 className="size-4" /><span className="hidden sm:inline">{t("Journal settings")}</span></Link></Button>}
     </div>
     {loading ? <p role="status">{t("Loading…")}</p> : error ? <p role="alert">{t(error)}</p> : !available ? <section className="nx-surface space-y-4 p-6">
       <h2 className="text-lg font-medium">{t(journalScope === "all" ? "Select a journal to continue" : "Journal unavailable")}</h2>
