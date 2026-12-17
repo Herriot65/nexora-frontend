@@ -10,7 +10,6 @@ import {
   formatDateLabel,
   formatValue,
   monthLabel,
-  summarizeCalendarMonth,
 } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -123,10 +122,6 @@ export default function CalendarCard({
     () => buildCalendarWeeks(view.year, view.month, calendar).filter(week => week.cells.some(cell => cell.inMonth)),
     [calendar, view.year, view.month],
   );
-  const summary = useMemo(
-    () => summarizeCalendarMonth(calendar, view.year, view.month),
-    [calendar, view.year, view.month],
-  );
   const atStart = bounds
     ? compareMonth(view.year, view.month, bounds.minYear, bounds.minMonth) <= 0
     : true;
@@ -142,7 +137,7 @@ export default function CalendarCard({
 
   return (
     <AnalyticsCard className="trading-calendar">
-      <div className="flex flex-wrap items-center justify-between gap-4 px-5 pb-2 pt-5 min-[900px]:px-6 min-[900px]:pt-6">
+      <div data-calendar-header className="flex flex-wrap items-center justify-between gap-4 px-5 pb-2 pt-5 min-[900px]:px-6 min-[900px]:pt-6">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
@@ -171,19 +166,7 @@ export default function CalendarCard({
           </button>
         </div>
 
-        <p className="text-right text-[12px] tabular-nums text-ink-muted">
-          <span
-            className={cn(
-              "font-medium",
-              summary.net > 0 ? "text-profit" : summary.net < 0 ? "text-loss" : "text-ink-secondary",
-            )}
-          >
-            {formatValue(summary.net, unit)}
-          </span>
-          <span className="mx-1.5 text-ink-faint">{"\u00b7"}</span>
-          {summary.count} {summary.count === 1 ? t("trade") : t("trades")}
-          <span className="mx-1.5 text-ink-faint">{"\u00b7"}</span>
-          {summary.greenDays}/{summary.tradingDays}{" " + t("green days")}</p>
+
       </div>
 
       <div role="region" aria-label={t("Trading calendar")} tabIndex={0} className="overflow-x-auto px-3 pb-3 pt-4 min-[900px]:px-6 min-[900px]:pb-6">

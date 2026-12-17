@@ -24,6 +24,7 @@ try{
   await selectAnalyticsRange(header,'3M');await header.locator('[data-active-analytics-filters]').waitFor();
   await selectAnalyticsRange(header,'ALL');assert.equal(await header.locator('[data-active-analytics-filters]').count(),0);
   const calendar=page.locator('.trading-calendar');await calendar.waitFor();await calendar.scrollIntoViewIfNeeded();
+  assert.doesNotMatch(await calendar.locator('[data-calendar-header]').innerText(),/green days|jours positifs|trades?|[+−]\d/,'Month header contains navigation/title without a redundant result/count summary');
   const day=calendar.locator('[data-calendar-day="2026-12-17"]');await day.waitFor();
   const mobile=await calendar.evaluate(el=>el.clientWidth<=599);
   assert.equal(await calendar.locator('.analytics-calendar').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),mobile?7:8);

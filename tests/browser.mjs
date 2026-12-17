@@ -133,11 +133,13 @@ try {
  await selectAnalyticsRange(touchPage, 'ALL');
  console.log("Touch fixture ready");
  const winSegment=touchPage.getByRole("button",{name:/^Wins:/});
+ await winSegment.scrollIntoViewIfNeeded();
  const ring=winSegment.locator('..');const ringBox=await ring.boundingBox();
  const arc=await winSegment.evaluate(el=>({length:Number(el.getAttribute('stroke-dasharray').split(' ')[0]),start:-Number(el.getAttribute('stroke-dashoffset'))}));
  const angle=(arc.start+arc.length/2)/(2*Math.PI*50)*2*Math.PI-Math.PI/2;
  await touchPage.touchscreen.tap(ringBox.x+ringBox.width/2+50*ringBox.width/124*Math.cos(angle),ringBox.y+ringBox.height/2+50*ringBox.height/124*Math.sin(angle));
- assert.equal(await touchPage.getByText("Wins",{exact:true}).count(),2);
+ await touchPage.getByText("Wins",{exact:true}).nth(1).waitFor();await touchPage.waitForTimeout(150);
+ assert.equal(await touchPage.getByText("Wins",{exact:true}).count(),2,"Touch readout remains after lifting the finger");
  await touchPage.getByRole("button",{name:"Distribution",exact:true}).tap();
  await touchPage.getByText("How your R-multiples are distributed, in 0.5R buckets").waitFor();
  const heatmap=touchPage.getByRole("group",{name:"Trade performance by day and hour"});

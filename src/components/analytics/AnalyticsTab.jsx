@@ -18,7 +18,7 @@ import BreakdownCard from "./BreakdownCard";
 import CalendarCard from "./CalendarCard";
 import DonutSection from "./DonutSection";
 import EquitySection from "./EquitySection";
-import KpiRow from "./KpiRow";
+import KpiRow, {StreakPair} from "./KpiRow";
 import MonthlyCard from "./MonthlyCard";
 import SequenceCards from "./SequenceCards";
 import TimingCard from "./TimingCard";
@@ -47,7 +47,7 @@ function LoadingSkeleton({ sampleEnabled }) {
             <Skeleton key={index} className="h-[140px] rounded-xl bg-surface-raised" />
           ))}
         </div>
-        <Skeleton className="analytics-stats-skeleton h-[148px] rounded-xl bg-surface-raised" />
+        <Skeleton className="analytics-stats-skeleton h-16 rounded-xl bg-surface-raised" />
       </div>
       <Skeleton className="h-[580px] rounded-xl bg-surface-raised" />
       {[370, 420, 340, 580].map((height) => (
@@ -263,10 +263,10 @@ function AnalyticsTab({
         />
       ) : (
         <>
-          <KpiRow summary={analytics.summary} unit={analytics.unit}>
+          <KpiRow summary={analytics.summary} unit={analytics.unit} summaryOnly>
             <div className="analytics-featured-insights grid gap-5">
               <DonutSection analytics={analytics} />
-              <div className="analytics-featured-equity"><EquitySection analytics={analytics} /></div>
+              <div className="analytics-featured-equity flex min-w-0 flex-col gap-3"><EquitySection analytics={analytics} /><StreakPair summary={analytics.summary}/></div>
             </div>
           </KpiRow>
 

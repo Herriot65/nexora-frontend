@@ -52,8 +52,8 @@ function Donut({ values, colors, centerValue, centerLabel, labels, valueLabels =
             onFocus={() => onHover(index)}
             onBlur={() => onHover(null)}
             onPointerDown={() => onHover(index)}
-            onMouseEnter={() => onHover(index)}
-            onMouseLeave={() => onHover(null)}
+            onPointerEnter={event => event.pointerType !== "touch" && onHover(index)}
+            onPointerLeave={event => event.pointerType !== "touch" && onHover(null)}
           />
         ))}
       </svg>
@@ -83,8 +83,8 @@ function LegendRow({ color, label, value, hovered, onHover, index, interactive =
       onFocus={() => interactive && onHover(index)}
       onBlur={() => onHover(null)}
       onPointerDown={() => interactive && onHover(index)}
-      onMouseEnter={() => interactive && onHover(index)}
-      onMouseLeave={() => onHover(null)}
+      onPointerEnter={event => event.pointerType !== "touch" && interactive && onHover(index)}
+      onPointerLeave={event => event.pointerType !== "touch" && onHover(null)}
     >
       <span className="size-2 rounded-[2px]" style={{ backgroundColor: color }} />
       <span className="min-w-0 break-words text-ink-secondary">{t(label)}</span>
