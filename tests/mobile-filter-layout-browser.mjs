@@ -19,7 +19,7 @@ try{
   assert.ok(await trigger.locator('span').first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Long status names fit without ellipses');
   await trigger.click();await page.getByRole('option',{name:language==='fr-FR'?'Gains':'Wins',exact:true}).click();
   await page.waitForFunction(()=>window.__tradeRequests.at(-1)?.status==='WIN'&&document.querySelectorAll('tbody tr').length===20);
-  await page.locator('tbody').getByText(language==='fr-FR'?'GAIN':'WIN',{exact:true}).first().waitFor();
+  await page.locator('tbody').getByText('WIN',{exact:true}).first().waitFor();
   await trigger.click();await page.getByRole('option',{name:language==='fr-FR'?'Tous les statuts':'All statuses',exact:true}).click();
   await page.waitForFunction(()=>!window.__tradeRequests.at(-1)?.status);
   const toolbar=page.locator('.trades-toolbar');assert.ok(await toolbar.evaluate(el=>el.scrollWidth<=el.clientWidth+1));

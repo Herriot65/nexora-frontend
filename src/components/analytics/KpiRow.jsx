@@ -77,8 +77,8 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
       tone: overview ? "text-ink" : valueTone(summary?.expectancy),
     },
     {
-      label: overview ? "Profit factor" : "Payoff ratio",
-      value: formatRatio(overview ? summary?.profitFactor : summary?.payoff),
+      label: "Profit factor",
+      value: summary?.profitFactor == null && summary?.grossProfit > 0 ? "∞" : formatRatio(summary?.profitFactor),
       detail: "",
       tone: "text-ink",
     },

@@ -503,6 +503,7 @@ export default {
   "Status": "Statut",
   "Trade status": "Statut du trade",
   "All statuses": "Tous les statuts",
+  "Avg win / loss": "Gain / perte moyens",
   "Open": "Ouvert",
   "Still open": "Toujours ouvert",
   "Win": "Gain",

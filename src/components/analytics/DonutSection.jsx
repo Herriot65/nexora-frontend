@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { buildDonutSegments, formatPercent, formatRatio, formatValue } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import InfoTip from "@/components/ui/InfoTip";
 
 import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
 
@@ -94,11 +95,11 @@ function LegendRow({ color, label, value, detail, hovered, onHover, index }) {
   );
 }
 
-function DonutCard({ title, children, footnote }) {
+function DonutCard({ title, children, footnote, action }) {
   useLanguage();
   return (
     <AnalyticsCard className="analytics-outcome">
-      <CardHeading title={title} />
+      <CardHeading title={title} action={action} />
       <div className="analytics-donut-layout flex flex-col items-center gap-3 px-4 pb-4 pt-3">
         {children}
       </div>
@@ -117,12 +118,7 @@ export default function DonutSection({ analytics }) {
   const [outcomeHover, setOutcomeHover] = useState(null);
   const [profitHover, setProfitHover] = useState(null);
   const total = Math.max(1, summary.closedCount);
-  const profitFactor =
-    summary.profitFactor === null
-      ? summary.grossProfit > 0
-        ? "\u221e"
-        : "\u2014"
-      : formatRatio(summary.profitFactor);
+  const payoff = formatRatio(summary.payoff);
 
   return (
     <div className="analytics-outcomes-grid grid grid-cols-1 items-stretch gap-5">
@@ -174,13 +170,13 @@ export default function DonutSection({ analytics }) {
         </div>
       </DonutCard>
 
-      <DonutCard title={t("Profit / loss")}>
+      <DonutCard title={t("Avg win / loss")} action={<InfoTip label="Payoff ratio" text="Shows how your average win compares with your average loss." />}>
         <Donut
-          values={[summary.grossProfit, Math.abs(summary.grossLoss)]}
+          values={[summary.avgWin, Math.abs(summary.avgLoss)]}
           colors={["var(--profit)", "var(--loss)"]}
-          centerValue={profitFactor}
-          labels={["Gross profit", "Gross loss"]}
-          centerLabel="Profit factor"
+          centerValue={payoff}
+          labels={[t("Avg win"), t("Avg loss")]}
+          centerLabel={t("Payoff ratio")}
           hovered={profitHover}
           onHover={setProfitHover}
         />
@@ -188,10 +184,10 @@ export default function DonutSection({ analytics }) {
           <div className="space-y-1">
             <LegendRow
               color="var(--profit)"
-              label={t("Gross profit")}
-              value={formatValue(summary.grossProfit, unit)}
+              label={t("Avg win")}
+              value={formatValue(summary.avgWin, unit)}
               detail={formatPercent(
-                (summary.grossProfit / (summary.grossProfit + Math.abs(summary.grossLoss) || 1)) *
+                (summary.avgWin / (summary.avgWin + Math.abs(summary.avgLoss) || 1)) *
                   100,
               )}
               hovered={profitHover}
@@ -200,11 +196,11 @@ export default function DonutSection({ analytics }) {
             />
             <LegendRow
               color="var(--loss)"
-              label={t("Gross loss")}
-              value={formatValue(summary.grossLoss, unit)}
+              label={t("Avg loss")}
+              value={formatValue(summary.avgLoss, unit)}
               detail={formatPercent(
-                (Math.abs(summary.grossLoss) /
-                  (summary.grossProfit + Math.abs(summary.grossLoss) || 1)) *
+                (Math.abs(summary.avgLoss) /
+                  (summary.avgWin + Math.abs(summary.avgLoss) || 1)) *
                   100,
               )}
               hovered={profitHover}
