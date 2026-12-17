@@ -108,7 +108,17 @@ try {
   await page.goto(`http://127.0.0.1:4219${url}`);await page.waitForURL(current=>current.pathname===path && current.searchParams.get('journal')==='2');
  }
  await page.goto('http://127.0.0.1:4219/journals?journal=all');await heading('Manage journals');
- await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'Personal settings',exact:true}).click();await heading('Personal settings');
+ const sidebar=page.locator('#app-navigation');
+ assert.equal(await page.locator('header').getByRole('button',{name:'Account menu',exact:true}).count(),0);
+ const profile=sidebar.getByRole('button',{name:'Account menu',exact:true});
+ const profileBox=await profile.boundingBox();assert.ok(profileBox.y>900,'Profile stays in the sidebar footer');
+ await sidebar.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.nx-shell').dataset.collapsed==='true');
+ await profile.click();await page.getByRole('menuitem',{name:'Personal settings',exact:true}).click();await heading('Personal settings');
+ await capture({path:'artifacts/checkpoint-2/profile-collapsed-desktop.png',fullPage:true});
+ await sidebar.getByRole('button',{name:'Expand sidebar',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.nx-shell').dataset.collapsed==='false');
+ await capture({path:'artifacts/checkpoint-2/profile-expanded-desktop.png',fullPage:true});
  await main.getByLabel('Timezone',{exact:true}).waitFor();await main.getByLabel('AI provider',{exact:true}).waitFor();
  await main.getByRole('button',{name:'Sign out all devices',exact:true}).waitFor();
  assert.equal(await main.getByText('Journal settings',{exact:true}).count(),0);
@@ -124,6 +134,10 @@ try {
   await capture({path:`artifacts/checkpoint-2/journals-${width}.png`,fullPage:true});
  }
  await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+ await sidebar.getByRole('button',{name:'Account menu',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Personal settings',exact:true}).waitFor();
+ await page.keyboard.press('Escape');
+ await capture({path:'artifacts/checkpoint-2/profile-mobile.png',fullPage:true});
  assert.equal(await page.getByRole('navigation',{name:'Main sections',exact:true}).getByRole('link').count(),4);
  await page.getByRole('link',{name:'Trades',exact:true}).click();await heading('Trades');
  assert.equal(await page.getByRole('button',{name:'Open navigation',exact:true}).getAttribute('aria-expanded'),'false');
