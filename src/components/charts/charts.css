@@ -7,9 +7,9 @@
 :root {
   --equity-profit: #5fae7e;
   --equity-loss: #c46a76;
-  --equity-fill-top: #2b5c3f;
-  --equity-fill-mid: #1f3c2d;
-  --equity-fill-bottom: #141f19;
+  --equity-fill-top: #2a583d;
+  --equity-fill-mid: #1e392b;
+  --equity-fill-bottom: #141f1a;
   --equity-loss-fill-top: #6e2f3b;
   --equity-loss-fill-bottom: #1f1416;
   --equity-baseline: #c4c5c8;
@@ -19,8 +19,8 @@
 :root.light {
   --equity-profit: #2f7d52;
   --equity-loss: #b45666;
-  --equity-fill-top: #a3cdb1;
-  --equity-fill-mid: #cde5d5;
+  --equity-fill-top: #b5d3bf;
+  --equity-fill-mid: #d7e9dd;
   --equity-fill-bottom: #f4faf6;
   --equity-loss-fill-top: #e3b1ba;
   --equity-loss-fill-bottom: #fcf5f6;

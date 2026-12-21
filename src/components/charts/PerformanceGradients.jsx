@@ -2,7 +2,7 @@ import {chartTheme as theme} from "./chartTheme";
 
 export default function PerformanceGradients({id,plotWidth,plotHeight,zeroY,peakY=10}) {
   return <defs>
-        <linearGradient id={`${id}-gain`} gradientUnits="userSpaceOnUse" x1="0" y1={Math.min(peakY,zeroY-1)} x2="0" y2={zeroY}><stop stopColor={theme.areaTop}/><stop offset=".55" stopColor={theme.areaMid}/><stop offset="1" stopColor={theme.areaBottom}/></linearGradient>
+        <linearGradient id={`${id}-gain`} gradientUnits="userSpaceOnUse" x1="0" y1={Math.min(peakY,zeroY-1)} x2="0" y2={zeroY}><stop stopColor={theme.areaTop}/><stop offset=".4" stopColor={theme.areaMid}/><stop offset="1" stopColor={theme.areaBottom}/></linearGradient>
         <linearGradient id={`${id}-loss`} gradientUnits="userSpaceOnUse" x1="0" y1={10+plotHeight} x2="0" y2={zeroY}><stop stopColor={theme.lossAreaTop}/><stop offset="1" stopColor={theme.lossAreaBottom}/></linearGradient>
         <linearGradient id={`${id}-dd`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={theme.loss} stopOpacity={theme.drawdownOpacity}/><stop offset="1" stopColor={theme.loss} stopOpacity="0"/></linearGradient>
         <clipPath id={`${id}-above`}><rect x="48" y="0" width={plotWidth} height={Math.max(0,zeroY)}/></clipPath>

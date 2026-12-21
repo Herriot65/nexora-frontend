@@ -17,7 +17,7 @@ What changed, for the individual SVG card and the global Recharts chart:
   few pixels off the drawn edge.
 - The 1.5 px / 48% outline is removed: the edge path stays (1 px, `--equity-edge`) but is
   transparent in both themes, so the fill alone defines the shape, as in the reference.
-- The gradient is anchored to the curve's peak with a mid stop, using colours sampled from the reference (`#2b5c3f` to `#141f19`).
+- The gradient is anchored to the curve's peak with a mid stop, using colours sampled from the reference (`#2a583d` through `#1e392b` at 40% to `#141f1a`), and a softer pale green in light mode.
 - The individual y frame rounds up to the next labelled step, so the curve has headroom under
   a top label, as in the reference. The zero baseline is brighter and 1.5 px.
 
