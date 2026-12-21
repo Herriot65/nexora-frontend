@@ -10,6 +10,10 @@ import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
 
 const RING_RADIUS = 50;
 const RING_STROKE = 6;
+const STREAK_DEFINITIONS = {
+  "Longest win streak": "The most winning trades you had in a row.",
+  "Longest loss streak": "The most losing trades you had in a row.",
+};
 
 function Donut({ values, colors, centerValue, centerLabel, labels, valueLabels = values, hovered, onHover }) {
   useLanguage();
@@ -118,7 +122,7 @@ export default function DonutSection({ analytics }) {
   const payoff = formatRatio(summary.payoff);
 
   return (
-    <div className="analytics-outcomes-grid grid grid-cols-1 items-stretch gap-5">
+    <div className="analytics-outcomes-grid grid grid-cols-1 items-stretch gap-5" data-outcomes-combined>
       <DonutCard
         title={t("Win / loss")}
         action={<button type="button" aria-label={t("Include break-even in win rate")} aria-pressed={includeBreakEven}
@@ -163,6 +167,14 @@ export default function DonutSection({ analytics }) {
             index={2}
             interactive={includeBreakEven}
           />
+          <div data-outcome-streaks className="mt-2 space-y-1 border-t border-hairline pt-2">
+            {[["Longest win streak", summary.maxWinStreak], ["Longest loss streak", summary.maxLossStreak]].map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between gap-2 px-1.5 py-1 text-[12px] leading-4">
+                <span className="flex min-w-0 items-center gap-1 text-ink-secondary"><span className="min-w-0 break-words">{t(label)}</span><InfoTip label={label} text={STREAK_DEFINITIONS[label]} /></span>
+                <span className="font-medium tabular-nums text-ink">{value ?? 0}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </DonutCard>
 
@@ -195,17 +207,6 @@ export default function DonutSection({ analytics }) {
               onHover={setProfitHover}
               index={1}
             />
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-hairline px-1.5 pt-3 text-[12px] leading-4">
-            <span className="text-ink-secondary">{t("Net")}</span>
-            <span
-              className={cn(
-                "tabular-nums",
-                summary.net > 0 ? "text-profit" : summary.net < 0 ? "text-loss" : "text-ink",
-              )}
-            >
-              {formatValue(summary.net, unit)}
-            </span>
           </div>
         </div>
       </DonutCard>

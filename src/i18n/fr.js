@@ -1380,4 +1380,7 @@ export default {
   "Edit {name} field": "Modifier le champ {name}",
   "Remove {name} field": "Retirer le champ {name}",
   "Remove {name}?": "Retirer {name} ?",
+  "Results": "Résultats",
+  "Markets": "Marchés",
+  "Timing": "Horaires",
 };
