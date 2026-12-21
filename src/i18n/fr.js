@@ -1384,6 +1384,4 @@ export default {
   "Markets": "Marchés",
   "Timing": "Horaires",
   "Include break-even": "Inclure l’équilibre",
-  "incl. {count} BE": "dont {count} BE",
-  "excl. {count} BE": "hors {count} BE",
 };

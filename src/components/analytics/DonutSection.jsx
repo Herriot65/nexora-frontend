@@ -10,12 +10,8 @@ import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
 
 const RING_RADIUS = 50;
 const RING_STROKE = 6;
-const STREAK_DEFINITIONS = {
-  "Longest win streak": "The most winning trades you had in a row.",
-  "Longest loss streak": "The most losing trades you had in a row.",
-};
 
-function Donut({ values, colors, centerValue, centerLabel, centerNote, labels, valueLabels = values, hovered, onHover }) {
+function Donut({ values, colors, centerValue, centerLabel, labels, valueLabels = values, hovered, onHover }) {
   useLanguage();
   const circumference = 2 * Math.PI * RING_RADIUS;
   const segments = buildDonutSegments(values);
@@ -68,9 +64,7 @@ function Donut({ values, colors, centerValue, centerLabel, centerNote, labels, v
         <span className="mt-0.5 text-[11px] leading-4 text-ink-muted">
           {hovered === null ? centerLabel : labels[hovered]}
         </span>
-        {hovered === null && centerNote && (
-          <span data-break-even-note className="mt-0.5 text-[10px] leading-3 text-ink-muted opacity-80">{centerNote}</span>
-        )}
+
       </div>
     </div>
   );
@@ -114,7 +108,7 @@ function LegendRow({ color, label, value, hovered, onHover, index, interactive =
   return (
     <div
       className={cn(
-        "grid cursor-default items-center gap-x-1.5 rounded-md px-1.5 py-2 text-[12px] leading-5 transition-colors",
+        "grid cursor-default items-center gap-x-1.5 rounded-md px-1.5 py-2 text-[12px] leading-5 transition-[opacity,background-color] duration-200",
         !interactive && "opacity-50",
         hovered === index && "bg-surface-raised",
       )}
@@ -158,7 +152,7 @@ export default function DonutSection({ analytics }) {
   const payoff = formatRatio(summary.payoff);
 
   return (
-    <div className="analytics-outcomes-grid grid grid-cols-1 items-stretch gap-5" data-outcomes-combined>
+    <div className="analytics-outcomes-grid grid grid-cols-1 items-stretch gap-5">
       <DonutCard
         title={t("Win / loss")}
         action={<BreakEvenSwitch checked={includeBreakEven} onChange={()=>{setIncludeBreakEven(value=>!value);setOutcomeHover(null);}} />}
@@ -170,7 +164,6 @@ export default function DonutSection({ analytics }) {
           centerValue={winRate}
           labels={[t("Wins"), t("Losses"), t("Break-even")]}
           centerLabel={t("Win rate")}
-          centerNote={summary.breakEven > 0 ? t(includeBreakEven ? "incl. {count} BE" : "excl. {count} BE", { count: summary.breakEven }) : null}
           hovered={outcomeHover}
           onHover={setOutcomeHover}
         />
@@ -200,14 +193,6 @@ export default function DonutSection({ analytics }) {
             index={2}
             interactive={includeBreakEven}
           />
-          <div data-outcome-streaks className="mt-2 space-y-1 border-t border-hairline pt-2">
-            {[["Longest win streak", summary.maxWinStreak], ["Longest loss streak", summary.maxLossStreak]].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-2 px-1.5 py-1 text-[12px] leading-4">
-                <span className="flex min-w-0 items-center gap-1 text-ink-secondary"><span className="min-w-0 break-words">{t(label)}</span><InfoTip label={label} text={STREAK_DEFINITIONS[label]} /></span>
-                <span className="font-medium tabular-nums text-ink">{value ?? 0}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </DonutCard>
 

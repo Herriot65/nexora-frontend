@@ -17,7 +17,6 @@ try {
   assert.equal(await toggle.getAttribute('aria-checked'),'false');
   const percent=value=>value.replace('.',language==='fr-FR'?',':'.')+'%';
   const readout=card.locator('.analytics-donut > div > span').first();
-  const note=card.locator('[data-break-even-note]');assert.equal(await note.count(),['mixed','be'].includes(mode)?1:0,'BE note shows only when break-even trades exist');
   assert.equal(await readout.innerText(),['mixed','nobe'].includes(mode)?percent('50.0'):'—');
   assert.doesNotMatch(await average.innerText(),/%/,'Average win/loss has no percentage shares');
   assert.equal(await card.getByRole('button',{name:/^(Break-even|Seuil de rentabilité):/}).count(),0,'Excluded BE has no donut segment');

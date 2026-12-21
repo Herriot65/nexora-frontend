@@ -18,7 +18,7 @@ import BreakdownCard from "./BreakdownCard";
 import CalendarCard from "./CalendarCard";
 import DonutSection from "./DonutSection";
 import EquitySection from "./EquitySection";
-import KpiRow from "./KpiRow";
+import KpiRow, {StreakPair} from "./KpiRow";
 import MonthlyCard from "./MonthlyCard";
 import SequenceCards from "./SequenceCards";
 import TimingCard from "./TimingCard";
@@ -269,7 +269,7 @@ function AnalyticsTab({
         <>
           <KpiRow summary={analytics.summary} unit={analytics.unit} summaryOnly>
             <div className="analytics-featured-insights grid gap-5">
-              <div className="analytics-featured-equity flex min-w-0 flex-col gap-3"><EquitySection analytics={analytics} /></div>
+              <div className="analytics-featured-equity flex min-w-0 flex-col gap-3"><EquitySection analytics={analytics} /><StreakPair summary={analytics.summary}/></div>
               <DonutSection analytics={analytics} />
             </div>
           </KpiRow>

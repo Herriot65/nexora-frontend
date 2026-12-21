@@ -46,33 +46,7 @@
 }
 
 
-/* Equity leads on every width. Below 900px the two outcome rings share one card,
-   side by side, so they take one short row instead of two full screens. */
-@container performance (max-width: 899.98px) {
-  .analytics-page .analytics-outcomes-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0;
-    overflow: hidden;
-    border: 1px solid var(--hairline);
-    border-radius: 0.75rem;
-    background: var(--surface-card);
-  }
-  .analytics-page .analytics-outcomes-grid > .analytics-outcome {
-    border: 0;
-    border-radius: 0;
-  }
-  .analytics-page .analytics-outcomes-grid > .analytics-outcome + .analytics-outcome {
-    border-left: 1px solid var(--hairline);
-  }
-  .analytics-page .analytics-outcomes-grid .analytics-donut {
-    width: 96px;
-    height: 96px;
-  }
-  .analytics-page .analytics-outcomes-grid .analytics-donut-layout {
-    padding: 12px 10px 14px;
-  }
-}
-
+/* Equity leads on every width; the outcome rings follow it on narrow screens. */
 @container performance (min-width: 1100px) {
   .analytics-featured-insights {
     grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr);
