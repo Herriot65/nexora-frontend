@@ -23,7 +23,8 @@ try {
   payload.currencies=[{currency:'USD',pnl:eligible.length?String(total*100):null,eligible_count:eligible.length,missing_count:values.length-eligible.length},{currency:'EUR',pnl:null,eligible_count:0,missing_count:1}];
   for(const key of ['by_journal','by_asset','monthly','yearly','by_day','by_hour'])payload[key]={rows:[],truncated:false};
   payload.series_truncated=name==='truncated';if(payload.series_truncated)payload.series=payload.series.slice(0,2);
-  await page.goto('http://127.0.0.1:4246/analytics?journal=all');
+  // All-journal Analytics now shows the full per-trade board; the normalized summary lives on the dashboard.
+  await page.goto('http://127.0.0.1:4246/dashboard?journal=all');
   await page.getByText(eligible.length?'Normalized R performance':'No realized R data',{exact:true}).waitFor();
   const metric=label=>page.locator('.analytics-card').filter({has:page.locator('p').filter({hasText:new RegExp(`^${label}$`)})}).locator('.analytics-kpi-value');
   assert.equal((await metric('Total realized R').innerText()).trim(),eligible.length?`${total>0?'+':total<0?'−':''}${Math.abs(total).toFixed(2)}R`:'—');
@@ -34,7 +35,7 @@ try {
    const plot=page.locator('.nx-performance-plot');await plot.scrollIntoViewIfNeeded();
    assert.equal(await plot.locator('.recharts-line-dots circle').count(),0);
    const paint=await plot.locator('.recharts-line-curve').evaluate(node=>({stroke:getComputedStyle(node).stroke,width:getComputedStyle(node).strokeWidth,declared:node.getAttribute('stroke')}));
-   assert.equal(paint.width,'1.5px','Stylesheet must not override the shared line weight');
+   assert.equal(paint.width,'1px','Stylesheet must not override the shared edge weight');
    assert.ok(paint.stroke.includes('url('),'Stylesheet must not override the signed gradient');
    const b=await plot.boundingBox();await page.touchscreen.tap(b.x+b.width*.6,b.y+b.height*.5);
    await page.locator('.recharts-tooltip-wrapper').filter({hasText:/R/}).waitFor();

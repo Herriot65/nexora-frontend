@@ -43,7 +43,7 @@ try {
  assert.equal(await page.getByTestId("analytics-kpis").getByText("+0.63R",{exact:true}).count(),1);
  assert.equal(await page.getByText("Recovery factor 1.7",{exact:true}).count(),0);await page.getByRole("button",{name:"About Max drawdown",exact:true}).click();await page.getByText("The steepest fall in your results from a previous peak.",{exact:true}).waitFor();await page.keyboard.press("Escape");
  for(const value of ["+5.00R","+0.63R","2.25","\u22123.00R","+3.00R","\u22121.33R"]) assert.ok(await page.getByTestId("analytics-kpis").getByText(value,{exact:true}).count()>=1,`Preserved metric value ${value}`);
- assert.equal(await page.getByText("50.0% excluding break-even",{exact:true}).count(),0);await page.getByRole("button",{name:"Include break-even in win rate",exact:true}).waitFor();
+ assert.equal(await page.getByText("50.0% excluding break-even",{exact:true}).count(),0);await page.getByRole("switch",{name:"Include break-even in win rate",exact:true}).waitFor();
  for(const value of ["+9.00R","\u22124.00R"]) assert.equal(await page.getByText(value,{exact:true}).count(),0);
  assert.equal(await page.getByRole("heading",{name:"Monthly net R"}).count(),0);
  assert.equal(await page.getByText("December 2025",{exact:true}).count(),1);

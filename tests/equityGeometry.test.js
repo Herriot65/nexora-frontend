@@ -44,14 +44,38 @@ test('user-space gradient reproduces reference y=139 within the 57..389 frame',(
  for(const baseline of [57,100,389])assert.ok(equityGradientStart(10,baseline)>=10&&equityGradientStart(10,baseline)<=baseline);
 });
 
-test('density switches only above 60 plotted observations, without dropping endpoints',async()=>{
+test('every density uses the monotone connector through each plotted point',async()=>{
  const {equityPaths,equityInterpolation}=await import('../src/components/charts/equityGeometry.js');
- for(const size of [1,2,59,60,61,96]){
+ for(const size of [2,59,60,61,96,240]){
   const data=Array.from({length:size},(_,i)=>({x:i,y:i%3-1}));
-  const path=equityPaths(data,10).line;
-  assert.equal(equityInterpolation(size),size>60?'linear':'monotoneX');
-  assert.equal((path.match(size>60?/L/g:/C/g)||[]).length,size-1);
+  assert.equal(equityInterpolation(size),'monotoneX');
+  assert.equal((equityPaths(data,10).line.match(/C/g)||[]).length,size-1);
  }
+});
+
+test('display thinning keeps only recorded points, endpoints and extremes, and leaves sparse data alone',async()=>{
+ const {equityDisplayPoints,equityPointBudget}=await import('../src/components/charts/equityGeometry.js');
+ assert.equal(equityPointBudget(0),24);assert.equal(equityPointBudget(277),35);assert.equal(equityPointBudget(836),105);
+ const sparse=Array.from({length:30},(_,i)=>({x:i,y:Math.sin(i)}));
+ assert.deepEqual(equityDisplayPoints(sparse,35),sparse);
+ let value=0;const dense=Array.from({length:240},(_,i)=>({x:i*1.2,y:(value+=i%7===3?-9:i%2?2:-1)}));
+ const copy=structuredClone(dense),shown=equityDisplayPoints(dense,35);
+ assert.deepEqual(dense,copy,'input is not mutated');
+ assert.ok(shown.length<=40&&shown.length>=30);
+ assert.equal(shown[0],dense[0]);assert.equal(shown.at(-1),dense.at(-1));
+ assert.ok(shown.every(point=>dense.includes(point)),'no averaged or invented points');
+ assert.ok(shown.every((point,i)=>!i||point.x>shown[i-1].x),'order is preserved');
+ const ys=dense.map(p=>p.y);
+ assert.ok(shown.some(p=>p.y===Math.min(...ys)));assert.ok(shown.some(p=>p.y===Math.max(...ys)));
+});
+
+test('display thinning keeps missing values as gaps',async()=>{
+ const {equityDisplayPoints,equityPaths}=await import('../src/components/charts/equityGeometry.js');
+ const points=[...Array.from({length:100},(_,i)=>({x:i,y:i%5})),null,...Array.from({length:100},(_,i)=>({x:101+i,y:-(i%4)}))];
+ const shown=equityDisplayPoints(points,30);
+ assert.equal(shown.filter(p=>p===null).length,1);
+ assert.equal((equityPaths(shown,0).area.match(/Z/g)||[]).length,2);
+ assert.deepEqual(equityDisplayPoints([],30),[]);assert.deepEqual(equityDisplayPoints([null,{x:1,y:NaN}],30),[]);
 });
 
 test('date tick indices are unique observed positions, including empty and single-point data',async()=>{

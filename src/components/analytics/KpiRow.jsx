@@ -78,8 +78,9 @@ export function StreakPair({summary}) {
     },
   ];
 
-  return <div className="analytics-stats-grid grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline">
-    {strip.map(stat=><StripCell key={stat.label} {...stat}/>)}
+  // Two separate small cards, side by side under the equity chart.
+  return <div className="analytics-stats-grid grid grid-cols-2 gap-3">
+    {strip.map(stat=><div key={stat.label} className="min-w-0 overflow-hidden rounded-xl border border-hairline"><StripCell {...stat}/></div>)}
   </div>;
 }
 

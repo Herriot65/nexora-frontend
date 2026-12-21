@@ -9,6 +9,7 @@ import {
   assertBreakdownTotals,
   breakEvenThresholdR,
   computeAnalytics,
+  effectiveStatus,
   filterTrades,
   getRangeBounds,
   monthKey,
@@ -115,7 +116,25 @@ export function useJournalAnalytics({
     [dateFilteredTrades, filters],
   );
 
-  const unitOptions = useMemo(() => availableUnits(filteredTrades, startingCapital), [filteredTrades, startingCapital]);
+  // Combined (all-journal) view: R always; money only when every journal shares one
+  // currency; percentages never, since each journal has its own account size.
+  const combined = !!journal?.combined;
+  const currencyTotals = useMemo(() => {
+    if (!combined) return [];
+    const totals = new Map();
+    filteredTrades.forEach(trade => {
+      if (effectiveStatus(trade) === "OPEN" || trade.pnl_amount == null) return;
+      const currency = trade.journal?.currency || "—";
+      totals.set(currency, (totals.get(currency) ?? 0) + Number(trade.pnl_amount));
+    });
+    return [...totals].map(([currency, total]) => ({ currency, total }));
+  }, [combined, filteredTrades]);
+  const unitOptions = useMemo(() => {
+    const options = availableUnits(filteredTrades, startingCapital);
+    if (!combined) return options;
+    const currencies = new Set(filteredTrades.map(trade => trade.journal?.currency).filter(Boolean));
+    return options.filter(option => option.value === "R" || (option.value === "USD" && currencies.size === 1));
+  }, [filteredTrades, startingCapital, combined]);
   const effectiveUnit = unitOptions.some(o => o.value === unit) ? unit : "R";
 
   const analytics = useMemo(
@@ -168,6 +187,8 @@ export function useJournalAnalytics({
   );
 
   return {
+    combined,
+    currencyTotals,
     unitOptions,
     allTrades: allTrades ?? [],
     filteredTrades,

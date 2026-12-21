@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import InfoTip from "@/components/ui/InfoTip";
 
 import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
+import BreakEvenSwitch from "./BreakEvenSwitch";
+import { setIncludeBreakEven, useAnalyticsView } from "@/hooks/useAnalyticsView";
 
 const RING_RADIUS = 50;
 const RING_STROKE = 6;
@@ -64,6 +66,7 @@ function Donut({ values, colors, centerValue, centerLabel, labels, valueLabels =
         <span className="mt-0.5 text-[11px] leading-4 text-ink-muted">
           {hovered === null ? centerLabel : labels[hovered]}
         </span>
+
       </div>
     </div>
   );
@@ -74,7 +77,7 @@ function LegendRow({ color, label, value, hovered, onHover, index, interactive =
   return (
     <div
       className={cn(
-        "grid cursor-default items-center gap-x-1.5 rounded-md px-1.5 py-2 text-[12px] leading-5 transition-colors",
+        "grid cursor-default items-center gap-x-1.5 rounded-md px-1.5 py-2 text-[12px] leading-5 transition-[opacity,background-color] duration-200",
         !interactive && "opacity-50",
         hovered === index && "bg-surface-raised",
       )}
@@ -113,7 +116,7 @@ export default function DonutSection({ analytics }) {
   const { summary, unit } = analytics;
   const [outcomeHover, setOutcomeHover] = useState(null);
   const [profitHover, setProfitHover] = useState(null);
-  const [includeBreakEven,setIncludeBreakEven]=useState(false);
+  const { includeBreakEven } = useAnalyticsView();
   const winRate=includeBreakEven ? (summary.closedCount ? formatPercent(summary.winRate) : "—") : (summary.decidedCount ? formatPercent(summary.decidedWinRate) : "—");
   const payoff = formatRatio(summary.payoff);
 
@@ -121,11 +124,7 @@ export default function DonutSection({ analytics }) {
     <div className="analytics-outcomes-grid grid grid-cols-1 items-stretch gap-5">
       <DonutCard
         title={t("Win / loss")}
-        action={<button type="button" aria-label={t("Include break-even in win rate")} aria-pressed={includeBreakEven}
-          onClick={()=>{setIncludeBreakEven(value=>!value);setOutcomeHover(null);}}
-          className={cn("rounded-md border px-2 py-1 text-[11px] leading-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",includeBreakEven?"border-primary/30 bg-primary/10 text-primary":"border-hairline text-ink-muted hover:bg-surface-raised")}>
-          {t("Include BE")}
-        </button>}
+        action={<BreakEvenSwitch checked={includeBreakEven} onChange={()=>{setIncludeBreakEven(!includeBreakEven);setOutcomeHover(null);}} />}
       >
         <Donut
           values={[summary.wins, summary.losses, includeBreakEven ? summary.breakEven : 0]}
@@ -195,17 +194,6 @@ export default function DonutSection({ analytics }) {
               onHover={setProfitHover}
               index={1}
             />
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-hairline px-1.5 pt-3 text-[12px] leading-4">
-            <span className="text-ink-secondary">{t("Net")}</span>
-            <span
-              className={cn(
-                "tabular-nums",
-                summary.net > 0 ? "text-profit" : summary.net < 0 ? "text-loss" : "text-ink",
-              )}
-            >
-              {formatValue(summary.net, unit)}
-            </span>
           </div>
         </div>
       </DonutCard>

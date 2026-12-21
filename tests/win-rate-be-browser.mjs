@@ -10,17 +10,17 @@ try {
   const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(language=>localStorage.setItem('nexora_language',language),language);
   await page.goto(`http://127.0.0.1:4264/tests/analytics.html?outcomes=${mode}`);await selectAnalyticsRange(page,'ALL');
-  if(mode==='open'){await page.getByText(language==='fr-FR'?'Aucun trade sur cette période':'No trades in this range',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:/Include break-even in win rate|Inclure les trades à l’équilibre/}).count(),0);assert.deepEqual(errors,[]);await page.close();continue;}
+  if(mode==='open'){await page.getByText(language==='fr-FR'?'Aucun trade sur cette période':'No trades in this range',{exact:true}).waitFor();assert.equal(await page.getByRole('switch',{name:/Include break-even in win rate|Inclure les trades à l’équilibre/}).count(),0);assert.deepEqual(errors,[]);await page.close();continue;}
   const card=page.locator('section').filter({has:page.getByRole('heading',{name:language==='fr-FR'?'Gains / pertes':'Win / loss',exact:true})});
   const average=page.locator('section').filter({has:page.getByRole('heading',{name:language==='fr-FR'?'Gain / perte moyens':'Avg win / loss',exact:true})});
-  const toggle=card.getByRole('button',{name:language==='fr-FR'?'Inclure les trades à l’équilibre dans le taux de réussite':'Include break-even in win rate',exact:true});await toggle.waitFor();
-  assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+  const toggle=card.getByRole('switch',{name:language==='fr-FR'?'Inclure les trades à l’équilibre dans le taux de réussite':'Include break-even in win rate',exact:true});await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-checked'),'false');
   const percent=value=>value.replace('.',language==='fr-FR'?',':'.')+'%';
   const readout=card.locator('.analytics-donut > div > span').first();
   assert.equal(await readout.innerText(),['mixed','nobe'].includes(mode)?percent('50.0'):'—');
   assert.doesNotMatch(await average.innerText(),/%/,'Average win/loss has no percentage shares');
   assert.equal(await card.getByRole('button',{name:/^(Break-even|Seuil de rentabilité):/}).count(),0,'Excluded BE has no donut segment');
-  await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-checked'),'true');
   assert.equal(await readout.innerText(),mode==='mixed'?percent('33.3'):mode==='be'?percent('0.0'):mode==='nobe'?percent('50.0'):'—');
   if(mode==='mixed'||mode==='be')assert.equal(await card.getByRole('button',{name:/^(Break-even|Seuil de rentabilité):/}).count(),1);
   await toggle.click();assert.equal(await readout.innerText(),['mixed','nobe'].includes(mode)?percent('50.0'):'—');

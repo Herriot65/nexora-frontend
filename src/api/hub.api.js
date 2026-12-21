@@ -12,8 +12,13 @@ const loadHubTrades = async (workspaceId, { years = [] } = {}) => {
 
   const params = { ordering: "entry_datetime,id", page_size: 1000, compact: "1" };
   if (years.length > 0) params.year__in = years.join(",");
+  // "all:<type>" loads every active journal of that type through the global read API.
+  // Each record keeps its own journal's break-even status (effective_status).
+  const combinedType = String(workspaceId).startsWith("all:") ? String(workspaceId).slice(4) : null;
+  const url = combinedType ? "/trades/" : `/journals/${workspaceId}/trades/`;
+  if (combinedType) Object.assign(params, { journal: "all", journal_type: combinedType, include_synthetic: "false" });
 
-  const { data: firstPage } = await api.get(`/journals/${workspaceId}/trades/`, { params });
+  const { data: firstPage } = await api.get(url, { params });
   const allResults = [...(firstPage.results ?? [])];
   const totalCount = firstPage.count ?? allResults.length;
 
@@ -22,7 +27,7 @@ const loadHubTrades = async (workspaceId, { years = [] } = {}) => {
     const pages = await mapConcurrent(
       Array.from({ length: totalPages - 1 }, (_, i) => i + 2),
       4,
-      page => api.get(`/journals/${workspaceId}/trades/`, { params: { ...params, page } }),
+      page => api.get(url, { params: { ...params, page } }),
     );
     pages.forEach(response => allResults.push(...(response.data.results ?? [])));
   }

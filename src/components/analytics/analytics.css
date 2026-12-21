@@ -46,8 +46,7 @@
 }
 
 
-/* Keep both outcome charts in the primary reading path. On narrow screens,
-   their DOM order puts them before the taller equity chart. */
+/* Equity leads on every width; the outcome rings follow it on narrow screens. */
 @container performance (min-width: 1100px) {
   .analytics-featured-insights {
     grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr);
@@ -62,9 +61,41 @@
     grid-column: 1;
     grid-row: 1;
   }
+  /* The equity card absorbs any extra row height, so no blank space opens under
+     the streak cards when the ring column is taller. */
+  .analytics-featured-equity > section {
+    flex: 1 1 auto;
+  }
+  /* Compact ring cards beside the equity chart: smaller ring, legend beside it,
+     content centred in whatever height the row gives them. */
+  .analytics-page .analytics-featured-insights .analytics-outcome {
+    display: flex;
+    flex-direction: column;
+  }
+  .analytics-page .analytics-featured-insights .analytics-outcome .analytics-donut-layout {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 20px 16px;
+  }
+  .analytics-page .analytics-featured-insights .analytics-outcome .analytics-donut {
+    width: 112px;
+    height: 112px;
+  }
 }
 
 /* Overview stays compact; detailed outcome charts belong to Analytics. */
 @container performance (min-width: 1000px) {
   .nx-overview-grid { grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr); }
+}
+
+/* Phones: the date-range buttons share one full-width row and never wrap. */
+@media (max-width: 639.98px) {
+  .analytics-date-range > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
 }

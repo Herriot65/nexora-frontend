@@ -7,6 +7,7 @@ import { formatPercent, formatValue } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
+import { useAnalyticsView } from "@/hooks/useAnalyticsView";
 
 const COLUMNS = [
   { key: "label", label: "Asset", width: "minmax(140px,1fr)", align: "left" },
@@ -23,7 +24,7 @@ function compareRows(a, b, key) {
   return (Number(a[key]) || 0) - (Number(b[key]) || 0);
 }
 
-function SortHeader({ column, sort, onSort }) {
+export function SortHeader({ column, sort, onSort }) {
   useLanguage();
   const active = sort.key === column.key;
   return (
@@ -46,7 +47,7 @@ function SortHeader({ column, sort, onSort }) {
   );
 }
 
-function NetCell({ value, maxAbs, unit, diverging = false, muted = false, barTop = false }) {
+export function NetCell({ value, maxAbs, unit, diverging = false, muted = false, barTop = false }) {
   useLanguage();
   const width = maxAbs > 0 ? Math.min(100, Math.abs(value) / maxAbs * 100) : 0;
   return (
@@ -115,7 +116,9 @@ export default function BreakdownCard({ analytics, filters, onFilter }) {
   const [sort, setSort] = useState({ key: "net", dir: "desc" });
   const [expanded, setExpanded] = useState(false);
   const { unit, summary } = analytics;
-  const rows = analytics.assets;
+  const { includeBreakEven } = useAnalyticsView();
+  // Win rate follows the page's break-even switch, like the Win / loss ring.
+  const rows = analytics.assets.map((row) => includeBreakEven ? row : { ...row, winRate: row.wins + row.losses ? row.decidedWinRate : null });
 
   const sortedRows = [...rows].sort((a, b) => {
     const result = compareRows(a, b, sort.key);
@@ -184,7 +187,7 @@ export default function BreakdownCard({ analytics, filters, onFilter }) {
               {summary?.closedCount ?? 0}
             </span>
             <span className="text-right text-[12px] tabular-nums text-ink-secondary">
-              {formatPercent(summary?.winRate)}
+              {formatPercent(includeBreakEven ? summary?.winRate : summary?.decidedCount ? summary.decidedWinRate : null)}
             </span>
             <span
               className={cn(

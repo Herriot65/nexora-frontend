@@ -1,7 +1,61 @@
-// Preserve every observed value. Sparse paths flow through points with monotone
-// tangents; dense paths retain the requested linear segments above 60 points.
-export function equityInterpolation(pointCount) {
-  return pointCount>60?'linear':'monotoneX';
+// Every drawn connector is a monotone curve: it passes through each plotted
+// observation without overshooting it or inventing a new peak or trough.
+export function equityInterpolation() {
+  return 'monotoneX';
+}
+
+// How many observations a plot of this width can show as a calm, readable curve.
+// Roughly one observation per 8 CSS pixels, never fewer than 24.
+export function equityPointBudget(plotWidth) {
+  return Math.max(24, Math.round((Number(plotWidth) || 0) / 8));
+}
+
+// Largest-Triangle-Three-Buckets on one gap-free run of points, by index.
+function largestTriangles(segment, budget) {
+  if (budget >= segment.length || budget < 3) return segment.map((_, i) => i);
+  const picked = [0], every = (segment.length - 2) / (budget - 2);
+  let anchor = 0;
+  for (let bucket = 0; bucket < budget - 2; bucket++) {
+    const nextStart = Math.floor((bucket + 1) * every) + 1, nextEnd = Math.min(segment.length, Math.floor((bucket + 2) * every) + 1);
+    let avgX = 0, avgY = 0;
+    for (let i = nextStart; i < nextEnd; i++) { avgX += segment[i].x; avgY += segment[i].y; }
+    const count = Math.max(1, nextEnd - nextStart);
+    avgX /= count; avgY /= count;
+    const start = Math.floor(bucket * every) + 1, end = Math.floor((bucket + 1) * every) + 1, a = segment[anchor];
+    let best = start, bestArea = -1;
+    for (let i = start; i < end; i++) {
+      const area = Math.abs((a.x - avgX) * (segment[i].y - a.y) - (a.x - segment[i].x) * (avgY - a.y));
+      if (area > bestArea) { bestArea = area; best = i; }
+    }
+    picked.push(best); anchor = best;
+  }
+  picked.push(segment.length - 1);
+  return picked;
+}
+
+// Display-only thinning for dense curves. Every point returned is a recorded
+// observation (never an average), the first and last observations and each
+// run's highest and lowest observations are always kept, and missing values
+// still split the curve. Tooltips and inspection keep reading every trade.
+export function equityDisplayPoints(points, budget) {
+  const runs = [];
+  let run = [];
+  for (const point of points) {
+    if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) run.push(point);
+    else if (run.length) { runs.push(run); run = []; }
+  }
+  if (run.length) runs.push(run);
+  const total = runs.reduce((sum, r) => sum + r.length, 0);
+  if (!total || total <= budget) return runs.flatMap((r, i) => i ? [null, ...r] : r);
+  return runs.flatMap((r, runIndex) => {
+    const share = Math.max(3, Math.round(budget * r.length / total));
+    const keep = new Set(largestTriangles(r, share));
+    let high = 0, low = 0;
+    r.forEach((p, i) => { if (p.y < r[high].y) high = i; if (p.y > r[low].y) low = i; });
+    keep.add(high); keep.add(low);
+    const chosen = [...keep].sort((a, b) => a - b).map(i => r[i]);
+    return runIndex ? [null, ...chosen] : chosen;
+  });
 }
 
 export function equityTickIndices(pointCount, limit) {
@@ -34,7 +88,7 @@ function monotoneLine(points) {
   },`M${points[0].x} ${points[0].y}`);
 }
 
-export function equityPaths(points, baseline, interpolation=equityInterpolation(points.filter(point=>point&&Number.isFinite(point.x)&&Number.isFinite(point.y)).length)) {
+export function equityPaths(points, baseline, interpolation=equityInterpolation()) {
   const segments=[];
   let segment=[];
   for(const point of points){

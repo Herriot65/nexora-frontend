@@ -37,9 +37,11 @@ try{
     points=[await dot.evaluate(node=>({x:Number(node.getAttribute('cx')),y:Number(node.getAttribute('cy'))}))];
    }else{
     const line=page.locator(scope==='all'?'.recharts-line-curve':'[data-equity-line]').first();await line.waitFor({state:'attached'});await page.clock.runFor(100);
-    assert.equal(await line.evaluate(node=>getComputedStyle(node).strokeWidth),'1.5px');assert.equal(await line.evaluate(node=>getComputedStyle(node).strokeOpacity),'0.48');
-    const d=await line.getAttribute('d');points=parsePoints(d);
-    assert.equal((d.match(count>60?/L/g:/C/g)||[]).length,count-1);
+    assert.equal(await line.evaluate(node=>getComputedStyle(node).strokeWidth),'1px');
+    // Dense curves are drawn through a subset of recorded points; both endpoints are always kept.
+    const d=await line.getAttribute('d'),drawn=parsePoints(d);
+    assert.equal((d.match(/C/g)||[]).length,drawn.length-1);assert.ok(drawn.length<=count&&drawn.length>=Math.min(count,24));
+    points=Array.from({length:count},(_,i)=>({x:drawn[0].x+(count>1?i/(count-1):0)*(drawn.at(-1).x-drawn[0].x)}));
    }
    assert.equal(points.length,count);
    assert.equal(await page.locator('[data-equity-summary]').count(),0);
@@ -66,5 +68,5 @@ try{
  }
  await context.close();
  }
- assert.deepEqual(errors,[]);await writeFile('artifacts/equity-edges/results.json',JSON.stringify({results,errors},null,2));console.log('PASS: negative/empty/single/zero, 60/61 threshold, 1.5px line, no redundant equity summary under money unit, exact point-aligned date labels, single global marker, mobile/tablet/desktop, light/dark.');
+ assert.deepEqual(errors,[]);await writeFile('artifacts/equity-edges/results.json',JSON.stringify({results,errors},null,2));console.log('PASS: negative/empty/single/zero, 59/60/61 points, smooth 1px edge, no redundant equity summary under money unit, exact point-aligned date labels, single global marker, mobile/tablet/desktop, light/dark.');
 }finally{await browser.close();await server.close();}

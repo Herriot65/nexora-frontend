@@ -4,11 +4,11 @@ import { useLanguage } from "@/i18n/useLanguage";
 import "./analytics.css";
 import { useRef, useState } from "react";
 import { BarChart3, Sparkles } from "lucide-react";
-import { format, subMonths } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useJournalAnalytics } from "@/hooks/useJournalAnalytics";
+import { setAnalyticsCustomRange, setAnalyticsRange, useAnalyticsView } from "@/hooks/useAnalyticsView";
 import { breakEvenThresholdR, tradesToCsv } from "@/lib/analytics";
 
 import TradeDetailPanel from "@/components/journal/TradeDetailPanel";
@@ -22,6 +22,11 @@ import KpiRow, {StreakPair} from "./KpiRow";
 import MonthlyCard from "./MonthlyCard";
 import SequenceCards from "./SequenceCards";
 import TimingCard from "./TimingCard";
+
+// Quiet group headings that break the long report into scannable parts.
+function SectionLabel({ children }) {
+  return <h3 className="analytics-section-label !mb-[-4px] pt-2 text-[13px] font-medium leading-5 tracking-[-0.01em] text-ink-secondary min-[900px]:!mb-[-8px]">{children}</h3>;
+}
 
 function LoadingSkeleton({ sampleEnabled }) {
   useLanguage();
@@ -82,14 +87,12 @@ function AnalyticsTab({
 }) {
   useLanguage();
   const [selectedTrade, setSelectedTrade] = useState(null);
-  const [range, setRange] = useState("YTD");
+  const { range, customRange } = useAnalyticsView();
+  const setRange = setAnalyticsRange;
+  const setCustomRange = setAnalyticsCustomRange;
   const [unit, setUnit] = useState("R");
   const [filters, setFilters] = useState({ assets: [], setups: [], sessions: [] });
   const [calendarMonth, setCalendarMonth] = useState(null);
-  const [customRange, setCustomRange] = useState(() => ({
-    start: format(subMonths(new Date(), 3), "yyyy-MM-dd"),
-    end: format(new Date(), "yyyy-MM-dd"),
-  }));
   const calendarRef = useRef(null);
 
   const {
@@ -103,6 +106,8 @@ function AnalyticsTab({
     refetch,
     hasData,
     hasRangeData,
+    combined,
+    currencyTotals,
   } = useJournalAnalytics({
     range,
     customRange,
@@ -209,8 +214,8 @@ function AnalyticsTab({
         {header}
         <NoticeCard
           title={t("No data yet")}
-          description={t("Add closed trades to this journal, or explore the board with a realistic sample dataset.")}
-          action={
+          description={t(combined ? "Add closed trades to any of your active journals to see combined results here." : "Add closed trades to this journal, or explore the board with a realistic sample dataset.")}
+          action={combined ? null : 
             <div className="flex flex-col items-center gap-2">
               <Button size="sm" onClick={() => onToggleSynthetic(true)} disabled={syntheticBusy}>
                 <Sparkles className="size-3.5" />
@@ -229,10 +234,13 @@ function AnalyticsTab({
       {!embedded && <div className="flex flex-wrap items-end justify-between gap-3 pb-1">
         <div>
           <h2 className="text-[22px] font-medium leading-8 tracking-tight text-ink">{t("Performance")}</h2>
-          <p className="mt-1 text-[13px] leading-5 text-ink-secondary">{t("Returns, risk and the patterns behind your trades.")}</p>
         </div>
       </div>}
       {header}
+      {combined && <p data-combined-note className="-mt-2 text-[12px] leading-5 text-ink-muted">
+        {t("Combined results from all active journals, in R. Each trade keeps its own journal's break-even rule. Percentages stay per journal because account sizes differ.")}
+        {currencyTotals.length > 1 && <> {t("Money by currency:")} {currencyTotals.map(row => `${row.currency} ${row.total >= 0 ? "+" : "−"}${Math.abs(row.total).toFixed(2)}`).join(" · ")}</>}
+      </p>}
       <TradeDetailPanel
         trade={
           selectedTrade ? { ...selectedTrade.original, _derivedStatus: selectedTrade.status } : null
@@ -265,15 +273,18 @@ function AnalyticsTab({
         <>
           <KpiRow summary={analytics.summary} unit={analytics.unit} summaryOnly>
             <div className="analytics-featured-insights grid gap-5">
-              <DonutSection analytics={analytics} />
               <div className="analytics-featured-equity flex min-w-0 flex-col gap-3"><EquitySection analytics={analytics} /><StreakPair summary={analytics.summary}/></div>
+              <DonutSection analytics={analytics} />
             </div>
           </KpiRow>
 
+          <SectionLabel>{t("Results")}</SectionLabel>
           <SequenceCards analytics={analytics} onOpenTrade={setSelectedTrade} />
 
+          <SectionLabel>{t("Markets")}</SectionLabel>
           <BreakdownCard analytics={analytics} filters={filters} onFilter={toggleFilter} />
 
+          <SectionLabel>{t("Timing")}</SectionLabel>
           <TimingCard analytics={analytics} />
 
           <div ref={calendarRef} className="scroll-mt-32">
