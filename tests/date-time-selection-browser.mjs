@@ -24,21 +24,19 @@ try {
       await calendar.getByRole('combobox', { name: 'Choose the Month', exact: true }).click();
       await page.getByRole('option', { name: 'December', exact: true }).click();
       await calendar.getByRole('button', { name: label.startsWith('Exit') ? /December 6th, 2026/ : /December 5th, 2026/ }).click();
-      await calendar.getByRole('textbox', { name: `${label} hour`, exact: true }).fill('14');
-      await calendar.getByRole('textbox', { name: `${label} minute`, exact: true }).fill('27');
-      await calendar.getByRole('textbox', { name: `${label} hour`, exact: true }).fill('15');
+      await calendar.getByLabel(`${label} – Time`, { exact: true }).fill('14:27');
+      await calendar.getByLabel(`${label} – Time`, { exact: true }).fill('15:27');
       await calendar.getByRole('button', { name: label.startsWith('Exit') ? /December 6th, 2026/ : /December 5th, 2026/ }).click();
       // Done must commit the active input, without requiring Tab first.
       if (mobile) await calendar.getByRole('button', { name: 'Done', exact: true }).tap();
       else await calendar.getByRole('button', { name: 'Done', exact: true }).click();
       assert.match(await page.getByRole('button', { name: label, exact: true }).innerText(), /15:27/);
       await page.getByRole('button', { name: label, exact: true }).click();
-      assert.equal(await calendar.getByRole('textbox', { name: `${label} hour`, exact: true }).inputValue(), '15');
-      assert.equal(await calendar.getByRole('textbox', { name: `${label} minute`, exact: true }).inputValue(), '27');
+      assert.equal(await calendar.getByLabel(`${label} – Time`, { exact: true }).inputValue(), '15:27');
       await page.keyboard.press('Escape');
     }
     await page.getByRole('button', { name: 'Entry date/time', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Entry date/time minute', exact: true }).fill('42');
+    await page.getByLabel('Entry date/time – Time', { exact: true }).fill('15:42');
     await page.keyboard.press('Escape');
     assert.match(await page.getByRole('button', { name: 'Entry date/time', exact: true }).innerText(), /15:42/, 'Dismissing the picker must retain the active time edit');
     await page.getByRole('button', { name: 'Save Trade', exact: true }).click();

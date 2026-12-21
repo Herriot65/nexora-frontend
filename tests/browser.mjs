@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { selectAnalyticsDate } from "./date-picker-helpers.mjs";
+import { selectAnalyticsDate, selectAnalyticsRange } from "./date-picker-helpers.mjs";
 import { createServer } from "vite";
 import { mkdir } from "node:fs/promises";
 // Install playwright locally or supply PLAYWRIGHT_MODULE pointing to its index.mjs.
@@ -13,7 +13,7 @@ try {
  page.setDefaultTimeout(10000);
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  await page.goto("http://127.0.0.1:4179/tests/analytics.html");
- await page.getByRole("button",{name:"All",exact:true}).click();
+ await selectAnalyticsRange(page, 'ALL');
  await page.getByRole("heading",{name:"Equity and drawdown"}).waitFor();
  assert.equal(await page.getByRole("heading",{name:"Monthly net R"}).count(),1);
  // Repeated analytics reads share one request, including simultaneous tab mounts.
@@ -36,15 +36,15 @@ try {
   } finally { api.defaults.adapter = adapter; clearQueryCache(); }
  });
 
- await page.getByRole("button",{name:"Custom",exact:true}).click();
+ await selectAnalyticsRange(page, 'CUSTOM');
  await selectAnalyticsDate(page, "analytics-start", "2025-01-01");
  await selectAnalyticsDate(page, "analytics-end", "2025-12-31");
  await page.getByText("8 trades",{exact:true}).first().waitFor();
  assert.equal(await page.getByTestId("analytics-kpis").getByText("+0.63R",{exact:true}).count(),1);
  assert.equal(await page.getByText("Recovery factor 1.7",{exact:true}).count(),0);await page.getByRole("button",{name:"About Max drawdown",exact:true}).click();await page.getByText("The steepest fall in your results from a previous peak.",{exact:true}).waitFor();await page.keyboard.press("Escape");
  for(const value of ["+5.00R","+0.63R","2.25","\u22123.00R","+3.00R","\u22121.33R"]) assert.ok(await page.getByTestId("analytics-kpis").getByText(value,{exact:true}).count()>=1,`Preserved metric value ${value}`);
- assert.equal(await page.getByText("50.0% excluding break-even",{exact:true}).count(),1);
- for(const value of ["+9.00R","\u22124.00R"]) assert.equal(await page.getByText(value,{exact:true}).count(),1);
+ assert.equal(await page.getByText("50.0% excluding break-even",{exact:true}).count(),0);await page.getByRole("button",{name:"Include break-even in win rate",exact:true}).waitFor();
+ for(const value of ["+9.00R","\u22124.00R"]) assert.equal(await page.getByText(value,{exact:true}).count(),0);
  assert.equal(await page.getByRole("heading",{name:"Monthly net R"}).count(),0);
  assert.equal(await page.getByText("December 2025",{exact:true}).count(),1);
  const bars=page.locator("section").filter({has:page.getByRole("heading",{name:"By asset",exact:true})});
@@ -52,7 +52,7 @@ try {
  assert.ok(await bars.locator(".bg-loss").count()>0);
  assert.equal(await page.getByRole("button",{name:"Next month"}).isVisible(),false);
  // Focus drives the same readouts as hover.
- await page.getByRole("button",{name:"Wins: 37.5%"}).focus();
+ await page.getByRole("button",{name:"Wins: 3"}).focus();
  assert.equal(await page.getByText("Wins",{exact:true}).count(),2);
  await page.getByRole("img",{name:/Equity and drawdown across/}).focus();
  await page.keyboard.press("ArrowRight");
@@ -92,7 +92,7 @@ try {
  await page.getByText("9 trades",{exact:true}).first().waitFor();
  // Check the new visual hierarchy with a realistic trade density as well.
  await page.goto("http://127.0.0.1:4179/tests/analytics.html?dense=1");
- await page.getByRole("button",{name:"All",exact:true}).click();
+ await selectAnalyticsRange(page, 'ALL');
  await page.getByText("126 trades",{exact:true}).first().waitFor();
  for(const width of [320,360,375,390,430,600,768,899,900,901,1024,1199,1200,1280,1440,1920,2560]) {
    console.log(`Checking responsive width ${width}`);
@@ -130,12 +130,16 @@ try {
  touchPage.setDefaultTimeout(10000);
  touchPage.on("pageerror",error=>errors.push(error.message));
  await touchPage.goto("http://127.0.0.1:4179/tests/analytics.html?dense=1");
- await touchPage.getByRole("button",{name:"All",exact:true}).tap();
+ await selectAnalyticsRange(touchPage, 'ALL');
  console.log("Touch fixture ready");
  const winSegment=touchPage.getByRole("button",{name:/^Wins:/});
- const ringBox=await winSegment.boundingBox();
- await winSegment.tap({position:{x:ringBox.width-2,y:ringBox.height/2}});
- assert.equal(await touchPage.getByText("Wins",{exact:true}).count(),2);
+ await winSegment.scrollIntoViewIfNeeded();
+ const ring=winSegment.locator('..');const ringBox=await ring.boundingBox();
+ const arc=await winSegment.evaluate(el=>({length:Number(el.getAttribute('stroke-dasharray').split(' ')[0]),start:-Number(el.getAttribute('stroke-dashoffset'))}));
+ const angle=(arc.start+arc.length/2)/(2*Math.PI*50)*2*Math.PI-Math.PI/2;
+ await touchPage.touchscreen.tap(ringBox.x+ringBox.width/2+50*ringBox.width/124*Math.cos(angle),ringBox.y+ringBox.height/2+50*ringBox.height/124*Math.sin(angle));
+ await touchPage.getByText("Wins",{exact:true}).nth(1).waitFor();await touchPage.waitForTimeout(150);
+ assert.equal(await touchPage.getByText("Wins",{exact:true}).count(),2,"Touch readout remains after lifting the finger");
  await touchPage.getByRole("button",{name:"Distribution",exact:true}).tap();
  await touchPage.getByText("How your R-multiples are distributed, in 0.5R buckets").waitFor();
  const heatmap=touchPage.getByRole("group",{name:"Trade performance by day and hour"});

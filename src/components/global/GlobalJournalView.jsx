@@ -13,7 +13,6 @@ import EquityCurveChart from '@/components/dashboard/EquityCurveChart';
 import WinLossDonut from '@/components/hub/WinLossDonut';
 import TradeTable from '@/components/journal/TradeTable';
 import GlobalTradeEditor from './GlobalTradeEditor';
-import {MT5ImportDialog} from '@/components/journal/MT5ImportDialog';
 import {formatValue} from '@/lib/analytics';
 import {getUserTimezone} from '@/lib/timezone';
 
@@ -45,21 +44,20 @@ function GlobalContent({section,params,change,unit}) {
   const {t}=useLanguage();
   const {data,loading,error,refetch}=useGlobalJournalData(section,params);
   const context=useJournal();
-  const [destination,setDestination]=useState(null),[editor,setEditor]=useState(null),[importJournal,setImportJournal]=useState(null);
-  function complete(){setEditor(null);setImportJournal(null);context.refreshAnalytics();refetch();}
+  const [destination,setDestination]=useState(null),[editor,setEditor]=useState(null);
+  function complete(){setEditor(null);context.refreshAnalytics();refetch();}
   if(error)return <p role="alert">{error}<Button variant="outline" onClick={refetch}>{t('Retry')}</Button></p>;
   if(!data)return <p role="status">{t('Loading…')}</p>;
   if(section==='trades')return <div className="space-y-4" aria-busy={loading}>
     <div className="nx-toolbar flex flex-wrap gap-3">
-      <Button onClick={()=>setDestination('trade')}>{t('New Trade')}</Button><Button variant="outline" onClick={()=>setDestination('import')}>{t('Import MT5 Report')}</Button>
+      <Button onClick={()=>setDestination('trade')}>{t('New Trade')}</Button>
     </div>
-    <p className="text-sm text-muted-foreground">{data.count} {t('trades')} · {t('Recorded R values; monetary values require the originating journal.')}</p>
-    <TradeTable trades={data.results} journalId="all" showJournal displayUnit="R" sort={{field:params.ordering?.includes('pnl_r')?'r':params.ordering?.includes('asset')?'asset':'date',dir:params.ordering?.startsWith('-')||!params.ordering?'desc':'asc'}} onSort={field=>{const value={date:'entry_datetime',asset:'asset__symbol',r:'pnl_r'}[field];change('ordering',`${params.ordering===`-${value},-id`?'':'-'}${value},-id`);}} onRowClick={trade=>{const journal=context.journals.find(j=>j.id===trade.journal.id);if(journal)setEditor({journal,trade});}}/>
+    <p className="text-sm text-muted-foreground">{t('Recorded R values; monetary values require the originating journal.')}</p>
+    <TradeTable totalCount={data.count} updating={loading} trades={data.results} journalId="all" showJournal displayUnit="R" sort={{field:params.ordering?.includes('pnl_r')?'r':params.ordering?.includes('asset')?'asset':'date',dir:params.ordering?.startsWith('-')||!params.ordering?'desc':'asc'}} onSort={field=>{const value={date:'entry_datetime',asset:'asset__symbol',r:'pnl_r'}[field];change('ordering',`${params.ordering===`-${value},-id`?'':'-'}${value},-id`);}} onRowClick={trade=>{const journal=context.journals.find(j=>j.id===trade.journal.id);if(journal)setEditor({journal,trade});}}/>
     {!data.results.length&&<p>{t('No trades match your filters')}</p>}
     <div className="flex items-center justify-between"><Button disabled={!data.previous} variant="outline" onClick={()=>change('page',String(Number(params.page??1)-1))}>{t('Previous')}</Button><span>{t('Page')} {params.page??1}</span><Button disabled={!data.next} variant="outline" onClick={()=>change('page',String(Number(params.page??1)+1))}>{t('Next')}</Button></div>
-    <Dialog open={destination!==null} onOpenChange={open=>!open&&setDestination(null)}><DialogContent><DialogHeader><DialogTitle>{t('Choose destination journal')}</DialogTitle><DialogDescription>{t('Select the journal whose configuration and fields will be used.')}</DialogDescription></DialogHeader><div className="max-h-[60vh] space-y-2 overflow-y-auto">{context.activeJournals.map(journal=><Button key={journal.id} className="w-full justify-start" variant="outline" onClick={()=>{destination==='trade'?setEditor({journal,trade:null}):setImportJournal(journal);setDestination(null);}}>{journal.name} · {t(journal.journalType==='backtest'?'Backtesting':'Trading')}</Button>)}</div></DialogContent></Dialog>
+    <Dialog open={destination!==null} onOpenChange={open=>!open&&setDestination(null)}><DialogContent><DialogHeader><DialogTitle>{t('Choose destination journal')}</DialogTitle><DialogDescription>{t('Select the journal whose configuration and fields will be used.')}</DialogDescription></DialogHeader><div className="max-h-[60vh] space-y-2 overflow-y-auto">{context.activeJournals.map(journal=><Button key={journal.id} className="w-full justify-start" variant="outline" onClick={()=>{setEditor({journal,trade:null});setDestination(null);}}>{journal.name} · {t(journal.journalType==='backtest'?'Backtesting':'Trading')}</Button>)}</div></DialogContent></Dialog>
     {editor&&<GlobalTradeEditor {...editor} onClose={complete}/>}
-    {importJournal&&<MT5ImportDialog open journal={importJournal} onClose={()=>setImportJournal(null)} onSuccess={()=>{context.refreshAnalytics();refetch();}}/>}
   </div>;
   const m=data.metrics;
   const shown=(value,suffix='')=>value==null?'—':`${Number(value).toFixed(2)}${suffix}`;

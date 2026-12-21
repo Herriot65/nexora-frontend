@@ -17,7 +17,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useEquityCurve } from "@/hooks/useEquityCurve";
 import { formatDate, formatR } from "@/lib/formatters";
 
-import EquitySubtitle from "@/components/charts/EquitySubtitle";
 import {equityInterpolation,equityTickIndices} from "@/components/charts/equityGeometry";
 import RechartsEquityGradients from "@/components/charts/RechartsEquityGradients";
 import {chartTheme as theme} from "@/components/charts/chartTheme";
@@ -42,7 +41,7 @@ function ChartTooltip({ active, payload, label }) {
   );
 }
 
-export default function EquityCurveChart({ series, normalized = false, summaryR }) {
+export default function EquityCurveChart({ series, normalized = false }) {
   useLanguage();
   const gradientId=useId().replaceAll(":", "");
   const [chartWidth,setChartWidth]=useState(300);
@@ -128,7 +127,6 @@ export default function EquityCurveChart({ series, normalized = false, summaryR 
   return (
     <ChartCard
       title={t(normalized ? "Normalized R performance" : "Equity Curve")}
-      description={<EquitySubtitle totalR={summaryR?.totalR??null} maxDrawdownR={summaryR?.maxDrawdownR??null}/>}
       action={series ? null : periodToggle}
     >
       {content}

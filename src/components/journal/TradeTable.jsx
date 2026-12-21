@@ -1,30 +1,25 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Columns3 } from "lucide-react";
+import { memo, useMemo, useState } from "react";
+import { Check, Columns3 } from "lucide-react";
 import { formatDate } from "@/lib/formatters";
 import { deriveStatus } from "@/lib/deriveStatus";
 import { tradeAmount, riskDisplayAmount, formatValue } from "@/lib/analytics";
 import { zonedDate } from "@/lib/timezone";
 import { useAuth } from "@/auth/useAuth";
 import AssetLabel from "./AssetLabel";
+import { fields as ENTRY_FIELDS, useEntryFieldPreferences } from "@/hooks/useEntryFieldPreferences";
+import { useDropdownOrder } from "@/hooks/useDropdownOrder";
+import { useOptionAppearance } from "@/hooks/useOptionAppearance";
+import { useTradeCustomFields } from "@/hooks/useTradeCustomFields";
+import { isExitReasonField, sideFieldDirection } from "@/lib/tradeCustomFields";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 // ─── Column definitions ───────────────────────────────────────────────────────
 
-const COLUMNS = [
-  { id: "asset", label: "Asset", sortKey: "asset" },
-  { id: "entryDate", label: "Entry", sortKey: "date" },
-  { id: "exitDate", label: "Exit", sortKey: null },
-  { id: "side", label: "Side", sortKey: null },
-  { id: "oppTf", label: "Opp. TF", sortKey: null },
-  { id: "entryTf", label: "Entry TF", sortKey: null },
-  { id: "trend", label: "Trend", sortKey: null },
-  { id: "riskPercent", label: "Risk %", sortKey: null },
-  { id: "pnl", label: "PnL", sortKey: "r" },
-  { id: "status", label: "Status", sortKey: null },
-  { id: "commission", label: "Commission", sortKey: null },
-  { id: "swap", label: "Swap", sortKey: null },
-];
+// Stable IDs preserve existing visibility choices while the dialog registry supplies fields.
+const COLUMN_IDS = {entry_datetime:"entryDate",exit_datetime:"exitDate",opportunity_timeframe:"oppTf",entry_timeframe:"entryTf",trend_direction:"trend",risk_percent:"riskPercent",pnl_r:"pnl"};
+const SORT_KEYS = {asset:"asset",entry_datetime:"date",pnl_r:"r"};
 
 const DEFAULT_VISIBLE = {
   asset: true,
@@ -81,26 +76,26 @@ function Dash() {
   return <span className="text-zinc-600">—</span>;
 }
 
-function StatusBadge({ status }) {
+function StatusBadge({ status, label: customLabel }) {
   useLanguage();
   const c = STATUS_STYLE[status] ?? STATUS_STYLE.BE;
-  const label = status === "BE" ? "B/E" : status;
+  const label = customLabel || status;
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ${c.bg} ${c.text} ${c.ring}`}
     >
-      {t(label)}
+      {label}
     </span>
   );
 }
 
-function SidePill({ side }) {
+function SidePill({ side, label }) {
   useLanguage();
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${SIDE_STYLE[side] ?? ""}`}
     >
-      {t(side)}
+      {label ?? side}
     </span>
   );
 }
@@ -135,55 +130,32 @@ function DateTimeCell({ iso, openLabel }) {
 
 // ─── Column visibility picker ─────────────────────────────────────────────────
 
-function ColPicker({ visibleCols, onToggle }) {
+function ColPicker({ columns, visibleCols, onToggle, onOpen }) {
   useLanguage();
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    function down(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener("mousedown", down);
-    return () => document.removeEventListener("mousedown", down);
-  }, []);
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={`flex items-center gap-1.5 rounded px-2 py-1 text-xs transition-colors ${
-          open
-            ? "bg-zinc-800 text-zinc-200"
-            : "text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-300"
-        }`}
-      >
-        <Columns3 className="size-3.5" />{t("Columns")}</button>
-
-      {open && (
-        <div className="absolute right-0 top-7 z-50 w-44 rounded-md border border-zinc-800 bg-zinc-900 shadow-2xl">
-          <p className="border-b border-zinc-800/60 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">{t("Visible columns")}</p>
-          <div className="max-h-64 overflow-y-auto py-1">
-            {COLUMNS.map((col) => (
-              <label
-                key={col.id}
-                className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 text-sm hover:bg-zinc-800"
-              >
-                <input
-                  type="checkbox"
-                  checked={visibleCols[col.id] ?? false}
-                  onChange={() => onToggle(col.id)}
-                  className="size-3.5 accent-emerald-500"
-                />
-                <span className="text-zinc-300">{t(col.label)}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  return <Popover onOpenChange={open => open && onOpen?.()}>
+    <PopoverTrigger asChild>
+      <button type="button" className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+        <Columns3 className="size-3.5" />{t("Columns")}
+      </button>
+    </PopoverTrigger>
+    <PopoverContent align="end" collisionPadding={12} className="w-64 max-w-[calc(100vw-24px)] rounded-xl border-border bg-background p-1.5 text-foreground shadow-xl" aria-label={t("Visible columns")}>
+      <div className="flex items-center gap-2 border-b border-border px-2.5 pb-3 pt-2 text-xs font-medium text-muted-foreground">
+        <Columns3 className="size-3.5" />{t("Visible columns")}
+      </div>
+      <div className="max-h-[min(60vh,360px)] space-y-0.5 overflow-y-auto py-1.5">
+        {columns.map((col,index) => <div key={col.id}>
+          {col.id.startsWith('custom:') && !columns[index-1]?.id.startsWith('custom:') && <p className="px-2.5 pb-1 pt-3 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{t("Custom fields")}</p>}
+          <button type="button" role="checkbox" aria-checked={visibleCols[col.id] ?? false} onClick={() => onToggle(col.id)}
+            className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left text-[12px] transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${visibleCols[col.id] ? "bg-primary/5" : "text-muted-foreground"}`}>
+            <span className="min-w-0 flex-1 break-words">{col.label}</span>
+            <span aria-hidden="true" className={`flex size-4 shrink-0 items-center justify-center rounded border ${visibleCols[col.id] ? "border-primary/30 bg-primary/15 text-primary" : "border-border"}`}>
+              {visibleCols[col.id] && <Check className="size-3" />}
+            </span>
+          </button>
+        </div>)}
+      </div>
+    </PopoverContent>
+  </Popover>;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -207,7 +179,7 @@ function Th({ label, sortKey: sk, sortField, sortDir, onSort, className = "" }) 
         sortable ? "cursor-pointer select-none transition-colors hover:text-zinc-300" : ""
       } ${className}`}
     >
-      {t(label)}
+      {label}
       {sortable && (
         <span className={`ml-1 ${active ? "text-zinc-300" : "text-zinc-700"}`}>
           {active ? (sortDir === "asc" ? "↑" : "↓") : "↕"}
@@ -226,9 +198,38 @@ export default memo(function TradeTable({
   onSort,
   displayUnit = "R",
   showJournal = false,
+  totalCount,
+  updating = false,
 }) {
   useLanguage();
   useAuth(); // Subscribe to account timezone changes even when table props stay stable.
+  const preferences = useEntryFieldPreferences(journalId);
+  const {metadata:sideAppearance}=useOptionAppearance("trade-side");
+  const {metadata:statusAppearance}=useOptionAppearance("trade-status");
+  const {metadata:properties}=useOptionAppearance("__properties__");
+  const {order:fieldOrder}=useDropdownOrder("__trade_fields__");
+  const definitions = useTradeCustomFields(journalId, {enabled: !!journalId && !showJournal});
+  const allColumns = [
+    ...Object.values(ENTRY_FIELDS).flat().map(([field,label])=>({id:COLUMN_IDS[field]??field,propertyId:field,field,label:preferences.label(field,t(label)),sortKey:SORT_KEYS[field]})),
+    {id:"exitReason",propertyId:"trade-exit-reason",label:t("Exit reason"),definition:definitions.fields.find(isExitReasonField)},
+    {id:"screenshots",propertyId:"screenshots",label:t("Trade Screenshots")},
+    ...definitions.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field)).map(field=>({id:`custom:${field.id}`,propertyId:`custom-${field.id}`,label:field.label,definition:field})),
+  ];
+  const columns = allColumns.filter(col=>!properties[col.propertyId]?.hidden&&(!col.field||preferences.visible(col.field)))
+    .map(col=>({...col,label:properties[col.propertyId]?.label?.trim()||col.label}))
+    .sort((a,b)=>{const ai=fieldOrder.indexOf(a.propertyId),bi=fieldOrder.indexOf(b.propertyId);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi);});
+  function fieldValue(trade,col) {
+    const value=col.definition?trade.custom_fields?.[String(col.definition.id)]:col.id==='exitReason'?null:trade[col.field];
+    if(value===null||value===undefined||value==='')return <Dash />;
+    if(typeof value==='boolean')return t(value?'Yes':'No');
+    if(Array.isArray(value))return value.map(item=>typeof item==='object'?item.label??item.name??'':item).join(', ')||<Dash />;
+    return typeof value==='object'?value.label??value.name??<Dash />:String(value);
+  }
+  function sideLabel(trade) {
+    const field=definitions.fields.find(field=>sideFieldDirection(field)===trade.side);
+    const value=(field&&trade.custom_fields?.[String(field.id)])||trade.side;
+    return sideAppearance[String(value)]?.label||value;
+  }
   const [localSortField, setSortField] = useState("date");
   const [localSortDir, setSortDir] = useState("desc");
   const [visibleCols, setVisibleCols] = useState(() => readCols(journalId));
@@ -293,13 +294,32 @@ export default memo(function TradeTable({
   );
 
   const v = visibleCols;
+  const shownColumns=columns.filter(col=>v[col.id]);
+  const unitLabel=displayUnit==="USD"?"$":displayUnit==="PCT"?"%":"R";
+  function renderCell(trade,col) {
+    switch(col.id) {
+      case "asset": return <AssetLabel asset={trade.asset}/>;
+      case "entryDate": return <DateTimeCell iso={trade.entry_datetime}/>;
+      case "exitDate": return <DateTimeCell iso={trade.exit_datetime} openLabel={t("Open")}/>;
+      case "side": return <SidePill side={trade.side} label={sideLabel(trade)}/>;
+      case "riskPercent": return formatValue(riskDisplayAmount(trade,displayUnit),displayUnit,{signed:false});
+      case "pnl": return <PnlCell pnlR={showJournal?(trade.pnl_r==null?null:Number(trade.pnl_r)):tradeAmount(trade,displayUnit)} status={trade._status} unit={displayUnit}/>;
+      case "status": return <StatusBadge status={trade._status} label={statusAppearance[trade._status]?.label}/>;
+      case "commission": case "swap": return showJournal?`${trade.journal?.currency} ${trade[col.id]??"—"}`:`$${trade[col.id]??"0.00"}`;
+      case "screenshots": return Array.isArray(trade.screenshots)?trade.screenshots.length:<Dash/>;
+      default: return <span className="line-clamp-3">{fieldValue(trade,col)}</span>;
+    }
+  }
 
   return (
     <div className="nx-table [overflow:clip]">
       {/* Column picker toolbar */}
       <div className="flex items-center justify-between border-b border-border/60 px-4 py-2.5">
-        <span className="nx-eyebrow !text-muted-foreground">{t("Trade ledger")}</span>
-        <ColPicker visibleCols={v} onToggle={toggleCol} />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="nx-eyebrow !text-muted-foreground">{t("Trade ledger")}</span>
+          {totalCount != null && <span className="text-xs text-muted-foreground" aria-live="polite">{updating ? t("Updating...") : `${totalCount} ${t(totalCount===1?"trade":"trades")}`}</span>}
+        </div>
+        <ColPicker columns={columns} visibleCols={v} onToggle={toggleCol} onOpen={showJournal ? undefined : definitions.refetch} />
       </div>
 
       <div className="overflow-x-auto">
@@ -307,118 +327,8 @@ export default memo(function TradeTable({
           <thead>
             <tr className="border-b border-zinc-800/60 bg-zinc-900/95 backdrop-blur-sm">
               {showJournal && <th className="px-3 py-2 text-left text-xs">{t("Journal")} / {t("Type")}</th>}
-              {v.asset && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="asset"
-                  label={t("Asset")}
-                  sortKey="asset"
-                />
-              )}
-              {v.entryDate && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="entryDate"
-                  label={t("Entry")}
-                  sortKey="date"
-                />
-              )}
-              {v.exitDate && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="exitDate"
-                  label={t("Exit")}
-                />
-              )}
-              {v.side && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="side"
-                  label={t("Side")}
-                />
-              )}
-              {v.oppTf && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="oppTf"
-                  label={t("Opp. TF")}
-                />
-              )}
-              {v.entryTf && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="entryTf"
-                  label={t("Entry TF")}
-                />
-              )}
-              {v.trend && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="trend"
-                  label={t("Trend")}
-                />
-              )}
-              {v.riskPercent && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="riskPercent"
-                  label={`Risk (${displayUnit === "USD" ? "$" : displayUnit === "PCT" ? "%" : "R"})`}
-                />
-              )}
-              {v.pnl && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="pnl"
-                  label={`PnL (${displayUnit === "USD" ? "$" : displayUnit === "PCT" ? "%" : "R"})`}
-                  sortKey="r"
-                  className="text-right"
-                />
-              )}
-              {v.status && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="status"
-                  label={t("Status")}
-                />
-              )}
-              {v.commission && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="commission"
-                  label={t("Commission")}
-                />
-              )}
-              {v.swap && (
-                <Th
-                  sortField={sortField}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  colId="swap"
-                  label="Swap"
-                />
-              )}
+              {shownColumns.map(col=><Th key={col.id} sortField={sortField} sortDir={sortDir} onSort={handleSort} sortKey={col.sortKey}
+                label={col.id==="pnl"||col.id==="riskPercent"?`${col.label} (${unitLabel})`:col.label} className={col.id==="pnl"?"text-right":""}/>)}
             </tr>
           </thead>
 
@@ -438,72 +348,7 @@ export default memo(function TradeTable({
                 className="cursor-pointer transition-colors duration-100 hover:bg-zinc-800/50"
               >
                 {showJournal && <td className="px-3 py-3 text-xs"><span className="block font-medium">{trade.journal?.name}</span><span className="text-muted-foreground">{t(trade.journal?.journal_type === "backtest" ? "Backtesting" : "Trading")}</span></td>}
-                {v.asset && (
-                  <td className="px-3 py-3.5 text-sm font-semibold text-zinc-100">
-                    <AssetLabel asset={trade.asset} />
-                  </td>
-                )}
-                {v.entryDate && (
-                  <td className="px-3 py-3.5">
-                    <DateTimeCell iso={trade.entry_datetime} />
-                  </td>
-                )}
-                {v.exitDate && (
-                  <td className="px-3 py-3.5">
-                    <DateTimeCell iso={trade.exit_datetime} openLabel="Open" />
-                  </td>
-                )}
-                {v.side && (
-                  <td className="px-3 py-3.5">
-                    <SidePill side={trade.side} />
-                  </td>
-                )}
-                {v.oppTf && (
-                  <td className="px-3 py-3.5 text-xs text-zinc-400">
-                    {trade.opportunity_timeframe ?? <Dash />}
-                  </td>
-                )}
-                {v.entryTf && (
-                  <td className="px-3 py-3.5 text-xs text-zinc-400">
-                    {trade.entry_timeframe ?? <Dash />}
-                  </td>
-                )}
-                {v.trend && (
-                  <td className="px-3 py-3.5 text-xs text-zinc-400">
-                    {trade.trend_direction ?? <Dash />}
-                  </td>
-                )}
-                {v.riskPercent && (
-                  <td className="px-3 py-3.5 text-xs tabular-nums text-zinc-400">
-                    {formatValue(riskDisplayAmount(trade, displayUnit), displayUnit, {
-                      signed: false,
-                    })}
-                  </td>
-                )}
-                {v.pnl && (
-                  <td className="px-3 py-3.5 text-right">
-                    <PnlCell
-                      pnlR={showJournal ? (trade.pnl_r == null ? null : Number(trade.pnl_r)) : tradeAmount(trade, displayUnit)}
-                      status={trade._status}
-                      unit={displayUnit}
-                    />
-                  </td>
-                )}
-                {v.status && (
-                  <td className="px-3 py-3.5">
-                    <StatusBadge status={trade._status} />
-                  </td>
-                )}
-                {v.commission && (
-                  <td className="px-3 py-3.5 text-xs tabular-nums text-zinc-400">
-                    {showJournal ? `${trade.journal?.currency} ${trade.commission ?? "—"}` : `$${trade.commission ?? "0.00"}`}
-                  </td>
-                )}
-                {v.swap && (
-                  <td className="px-3 py-3.5 text-xs tabular-nums text-zinc-400">
-                    {showJournal ? `${trade.journal?.currency} ${trade.swap ?? "—"}` : `$${trade.swap ?? "0.00"}`}
-                  </td>
-                )}
+                {shownColumns.map(col=><td key={col.id} className={`max-w-64 px-3 py-3.5 ${col.id==="asset"?"text-sm font-semibold text-zinc-100":"text-xs text-zinc-400"} ${col.id==="pnl"?"text-right":""}`}>{renderCell(trade,col)}</td>)}
               </tr>
             ))}
           </tbody>

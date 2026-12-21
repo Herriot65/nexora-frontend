@@ -58,13 +58,14 @@ try {
  await selector().click();
  assert.deepEqual(await page.getByRole('menuitem').allTextContents(),['All journals','Live Journal','Research','New journal','Manage journals']);
  await page.getByRole('menuitem',{name:'Live Journal',exact:true}).click();await main.getByText('No data yet',{exact:true}).waitFor();
- assert.ok(page.url().includes('/dashboard?journal=1'));
- await nav('Trades');assert.ok(page.url().includes('journal=1'));
+ assert.ok(page.url().includes('/dashboard?journal=1'));assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);
+ await nav('Analytics');assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);
+ await nav('Trades');assert.ok(page.url().includes('journal=1'));assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
  await choose('Research');assert.ok(page.url().includes('/trades?journal=2'));
  await page.reload();await heading('Trades');assert.ok((await selector().innerText()).includes('Research'));
- await page.goBack();await heading('Trades');assert.ok(page.url().includes('journal=1'));
+ await page.goBack();await heading('Trades');assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);assert.ok(page.url().includes('journal=1'));
  await page.goForward();await heading('Trades');assert.ok(page.url().includes('journal=2'));
- await choose('All journals');await main.getByText('No trades match your filters',{exact:true}).waitFor();
+ await choose('All journals');await main.getByText('No trades match your filters',{exact:true}).waitFor();assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
  await nav('Analytics');await main.getByText('No realized R data',{exact:true}).waitFor();
  await nav('AI Coach');await main.getByText('Select an individual journal to work with your coach.',{exact:true}).waitFor();
  const beforeCoach=requests.filter(p=>p.includes('/coach/chat/')).length;
@@ -81,7 +82,7 @@ try {
  assert.equal(await main.getByText('Timezone',{exact:true}).count(),0);
  assert.equal(await main.getByText('AI provider',{exact:true}).count(),0);
  await main.getByRole('button',{name:'Journal fields',exact:true}).click();await main.getByText('No custom fields yet',{exact:true}).waitFor();
- await main.getByRole('button',{name:'General and financial',exact:true}).click();
+ await main.getByRole('button',{name:'General and financial',exact:true}).click();await main.getByRole('button',{name:'Import MT5 Report',exact:true}).waitFor();assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),1);
  await main.getByRole('button',{name:'Edit journal settings',exact:true}).click();
  dialog=page.getByRole('dialog',{name:'Journal Settings',exact:true});
  await dialog.getByLabel('Currency',{exact:true}).fill('GBP');await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.waitFor({state:'detached'});
@@ -108,7 +109,20 @@ try {
   await page.goto(`http://127.0.0.1:4219${url}`);await page.waitForURL(current=>current.pathname===path && current.searchParams.get('journal')==='2');
  }
  await page.goto('http://127.0.0.1:4219/journals?journal=all');await heading('Manage journals');
- await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'Personal settings',exact:true}).click();await heading('Personal settings');
+ const sidebar=page.locator('#app-navigation');
+ assert.equal(await page.locator('header').getByRole('button',{name:'Account menu',exact:true}).count(),0);
+ const profile=sidebar.getByRole('button',{name:'Account menu',exact:true});
+ const profileBox=await profile.boundingBox();assert.ok(profileBox.y>900,'Profile stays in the sidebar footer');
+ assert.match(await profile.innerText(),/Alex/);
+ await sidebar.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.nx-shell').dataset.collapsed==='true');
+ await profile.click();await page.getByRole('menuitem',{name:'Personal settings',exact:true}).click();await heading('Personal settings');
+ await capture({path:'artifacts/checkpoint-2/profile-collapsed-desktop.png',fullPage:true});
+ const expand=sidebar.getByRole('button',{name:'Expand sidebar',exact:true});
+ await page.mouse.move(800,500);await expand.hover();await page.waitForFunction(()=>getComputedStyle(document.querySelector('button[aria-label="Expand sidebar"] svg')).opacity==='1');
+ await expand.click();
+ await page.waitForFunction(()=>document.querySelector('.nx-shell').dataset.collapsed==='false');
+ await capture({path:'artifacts/checkpoint-2/profile-expanded-desktop.png',fullPage:true});
  await main.getByLabel('Timezone',{exact:true}).waitFor();await main.getByLabel('AI provider',{exact:true}).waitFor();
  await main.getByRole('button',{name:'Sign out all devices',exact:true}).waitFor();
  assert.equal(await main.getByText('Journal settings',{exact:true}).count(),0);
@@ -124,6 +138,12 @@ try {
   await capture({path:`artifacts/checkpoint-2/journals-${width}.png`,fullPage:true});
  }
  await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+ await sidebar.getByRole('button',{name:'Account menu',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Personal settings',exact:true}).waitFor();
+ assert.equal(await page.getByRole('menuitem',{name:'Collapse sidebar',exact:true}).count(),0);
+ await capture({path:'artifacts/checkpoint-2/profile-mobile-menu.png',fullPage:true});
+ await page.keyboard.press('Escape');
+ await capture({path:'artifacts/checkpoint-2/profile-mobile.png',fullPage:true});
  assert.equal(await page.getByRole('navigation',{name:'Main sections',exact:true}).getByRole('link').count(),4);
  await page.getByRole('link',{name:'Trades',exact:true}).click();await heading('Trades');
  assert.equal(await page.getByRole('button',{name:'Open navigation',exact:true}).getAttribute('aria-expanded'),'false');

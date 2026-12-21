@@ -12,10 +12,22 @@ const rows = Array.from({ length: 65 }, (_, i) => ({
   pnl_r: String(i < 40 ? -1 : i - 39),
   status: null,
   effective_status: i < 40 ? "LOSS" : "WIN",
+  reference_timeframe: "H4",
+  session: "London",
+  setup: "Breakout",
+  trade_score: 8,
+  custom_fields: {"101":"TP", "102":"BUY LIMIT", "103":"Patient", "104":false, "105":0},
   emotions: [],
   mistakes: [],
 }));
 window.__tradeRequests = [];
+window.__columnFields = new URLSearchParams(location.search).has('columns') ? [
+ {id:101,label:'Exit reason',field_type:'select',options:['TP']},
+ {id:102,label:'BUY side labels',field_type:'select',options:['BUY LIMIT']},
+ {id:103,label:'Mindset',field_type:'text'},
+ {id:104,label:'Plan followed',field_type:'boolean'},
+ {id:105,label:'Count',field_type:'number'},
+] : [];
 api.defaults.adapter = async (config) => {
   const reply = (data) => ({ data, status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config });
   if (config.url.endsWith("/trades/")) {
@@ -41,6 +53,7 @@ api.defaults.adapter = async (config) => {
     const start = ((params.page || 1) - 1) * 20;
     return reply({ count: filtered.length, results: filtered.slice(start, start + 20) });
   }
+  if (config.url.endsWith("/custom-fields/")) return reply(window.__columnFields);
   if (config.url.endsWith("/assets/"))
     return reply([
       { id: 1, symbol: "EURUSD" },

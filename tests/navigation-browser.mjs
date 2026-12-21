@@ -1,3 +1,4 @@
+import {selectAnalyticsRange} from './date-picker-helpers.mjs';
 import { editProperty } from './support/controls.mjs';
 // Real app/providers and routes; intercepted synthetic API responses only.
 import assert from 'node:assert/strict';
@@ -76,7 +77,7 @@ try{
  await equity.blur();
  await capture('overview-desktop');
  await go('Analytics');await main.getByRole('navigation',{name:'Analytics sections'}).waitFor();
- await main.getByRole('group',{name:'Date range',exact:true}).getByRole('button',{name:'All',exact:true}).click();
+ await selectAnalyticsRange(main, 'ALL');
  await main.getByRole('group',{name:'Display unit',exact:true}).getByRole('button',{name:'$',exact:true}).click();
  const dollarSequence = main.locator('svg[aria-label="Trade results in sequence"]:visible');
  assert.ok(await dollarSequence.locator(':scope > g > line').count() <= 12, 'Dollar sequence must keep axis label count bounded in the full app');

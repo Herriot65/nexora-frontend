@@ -13,8 +13,8 @@ function valueTone(value) {
 const DEFINITIONS = {
   "Avg win": "The average profit across your winning trades.",
   "Avg loss": "The average loss across your losing trades.",
-  "Win streak": "The most winning trades you had in a row.",
-  "Loss streak": "The most losing trades you had in a row.",
+  "Longest win streak": "The most winning trades you had in a row.",
+  "Longest loss streak": "The most losing trades you had in a row.",
   "Net result": "Your total result from completed trades in the current view.",
   "Closed trades": "The number of trades completed in this period.",
   "Win rate": "The share of completed trades that were profitable.",
@@ -48,17 +48,39 @@ export function KpiCard({ label, value, detail, tone = "text-ink", outcomes }) {
 function StripCell({ label, value, detail, tone = "text-ink" }) {
   useLanguage();
   return (
-    <div className="min-w-0 bg-surface-card px-4 py-3.5 min-[900px]:px-5">
+    <div className="min-w-0 bg-surface-card px-3 py-2.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[12px] leading-4 text-ink-secondary">{t(label)}</p>
+        <p className="text-[11px] leading-4 text-ink-secondary">{t(label)}</p>
         <InfoTip label={label} text={DEFINITIONS[label]} />
       </div>
-      <p className={cn("mt-1.5 text-[15px] font-medium leading-5 tabular-nums", tone)}>
+      <p className={cn("mt-1 text-[13px] font-medium leading-4 tabular-nums", tone)}>
         <span>{value}</span>{" "}
         {detail && <span className="ml-1 text-[12px] font-normal text-ink-muted">{t(detail)}</span>}
       </p>
     </div>
   );
+}
+
+export function StreakPair({summary}) {
+  useLanguage();
+  const strip = [
+    {
+      label: "Longest win streak",
+      value: String(summary?.maxWinStreak ?? 0),
+      detail: "",
+      tone: "text-ink",
+    },
+    {
+      label: "Longest loss streak",
+      value: String(summary?.maxLossStreak ?? 0),
+      detail: "",
+      tone: "text-ink",
+    },
+  ];
+
+  return <div className="analytics-stats-grid grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline">
+    {strip.map(stat=><StripCell key={stat.label} {...stat}/>)}
+  </div>;
 }
 
 export default function KpiRow({ summary, unit, summaryOnly = false, overview = false, children }) {
@@ -77,8 +99,8 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
       tone: overview ? "text-ink" : valueTone(summary?.expectancy),
     },
     {
-      label: overview ? "Profit factor" : "Payoff ratio",
-      value: formatRatio(overview ? summary?.profitFactor : summary?.payoff),
+      label: "Profit factor",
+      value: summary?.profitFactor == null && summary?.grossProfit > 0 ? "∞" : formatRatio(summary?.profitFactor),
       detail: "",
       tone: "text-ink",
     },
@@ -97,32 +119,6 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
     {label: "Closed trades", value: String(summary?.closedCount ?? 0), detail: "In the selected period", tone: "text-ink"},
   ];
 
-  const strip = [
-    {
-      label: "Avg win",
-      value: formatValue(summary?.avgWin, unit),
-      detail: "",
-      tone: "text-profit",
-    },
-    {
-      label: "Avg loss",
-      value: formatValue(summary?.avgLoss, unit),
-      detail: "",
-      tone: "text-loss",
-    },
-    {
-      label: "Win streak",
-      value: String(summary?.maxWinStreak ?? 0),
-      detail: "",
-      tone: "text-ink",
-    },
-    {
-      label: "Loss streak",
-      value: String(summary?.maxLossStreak ?? 0),
-      detail: "",
-      tone: "text-ink",
-    },
-  ];
 
   return (
     <div data-testid="analytics-kpis" className="space-y-4">
@@ -134,11 +130,7 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
 
       {children}
 
-      {!summaryOnly && <div className="analytics-stats-grid grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline">
-        {strip.map((stat) => (
-          <StripCell key={stat.label} {...stat} />
-        ))}
-      </div>}
+      {!summaryOnly && <StreakPair summary={summary}/>}
     </div>
   );
 }

@@ -21,7 +21,7 @@ try {
  await page.keyboard.press("End");
  await page.getByRole("button",{name:"Entry date/time",exact:true}).click();
  assert.equal(await page.getByText("Times are shown in UTC. Stored in UTC.").count(),0);
- await page.getByRole("textbox",{name:"Entry date/time hour",exact:true}).fill("09");await page.getByRole("textbox",{name:"Entry date/time hour",exact:true}).press("Tab");
+ await page.getByLabel("Entry date/time – Time",{exact:true}).fill("09:45");
  await page.getByRole("button",{name:"Done",exact:true}).click();
  await page.getByRole("button",{name:"Exit date/time",exact:true}).click();
  await page.getByRole("combobox",{name:"Choose the Month",exact:true}).click();

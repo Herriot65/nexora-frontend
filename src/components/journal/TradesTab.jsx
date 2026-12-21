@@ -11,6 +11,8 @@ import { useJournalCatalog } from "@/journals/useJournalCatalog";
 import TradeTable from "./TradeTable";
 import TradePanel from "./TradePanel";
 import TradeSearchInput from "./TradeSearchInput";
+import SelectField from "@/components/ui/select-field";
+import "./trades-toolbar.css";
 import FieldModeToggle from "./FieldModeToggle";
 import { UNIT_OPTIONS } from "@/lib/analytics";
 import { useJournal } from "@/journals/useJournal";
@@ -155,9 +157,14 @@ function TradesTab({ breakEvenMethod, journalId }) {
   }
   return (
     <div className="space-y-4">
-      <div className="nx-toolbar">
+      <div className="nx-toolbar trades-toolbar">
         <TradeSearchInput onSearch={onSearch} />
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("Trade status")}>
+        <div className="min-[640px]:hidden">
+          <SelectField label={t("Trade status")} value={query.status || "ALL"} allowClear={false} translateOptions
+            options={STATUS_FILTERS.map(filter=>({value:filter.value || "ALL",label:filter.value?filter.label:"All statuses"}))}
+            onValueChange={status=>setQuery(current=>({...current,status:status==="ALL"?"":status,page:1}))}/>
+        </div>
+        <div className="hidden flex-wrap items-center gap-1.5 min-[640px]:flex" role="group" aria-label={t("Trade status")}>
           {STATUS_FILTERS.map((filter) => (
             <button
               key={filter.value}
@@ -170,18 +177,16 @@ function TradesTab({ breakEvenMethod, journalId }) {
             </button>
           ))}
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-3">
+        <div className="trade-table-actions ml-auto flex shrink-0 items-center gap-3">
+          <div className="trade-table-summary flex items-center gap-3">
           <FieldModeToggle
             label={t("Table display units")}
             options={UNIT_OPTIONS.map((option) => ({ ...option, disabled: savingUnit }))}
             value={displayUnit}
             onChange={changeDisplayUnit}
           />
-          <span className="text-xs text-zinc-500" aria-live="polite">
-            {loading && data
-              ? t("Updating...")
-              : `${totalCount} ${totalCount === 1 ? "trade" : "trades"}`}
-          </span>
+
+          </div>
           <Button type="button" size="sm" onClick={openNewTrade}>
             <Plus className="size-3.5" />{t("New Trade")}</Button>
         </div>
@@ -208,6 +213,8 @@ function TradesTab({ breakEvenMethod, journalId }) {
           <TableSkeleton />
         ) : trades.length ? (
           <TradeTable
+            totalCount={totalCount}
+            updating={loading && !!data}
             trades={trades}
             breakEvenMethod={breakEvenMethod}
             onRowClick={openTrade}
@@ -217,7 +224,7 @@ function TradesTab({ breakEvenMethod, journalId }) {
             displayUnit={displayUnit}
           />
         ) : !error ? (
-          <EmptyTrades hasFilters={!!query.search || !!query.status} />
+          <><p className="text-xs text-muted-foreground" aria-live="polite">{totalCount} {t(totalCount===1?"trade":"trades")}</p><EmptyTrades hasFilters={!!query.search || !!query.status} /></>
         ) : null}
       </div>
       {totalPages > 1 && (

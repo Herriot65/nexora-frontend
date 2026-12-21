@@ -42,7 +42,7 @@ try{
     assert.equal((d.match(count>60?/L/g:/C/g)||[]).length,count-1);
    }
    assert.equal(points.length,count);
-   assert.match(await page.locator('[data-equity-summary]').innerText(),new RegExp(`Total R: .*${Math.abs(s.totalR).toFixed(2)}R.*Max drawdown: .*${Math.abs(s.maxDrawdown).toFixed(2)}R`));
+   assert.equal(await page.locator('[data-equity-summary]').count(),0);
    const ticks=await page.locator('[data-equity-tick]').evaluateAll(nodes=>nodes.map(node=>({i:Number(node.dataset.pointIndex),x:Number(node.getAttribute('x')),text:node.textContent})));
    assert.equal(new Set(ticks.map(t=>t.i)).size,ticks.length);
    for(const tick of ticks)assert.ok(Math.abs(tick.x-points[tick.i].x)<.002,`${name}/${scope}: date label shares its point's x`);
@@ -50,7 +50,7 @@ try{
    if(name==='single'&&scope==='1'){
     assert.equal(ticks.length,2);assert.equal(ticks[0].text,'Start');
     await page.getByRole('group',{name:'Dashboard display unit',exact:true}).getByRole('button',{name:'$',exact:true}).click();
-    await page.locator('[data-equity-summary]').getByText('Total R: −2.00R · Max drawdown: −2.00R',{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-equity-summary]').count(),0);
    }
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -66,5 +66,5 @@ try{
  }
  await context.close();
  }
- assert.deepEqual(errors,[]);await writeFile('artifacts/equity-edges/results.json',JSON.stringify({results,errors},null,2));console.log('PASS: negative/empty/single/zero, 60/61 threshold, 1.5px line, R subtitle under money unit, exact point-aligned date labels, single global marker, mobile/tablet/desktop, light/dark.');
+ assert.deepEqual(errors,[]);await writeFile('artifacts/equity-edges/results.json',JSON.stringify({results,errors},null,2));console.log('PASS: negative/empty/single/zero, 60/61 threshold, 1.5px line, no redundant equity summary under money unit, exact point-aligned date labels, single global marker, mobile/tablet/desktop, light/dark.');
 }finally{await browser.close();await server.close();}

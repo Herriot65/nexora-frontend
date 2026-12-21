@@ -3,8 +3,7 @@ import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  ChevronsLeft,
-  ChevronsRight,
+  PanelLeft,
   LayoutDashboard,
   ArrowLeftRight,
   ChartNoAxesCombined,
@@ -13,7 +12,6 @@ import {
   Settings,
   Sparkles,
   X,
-  ChevronDown,
 } from "lucide-react";
 import { useJournal } from "@/journals/useJournal";
 import { useAuth } from "@/auth/useAuth";
@@ -136,7 +134,13 @@ export default function AppShell({ children }) {
         inert={mobile && !mobileOpen ? true : undefined}
       >
         <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border/60 px-5">
-          <Link
+          {compact ? (
+            <button type="button" onClick={toggleCollapsed} aria-label={t("Expand sidebar")} aria-expanded={false} aria-controls="app-navigation"
+              className="group relative flex size-8 shrink-0 items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <img src="/nexora.png" alt="" className="size-8 rounded-lg transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0" />
+              <PanelLeft className="absolute size-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+            </button>
+          ) : <Link
             to="/dashboard"
             aria-label={t("Nexora dashboard")}
             onClick={() => setMobileOpen(false)}
@@ -151,7 +155,11 @@ export default function AppShell({ children }) {
                 <p className="text-[8px] uppercase tracking-[0.22em] text-zinc-500">{t("Trading intelligence")}</p>
               </div>
             )}
-          </Link>
+          </Link>}
+          {!compact && <Button type="button" variant="ghost" size="icon-xs" className="hidden shrink-0 md:inline-flex"
+            onClick={toggleCollapsed} aria-label={t("Collapse sidebar")} aria-expanded={true} aria-controls="app-navigation">
+            <PanelLeft />
+          </Button>}
           <Button
             variant="ghost"
             size="icon-xs"
@@ -172,23 +180,33 @@ export default function AppShell({ children }) {
             </Link>
           </Hint>)}
         </nav>
-        <div className="space-y-2 border-t border-border/60 p-3">
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label={compact ? t("Expand sidebar") : t("Collapse sidebar")}
-            aria-expanded={!compact}
-            className="nx-nav-item hidden w-full md:flex"
-          >
-            {compact ? (
-              <ChevronsRight className="size-4" />
-            ) : (
-              <>
-                <ChevronsLeft className="size-4" />
-                <span className="nx-nav-label">{t("Collapse sidebar")}</span>
-              </>
-            )}
-          </button>
+        <div className="flex shrink-0 items-center border-t border-border/60 p-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={t("Account menu")}
+                  className={`flex min-w-0 items-center gap-2.5 rounded-lg outline-none transition-colors hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-ring ${compact ? "size-10 justify-center" : "min-h-10 w-full px-2 py-2 text-left"}`}
+                >
+                  <span className="flex size-6 shrink-0 items-center justify-center text-[12px] font-medium uppercase text-primary">{initials}</span>
+                  {!compact && <span className="min-w-0 break-words text-[12px] text-foreground">{name}</span>}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" sideOffset={12} collisionPadding={12} className="w-64 rounded-xl p-2">
+                <DropdownMenuLabel className="font-normal">
+                  <p className="text-[13px] font-medium">{name}</p>
+                  <p className="mt-1 truncate text-[11px] text-muted-foreground">{user?.email}</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate(scopeHref("/settings", journalScope, location.search))}>
+                  <Settings className="size-4" />{t("Personal settings")}</DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout}>
+                  <LogOut className="size-4" />{t("Sign out")}</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
         </div>
       </aside>
       <div className="nx-shell-body" inert={mobile && mobileOpen ? true : undefined}>
@@ -212,35 +230,7 @@ export default function AppShell({ children }) {
           <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             <LanguageSelector />
             <ThemeToggle />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={t("Account menu")}
-                  className="flex items-center gap-2.5 rounded-lg p-1.5 outline-none transition-colors hover:bg-secondary"
-                >
-                  <span className="flex size-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-[11px] font-medium uppercase text-primary">
-                    {initials}
-                  </span>
-                  <span className="hidden max-w-32 truncate text-[12px] text-zinc-300 sm:block">
-                    {name}
-                  </span>
-                  <ChevronDown className="hidden size-3 text-zinc-500 sm:block" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuLabel className="font-normal">
-                  <p className="text-[13px] font-medium">{name}</p>
-                  <p className="mt-1 truncate text-[11px] text-muted-foreground">{user?.email}</p>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate(scopeHref("/settings", journalScope, location.search))}>
-                  <Settings className="size-4" />{t("Personal settings")}</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={logout}>
-                  <LogOut className="size-4" />{t("Sign out")}</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+
           </div>
         </header>
         <main id="main-content" className="nx-page nx-motion-page">

@@ -4,6 +4,7 @@ import { Check, Download, Filter, CalendarDays, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import DatePicker from "@/components/ui/date-picker";
+import SelectField from "@/components/ui/select-field";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +17,11 @@ import { formatDateLabel, getRangeBounds, RANGE_OPTIONS } from "@/lib/analytics"
 import { cn } from "@/lib/utils";
 
 import { SegmentedControl } from "./AnalyticsCard";
+
+const MOBILE_RANGES = {
+  YTD: "This year", "3M": "Last 3 months", "12M": "Last 12 months",
+  ALL: "All time", CUSTOM: "Custom range",
+};
 
 const FILTER_GROUPS = [
   { key: "assets", label: "Assets" },
@@ -70,7 +76,7 @@ export default function AnalyticsHeader({
   const bounds = getRangeBounds(range, customRange);
   const rangeLabel =
     range === "ALL"
-      ? "All time"
+      ? null
       : `${formatDateLabel(bounds.start, "MMM d, yyyy")} \u2013 ${formatDateLabel(bounds.end, "MMM d, yyyy")}`;
 
   return (
@@ -90,9 +96,15 @@ export default function AnalyticsHeader({
       )}
       <div className="analytics-filters rounded-xl border border-hairline bg-surface-card p-4 min-[900px]:px-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full max-w-full flex-wrap items-center gap-2 min-[640px]:w-auto">
+            <div className="w-full min-[640px]:hidden" data-analytics-range-select>
+              <SelectField label={t("Date range")} value={range} onValueChange={onRangeChange}
+                options={RANGE_OPTIONS.map(option=>({...option,label:MOBILE_RANGES[option.value]}))}
+                translateOptions allowClear={false}/>
+            </div>
             <SegmentedControl
               label={t("Date range")}
+              className="analytics-date-range hidden max-w-full min-[640px]:inline-flex"
               options={RANGE_OPTIONS}
               value={range}
               onChange={onRangeChange}
@@ -172,9 +184,11 @@ export default function AnalyticsHeader({
               variant="outline"
               size="sm"
               onClick={onExport}
+              aria-label={t("Export CSV")}
+              title={t("Export CSV")}
               className="h-9 border-hairline bg-surface-card px-3 text-[12px] text-ink-secondary hover:bg-surface-raised hover:text-ink"
             >
-              <Download className="size-3" />{t("Export CSV")}</Button>
+              <Download className="size-3" /><span className="hidden min-[640px]:inline">{t("Export CSV")}</span></Button>
           </div>
 
           {range === "CUSTOM" && (
@@ -206,13 +220,10 @@ export default function AnalyticsHeader({
           )}
         </div>
 
-        {
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
+        {(rangeLabel || selectedCount > 0 || sampleError) && (
+          <div data-active-analytics-filters className="mt-3 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
             {sampleError && <span className="text-[11px] text-ink-secondary">{sampleError}</span>}
-            <FilterChip onRemove={() => onRangeChange("ALL")}>{t(rangeLabel)}</FilterChip>
-            {!filters?.assets?.length && (
-              <span className="rounded-md border border-hairline px-2.5 py-1 text-[12px] text-ink-secondary">{t("All assets")}</span>
-            )}
+            {rangeLabel && <FilterChip onRemove={() => onRangeChange("ALL")}>{rangeLabel}</FilterChip>}
             {FILTER_GROUPS.flatMap((group) =>
               (filters?.[group.key] ?? []).map((value) => (
                 <FilterChip
@@ -234,7 +245,7 @@ export default function AnalyticsHeader({
               >{t("Clear all")}</button>
             )}
           </div>
-        }
+        )}
       </div>
     </>
   );

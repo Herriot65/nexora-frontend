@@ -4,7 +4,6 @@ import { useChartWidth } from "@/hooks/useChartWidth";
 import { useId, useState } from "react";
 import { formatAxisTick, formatDateLabel, formatValue, niceTicks } from "@/lib/analytics";
 import "@/components/charts/charts.css";
-import EquitySubtitle from "@/components/charts/EquitySubtitle";
 import {equityPaths,equityTickIndices} from "@/components/charts/equityGeometry";
 import PerformanceGradients from "@/components/charts/PerformanceGradients";
 import { chartTheme as theme } from "@/components/charts/chartTheme";
@@ -37,15 +36,13 @@ export default function EquitySection({ analytics, compact = false, equityOnly =
   const equity=equityPaths(points.map((point,index)=>point.equity==null?null:{x:x(index),y:y(point.equity)}),y(0));
   const indices=points.flatMap((p,i)=>p.equity!=null&&Number.isFinite(Number(p.equity))?[i]:[]);
   const labelIndices=equityTickIndices(indices.length,mobile?4:6).map(i=>indices[i]);
-  const rSummary=analytics.rSummary??(unit==='R'?analytics.summary:null);
-  const hasR=!!rSummary?.closedCount;
   const select = event => {
     const box = event.currentTarget.getBoundingClientRect();
     setIndex(Math.max(0, Math.min(points.length - 1, Math.round(((event.clientX - box.left) / box.width * width - 48) / (width - 64) * (points.length - 1)))));
   };
   const readout = point ? `Trade #${point.seq} \u00b7 ${formatValue(point.tradeValue, unit)} \u00b7 Equity ${formatValue(point.equity, unit)}${equityOnly ? "" : ` · DD ${formatValue(point.drawdown, unit)}`}` : t("Tap or drag to inspect a trade");
   return <AnalyticsCard>
-    <CardHeading title={t(equityOnly ? "Equity curve" : "Equity and drawdown")} detail={<EquitySubtitle totalR={hasR?rSummary.totalR:null} maxDrawdownR={hasR?rSummary.maxDrawdown:null}/>} />
+    <CardHeading title={t(equityOnly ? "Equity curve" : "Equity and drawdown")} />
     <div ref={chartRef}>{!indices.length?<EmptyChart className="h-[220px]">{t("No closed trades in this range.")}</EmptyChart>:<>
     <p className="min-h-8 px-4 pt-2 min-[900px]:px-5 text-[12px] text-ink-muted" aria-live="polite">{readout}</p>
     <svg viewBox={`0 0 ${width} ${height}`} style={{height,touchAction:"pan-y"}} className="block mb-3 w-full outline-none focus-visible:ring-1 focus-visible:ring-ink-muted" role="img" aria-label={`${equityOnly ? "Equity curve" : "Equity and drawdown"} across ${Math.max(0,points.length - 1)} trades. Use arrow keys to inspect.`} tabIndex={0}

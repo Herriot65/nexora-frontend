@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ArrowRight, BarChart3 } from 'lucide-react';
 import { translate as t } from '@/i18n/language';
 import { useLanguage } from '@/i18n/useLanguage';
@@ -12,6 +12,12 @@ import EquitySection from '@/components/analytics/EquitySection';
 import AnalyticsCard, { CardHeading, SegmentedControl } from '@/components/analytics/AnalyticsCard';
 import TradeDetailPanel from './TradeDetailPanel';
 import AssetLabel from './AssetLabel';
+import { useEntryFieldPreferences } from '@/hooks/useEntryFieldPreferences';
+import { useTradeCustomFields } from '@/hooks/useTradeCustomFields';
+import { useOptionAppearance } from '@/hooks/useOptionAppearance';
+import { useAsyncQuery } from '@/hooks/useAsyncQuery';
+import { fetchTrade } from '@/api/trades.api';
+import { sideFieldDirection } from '@/lib/tradeCustomFields';
 import '@/components/analytics/analytics.css';
 export default function OverviewTab({
   journal,
@@ -20,6 +26,11 @@ export default function OverviewTab({
   syntheticEnabled
 }) {
   useLanguage();
+  const journalId=journal?.id;
+  const entryFields=useEntryFieldPreferences(journalId);
+  const definitions=useTradeCustomFields(journal?.id);
+  const {metadata:sideAppearance}=useOptionAppearance('trade-side');
+  const {metadata:statusAppearance}=useOptionAppearance('trade-status');
   const [range, setRange] = useState('ALL');
   const [unit, setUnit] = useState('R');
   const [selectedTrade, setSelectedTrade] = useState(null);
@@ -59,6 +70,18 @@ export default function OverviewTab({
         value:status === 'OPEN' ? null : tradeAmount(trade,analytics.unit,Number(journal?.startingCapital ?? journal?.starting_capital ?? 0))};
     }),
     [filteredTrades,analytics.unit,journal]);
+  const recentIds=recentTrades.map(trade=>trade.id).join(',');
+  const fetchRecentLabels=useCallback(async()=>{
+    const rows=await Promise.all(recentIds.split(',').filter(Boolean).map(id=>fetchTrade(journalId,id)));
+    return Object.fromEntries(rows.filter(row=>row?.id!=null).map(row=>[String(row.id),row.custom_fields??{}]));
+  },[journalId,recentIds]);
+  const recentLabels=useAsyncQuery(fetchRecentLabels,[journalId,recentIds],{enabled:!!journal?.id&&!!recentIds&&definitions.fields.some(sideFieldDirection)});
+  const sideLabel=trade=>{
+    const definition=definitions.fields.find(field=>sideFieldDirection(field)===trade.side);
+    const value=(definition&&(recentLabels.data?.[String(trade.id)]??trade.custom_fields)?.[String(definition.id)])||trade.side;
+    return sideAppearance[String(value)]?.label||value||t('Empty');
+  };
+  const statusLabel=trade=>statusAppearance[trade.status]?.label||trade.status;
   if (jLoading || loading) return <div aria-busy="true" aria-label={t('Loading overview')} className="space-y-6"><div className="grid grid-cols-2 gap-4 xl:grid-cols-4">{[0, 1, 2, 3].map(key => <Skeleton key={key} className="h-36 rounded-xl" />)}</div><Skeleton className="h-96 rounded-xl" /></div>;
   if (error) return <div role="alert" className="nx-surface p-8"><p className="text-sm">{t('Failed to load analytics')}</p><p className="mt-2 text-sm text-muted-foreground">{error}</p><Button className="mt-4" variant="outline" onClick={refetch}>{t('Retry')}</Button></div>;
   return <div className="analytics-page space-y-6">
@@ -101,10 +124,10 @@ export default function OverviewTab({
         <CardHeading title={t('Recent trades')} action={<Button variant="ghost" size="sm" onClick={() => onNavigate('trades')}>{t('View trades')}<ArrowRight className="size-4" /></Button>} />
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm"><caption className="sr-only">{t('Recent trades in the selected period')}</caption>
-            <thead className="border-y border-border text-xs text-muted-foreground"><tr>{['Date', 'Symbol', 'Direction', 'Result', 'Net result'].map(label => <th scope="col" key={label} className="whitespace-nowrap px-5 py-3 font-medium">{t(label)}</th>)}</tr></thead>
+            <thead className="border-y border-border text-xs text-muted-foreground"><tr>{[t('Date'), entryFields.label('asset',t('Asset')), entryFields.label('side',t('Side')), entryFields.label('status',t('Status')), t('Net result')].map(label => <th scope="col" key={label} className="whitespace-nowrap px-5 py-3 font-medium">{label}</th>)}</tr></thead>
             <tbody className="divide-y divide-border">{recentTrades.map(trade => <tr key={trade.id} className="hover:bg-secondary/40"><td className="whitespace-nowrap px-5 py-4 text-muted-foreground">{formatDateLabel(trade.date)}</td><td className="px-5 py-4"><button type="button" className="rounded font-medium hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label={t('Review trade {id}', {
                     id: trade.id
-                  })} onClick={() => setSelectedTrade(trade)}><AssetLabel asset={trade.asset} /></button></td><td className="px-5 py-4 text-muted-foreground">{t(trade.sideLabel === 'BUY' ? 'Long' : 'Short')}</td><td className="px-5 py-4"><span className="inline-flex items-center gap-1.5 rounded-[5px] px-2 py-[3px] text-[10px]" data-status={trade.status} style={{ color: `var(--${trade.statusTone})`, backgroundColor: `color-mix(in srgb, var(--${trade.statusTone}) 8%, transparent)` }}><span aria-hidden="true" className="size-1 rounded-full" style={{ backgroundColor: 'currentColor' }} />{t(trade.status === 'WIN' ? 'Win' : trade.status === 'LOSS' ? 'Loss' : trade.status === 'OPEN' ? 'Open' : 'Break even')}</span></td><td className={`whitespace-nowrap px-5 py-4 font-medium tabular-nums ${trade.value > 0 ? 'text-profit' : trade.value < 0 ? 'text-loss' : 'text-muted-foreground'}`}>{formatValue(trade.value, analytics.unit)}</td></tr>)}</tbody>
+                  })} onClick={() => setSelectedTrade(trade)}><AssetLabel asset={trade.asset} /></button></td><td className="px-5 py-4 text-muted-foreground">{sideLabel(trade)}</td><td className="px-5 py-4"><span className="inline-flex items-center gap-1.5 rounded-[5px] px-2 py-[3px] text-[10px]" data-status={trade.status} style={{ color: `var(--${trade.statusTone})`, backgroundColor: `color-mix(in srgb, var(--${trade.statusTone}) 8%, transparent)` }}><span aria-hidden="true" className="size-1 rounded-full" style={{ backgroundColor: 'currentColor' }} />{statusLabel(trade)}</span></td><td className={`whitespace-nowrap px-5 py-4 font-medium tabular-nums ${trade.value > 0 ? 'text-profit' : trade.value < 0 ? 'text-loss' : 'text-muted-foreground'}`}>{formatValue(trade.value, analytics.unit)}</td></tr>)}</tbody>
           </table>
         </div>
       </AnalyticsCard>

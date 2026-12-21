@@ -28,7 +28,7 @@ try{
    if(scope==='all')assert.equal(await curve.locator('.recharts-area-area').evaluate(node=>getComputedStyle(node).fillOpacity),'1');
    const line=await curve.locator(scope==='1'?'[data-equity-line]':'.recharts-line-curve').first().getAttribute('d');
    assert.match(line,scope==='1'?/L/:/C/,'Density uses linear above 60 points, rounded otherwise');
-   await curve.locator('[data-equity-summary]').getByText('Total R: +36.00R · Max drawdown: −5.00R',{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-equity-summary]').count(),0);
    if(scope==='1'){
     const gradient=curve.locator('linearGradient[id$="-gain"]');
     assert.equal(await gradient.getAttribute('gradientUnits'),'userSpaceOnUse');
