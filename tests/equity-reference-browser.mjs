@@ -33,7 +33,7 @@ try{
     const gradient=curve.locator('linearGradient[id$="-gain"]');
     assert.equal(await gradient.getAttribute('gradientUnits'),'userSpaceOnUse');
     const color=await gradient.locator('stop').first().evaluate(node=>getComputedStyle(node).stopColor);
-    assert.equal(color,theme==='dark'?'rgb(42, 88, 61)':'rgb(181, 211, 191)');
+    assert.equal(color,theme==='dark'?'rgb(42, 88, 61)':'rgb(152, 198, 167)');
     assert.equal(await curve.locator('svg > g > line[stroke-dasharray]').count(),route==='dashboard'?0:3); // drawdown retains its own diagnostic grid
     if(width===1440){
      const container=page.locator(route==='dashboard'?'.nx-overview-grid':'.analytics-featured-insights');

@@ -15,16 +15,22 @@
   --equity-baseline: #c4c5c8;
   --equity-edge: transparent;
   --equity-loss-edge: transparent;
+  --drawdown-fill-shallow: #1a1214;
+  --drawdown-fill-deep: #5c2a34;
+  --drawdown-mark: #e07a86;
 }
 :root.light {
   --equity-profit: #2f7d52;
   --equity-loss: #b45666;
-  --equity-fill-top: #b5d3bf;
-  --equity-fill-mid: #d7e9dd;
-  --equity-fill-bottom: #f4faf6;
+  --equity-fill-top: #98c6a7;
+  --equity-fill-mid: #c2dfcb;
+  --equity-fill-bottom: #e6f2e9;
   --equity-loss-fill-top: #e3b1ba;
   --equity-loss-fill-bottom: #fcf5f6;
   --equity-baseline: #5d6b74;
   --equity-edge: transparent;
   --equity-loss-edge: transparent;
+  --drawdown-fill-shallow: #fbf2f4;
+  --drawdown-fill-deep: #eab9c2;
+  --drawdown-mark: #b4475a;
 }

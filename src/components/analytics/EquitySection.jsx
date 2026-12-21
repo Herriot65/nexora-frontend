@@ -36,10 +36,15 @@ export default function EquitySection({ analytics, compact = false, equityOnly =
   const x = i => 48 + i / Math.max(1, points.length - 1) * (width - 64);
   const y = v => 10 + plotHeight - (v - domainLow) / (domainHigh - domainLow) * plotHeight;
   const dy = v => drawdownTop + v / (ddTicks[0] || -1) * drawdownHeight;
-  const path = (fn, key) => points.map((p, i) => `${i ? "L" : "M"}${x(i)},${fn(p[key])}`).join(" ");
   const plotted=points.map((point,index)=>point.equity==null||!Number.isFinite(Number(point.equity))?null:{x:x(index),y:y(point.equity)});
   const equity=equityPaths(equityDisplayPoints(plotted,equityPointBudget(width-64)),y(0));
   const peakY=Math.min(y(0),...plotted.filter(Boolean).map(p=>p.y));
+  // Drawdown uses the same calm, recorded-point curve; the deepest trade is always kept and labelled.
+  const ddPlotted=points.map((point,index)=>point.drawdown==null||!Number.isFinite(Number(point.drawdown))?null:{x:x(index),y:dy(point.drawdown)});
+  const drawdown=equityPaths(equityDisplayPoints(ddPlotted,equityPointBudget(width-64)),drawdownTop);
+  let deepest=-1;
+  points.forEach((p,i)=>{if(ddPlotted[i]&&p.drawdown<0&&(deepest<0||p.drawdown<points[deepest].drawdown))deepest=i;});
+  const deepLeft=deepest>=0&&x(deepest)>right-64;
   const indices=points.flatMap((p,i)=>p.equity!=null&&Number.isFinite(Number(p.equity))?[i]:[]);
   const labelIndices=equityTickIndices(indices.length,mobile?4:6).map(i=>indices[i]);
   const select = event => {
@@ -54,7 +59,7 @@ export default function EquitySection({ analytics, compact = false, equityOnly =
     <svg viewBox={`0 0 ${width} ${height}`} style={{height,touchAction:"pan-y"}} className="block mb-3 w-full outline-none focus-visible:ring-1 focus-visible:ring-ink-muted" role="img" aria-label={`${equityOnly ? "Equity curve" : "Equity and drawdown"} across ${Math.max(0,points.length - 1)} trades. Use arrow keys to inspect.`} tabIndex={0}
       onPointerMove={select} onPointerDown={select} onPointerLeave={() => setIndex(null)} onFocus={() => setIndex(0)} onBlur={() => setIndex(null)}
       onKeyDown={e => { if (["ArrowLeft", "ArrowRight"].includes(e.key)) { e.preventDefault(); setIndex(i => Math.max(0, Math.min(points.length - 1, (i ?? 0) + (e.key === "ArrowRight" ? 1 : -1)))); } }}>
-      <PerformanceGradients id={id} plotWidth={width-64} plotHeight={plotHeight} zeroY={y(0)} peakY={peakY}/>
+      <PerformanceGradients id={id} plotWidth={width-64} plotHeight={plotHeight} zeroY={y(0)} peakY={peakY} drawdownTop={drawdownTop} drawdownDeepY={deepest>=0?dy(points[deepest].drawdown):drawdownTop+drawdownHeight}/>
       {ticks.map(v => <g key={v}>{v === 0 && <line x1="48" x2={right} y1={y(v)} y2={y(v)} stroke={theme.equityBaseline} strokeWidth={theme.baselineWidth}/>}<text x="40" y={y(v)+4} textAnchor="end" fontSize={theme.axisSize} fill="var(--ink-muted)">{formatAxisTick(v, unit)}</text></g>)}
       {["above","below"].map((side,i)=><g key={side} clipPath={`url(#${id}-${side})`}>
         <path data-equity-area d={equity.area} fill={`url(#${id}-${i ? "loss" : "gain"})`}/>
@@ -65,9 +70,9 @@ export default function EquitySection({ analytics, compact = false, equityOnly =
       {indices.length===1&&<circle data-single-equity-point cx={x(indices[0])} cy={y(points[indices[0]].equity)} r={theme.activeRadius} fill={points[indices[0]].equity<0?theme.loss:theme.profit}/>}
       {!equityOnly && <>
       <text x="48" y={drawdownTop - 12} fontSize={theme.axisSize} fill="var(--ink-muted)">{t("Drawdown")}</text>
-      {ddTicks.map(v => <g key={v}><line x1="48" x2={right} y1={dy(v)} y2={dy(v)} stroke={v === 0 ? theme.baseline : theme.grid} strokeWidth="0.6" strokeDasharray={v === 0 ? undefined : "2 5"}/><text x="40" y={dy(v)+4} textAnchor="end" fontSize={theme.axisSize} fill="var(--ink-muted)">{formatAxisTick(v,unit)}</text></g>)}
-      <path d={`${path(dy, "drawdown")} L${right},${drawdownTop} L48,${drawdownTop} Z`} fill={`url(#${id}-dd)`}/>
-      <path d={path(dy,"drawdown")} fill="none" stroke="var(--loss)" strokeWidth={theme.drawdownLine} vectorEffect="non-scaling-stroke"/>
+      {ddTicks.map(v => <g key={v}><line x1="48" x2={right} y1={dy(v)} y2={dy(v)} stroke={v === 0 ? theme.baseline : theme.grid} strokeOpacity={v === 0 ? 1 : theme.drawdownGridOpacity} strokeWidth="0.6" strokeDasharray={v === 0 ? undefined : "2 5"}/><text x="40" y={dy(v)+4} textAnchor="end" fontSize={theme.axisSize} fill="var(--ink-muted)">{formatAxisTick(v,unit)}</text></g>)}
+      <path data-drawdown-area d={drawdown.area} fill={`url(#${id}-dd)`}/>
+      {deepest>=0&&<g data-max-drawdown data-point-index={deepest}><circle cx={x(deepest)} cy={dy(points[deepest].drawdown)} r="2" fill={theme.drawdownMark}/><text x={x(deepest)+(deepLeft?-6:6)} y={dy(points[deepest].drawdown)+3.5} textAnchor={deepLeft?"end":"start"} fontSize={theme.axisSize} fontWeight="500" fill={theme.drawdownMark}>{formatValue(points[deepest].drawdown,unit)}</text></g>}
       </>}
       {labelIndices.map((n,i)=><text data-equity-tick data-point-index={n} key={n} x={x(n)} y={height-7} textAnchor={i===labelIndices.length-1?"end":i===0?"start":"middle"} fontSize={theme.axisSize} fill="var(--ink-muted)">{points[n]?.seq===0?t("Start"):formatDateLabel(points[n]?.date,"MMM d")}</text>)}
       {point && <g><line x1={x(index)} x2={x(index)} y1="10" y2={equityOnly ? 10 + plotHeight : drawdownTop + drawdownHeight} stroke="var(--hairline-strong)" strokeWidth="0.75"/><circle data-equity-marker cx={x(index)} cy={y(point.equity)} r={theme.activeRadius+1} fill={point.equity < 0 ? theme.loss : theme.profit} stroke="var(--surface-card)" strokeWidth="2"/>{!equityOnly && <circle cx={x(index)} cy={dy(point.drawdown)} r={theme.activeRadius} fill="var(--loss)"/>}</g>}
