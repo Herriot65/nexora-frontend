@@ -18,10 +18,15 @@ import BreakdownCard from "./BreakdownCard";
 import CalendarCard from "./CalendarCard";
 import DonutSection from "./DonutSection";
 import EquitySection from "./EquitySection";
-import KpiRow, {StreakPair} from "./KpiRow";
+import KpiRow from "./KpiRow";
 import MonthlyCard from "./MonthlyCard";
 import SequenceCards from "./SequenceCards";
 import TimingCard from "./TimingCard";
+
+// Quiet group headings that break the long report into scannable parts.
+function SectionLabel({ children }) {
+  return <h3 className="analytics-section-label !mb-[-4px] pt-2 text-[13px] font-medium leading-5 tracking-[-0.01em] text-ink-secondary min-[900px]:!mb-[-8px]">{children}</h3>;
+}
 
 function LoadingSkeleton({ sampleEnabled }) {
   useLanguage();
@@ -229,7 +234,6 @@ function AnalyticsTab({
       {!embedded && <div className="flex flex-wrap items-end justify-between gap-3 pb-1">
         <div>
           <h2 className="text-[22px] font-medium leading-8 tracking-tight text-ink">{t("Performance")}</h2>
-          <p className="mt-1 text-[13px] leading-5 text-ink-secondary">{t("Returns, risk and the patterns behind your trades.")}</p>
         </div>
       </div>}
       {header}
@@ -265,15 +269,18 @@ function AnalyticsTab({
         <>
           <KpiRow summary={analytics.summary} unit={analytics.unit} summaryOnly>
             <div className="analytics-featured-insights grid gap-5">
+              <div className="analytics-featured-equity flex min-w-0 flex-col gap-3"><EquitySection analytics={analytics} /></div>
               <DonutSection analytics={analytics} />
-              <div className="analytics-featured-equity flex min-w-0 flex-col gap-3"><EquitySection analytics={analytics} /><StreakPair summary={analytics.summary}/></div>
             </div>
           </KpiRow>
 
+          <SectionLabel>{t("Results")}</SectionLabel>
           <SequenceCards analytics={analytics} onOpenTrade={setSelectedTrade} />
 
+          <SectionLabel>{t("Markets")}</SectionLabel>
           <BreakdownCard analytics={analytics} filters={filters} onFilter={toggleFilter} />
 
+          <SectionLabel>{t("Timing")}</SectionLabel>
           <TimingCard analytics={analytics} />
 
           <div ref={calendarRef} className="scroll-mt-32">

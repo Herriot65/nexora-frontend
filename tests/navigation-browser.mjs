@@ -128,7 +128,7 @@ try{
    await touch.locator('#app-navigation').getByRole('link',{name,exact:true}).tap();
    await touch.locator('#main-content').getByRole('heading',{name,level:1,exact:true}).waitFor();
    assert.ok(await touch.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${name} overflows at ${width}`);
-   if(name==='Analytics'){const donut=touch.locator('#main-content .analytics-outcomes-grid:visible'),equity=touch.locator('#main-content .analytics-featured-equity:visible');await donut.waitFor();assert.ok((await donut.boundingBox()).y<(await equity.boundingBox()).y,'Outcome charts must precede equity on narrow layouts');}
+   if(name==='Analytics'){const donut=touch.locator('#main-content .analytics-outcomes-grid:visible'),equity=touch.locator('#main-content .analytics-featured-equity:visible');await donut.waitFor();assert.ok((await equity.boundingBox()).y<(await donut.boundingBox()).y,'Equity leads the outcome charts on narrow layouts');}
    if(width===390)await touch.screenshot({path:`${output}/${name.toLowerCase()}-mobile.png`,fullPage:false});
   }
  }

@@ -1380,4 +1380,10 @@ export default {
   "Edit {name} field": "Modifier le champ {name}",
   "Remove {name} field": "Retirer le champ {name}",
   "Remove {name}?": "Retirer {name} ?",
+  "Results": "Résultats",
+  "Markets": "Marchés",
+  "Timing": "Horaires",
+  "Include break-even": "Inclure l’équilibre",
+  "incl. {count} BE": "dont {count} BE",
+  "excl. {count} BE": "hors {count} BE",
 };
