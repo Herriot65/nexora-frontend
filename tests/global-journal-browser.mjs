@@ -49,12 +49,14 @@ try {
  await main.getByRole('button',{name:'R',exact:true}).click();
  await main.getByLabel('Include synthetic sample data',{exact:true}).click();await waitMetric('Total realized R','+1005.00R');assert.equal(await main.getByLabel('Include synthetic sample data',{exact:true}).isChecked(),true);await main.getByLabel('Include synthetic sample data',{exact:true}).click();await waitMetric('Total realized R','+6.00R');
  await main.getByLabel('Journal type',{exact:true}).selectOption('backtest');await waitMetric('Total realized R','+1.00R');
- await page.getByRole('navigation',{name:'Main sections',exact:true}).getByRole('link',{name:'Analytics',exact:true}).click();await waitMetric('Total realized R','+1.00R');assert.ok(page.url().includes('journal_type=backtest'));
- await page.reload();await waitMetric('Total realized R','+1.00R');
- await main.getByLabel('Journal type',{exact:true}).selectOption('trading');await waitMetric('Total realized R','+6.00R');
- await page.goBack();await waitMetric('Total realized R','+1.00R');await page.goForward();await waitMetric('Total realized R','+6.00R');
- await main.getByLabel('From',{exact:true}).fill('2027-01-01');await waitMetric('Total realized R','—');
- await main.getByLabel('From',{exact:true}).fill('');await waitMetric('Total realized R','+6.00R');
+ // All-journal Analytics is the full board combined in R; its date range defaults to YTD, so pick All first.
+ await page.getByRole('navigation',{name:'Main sections',exact:true}).getByRole('link',{name:'Analytics',exact:true}).click();
+ const range=label=>main.getByRole('group',{name:'Date range',exact:true}).getByRole('button',{name:label,exact:true});
+ await range('All').click();await waitMetric('Net result','+1.00R');assert.ok(page.url().includes('journal_type=backtest'));
+ await main.locator('[data-combined-note]').waitFor();
+ await page.reload();await range('All').click();await waitMetric('Net result','+1.00R');
+ await main.getByRole('group',{name:'Journal type',exact:true}).getByRole('button',{name:'Trading',exact:true}).click();await waitMetric('Net result','+6.00R');
+ await page.goBack();await waitMetric('Net result','+1.00R');await page.goForward();await waitMetric('Net result','+6.00R');
  await capture('analytics-desktop');
  await page.goto(`${origin}/dashboard?journal=${ids.backtest}&journal_type=trading`);await main.getByText('Your journal at a glance.',{exact:true}).waitFor();assert.equal(await main.getByLabel('Journal type',{exact:true}).count(),0);
  await page.goto(`${origin}/trades?journal=all&journal_type=all`);await main.getByText('101 trades',{exact:false}).waitFor();
@@ -96,7 +98,7 @@ try {
  await page.goto(`${origin}/coach?journal=all`);await main.getByText('Select an individual journal to work with your coach.',{exact:true}).waitFor();
  await page.goto(`${origin}/analytics?journal=all&journal_type=trading`);
  await selectOption(page.locator('header').getByLabel('Select language',{exact:true}),'fr-FR');
- await main.getByText('Total R réalisé',{exact:true}).first().waitFor();await page.reload();await main.getByText('Total R réalisé',{exact:true}).first().waitFor();
+ await main.getByText('Résultat net',{exact:true}).first().waitFor();await page.reload();await main.getByText('Résultat net',{exact:true}).first().waitFor();
  await selectOption(page.locator('header').getByLabel('Choisir la langue',{exact:true}),'en-US');
  await page.getByRole('button',{name:'Account menu',exact:true}).click();await page.getByRole('menuitem',{name:'Sign out',exact:true}).click();await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
  await page.goto(`${origin}/login`);await page.getByLabel('Email',{exact:true}).fill('global-other@example.test');await page.getByLabel('Password',{exact:true}).fill('Synthetic-global-123!');await page.getByRole('button',{name:'Sign in',exact:true}).click();
