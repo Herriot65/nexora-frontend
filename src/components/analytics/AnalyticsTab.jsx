@@ -25,7 +25,7 @@ import TimingCard from "./TimingCard";
 
 // Quiet group headings that break the long report into scannable parts.
 function SectionLabel({ children }) {
-  return <h3 className="analytics-section-label !mb-[-4px] pt-2 text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-ink-muted min-[900px]:!mb-[-8px]">{children}</h3>;
+  return <h3 className="analytics-section-label !mb-[-4px] pt-2 text-[13px] font-medium leading-5 tracking-[-0.01em] text-ink-secondary min-[900px]:!mb-[-8px]">{children}</h3>;
 }
 
 function LoadingSkeleton({ sampleEnabled }) {
