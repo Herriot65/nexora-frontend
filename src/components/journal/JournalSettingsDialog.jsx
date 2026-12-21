@@ -17,6 +17,12 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
   const [journalType, setJournalType] = useState("trading");
   const [breakEvenMethod, setBreakEvenMethod] = useState("ratio");
   const [breakEvenValue, setBreakEvenValue] = useState("");
+  const [entryRiskUnit, setEntryRiskUnit] = useState("PCT");
+  const [entryPnlUnit, setEntryPnlUnit] = useState("R");
+  const [ratingStyle, setRatingStyle] = useState("score");
+  // Entry defaults appear only once the backend stores them, so nothing is offered that would not save.
+  const hasEntryDefaults = journal?.entry_risk_unit !== undefined;
+  const hasCapital = Number(startingCapital) > 0;
 
   // Reset form fields from journal prop whenever dialog opens
   useEffect(() => {
@@ -28,6 +34,9 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
     setJournalType(journal.journalType ?? "trading");
     setBreakEvenMethod(journal.breakEvenMethod ?? "ratio");
     setBreakEvenValue(journal.breakEvenValue != null ? String(journal.breakEvenValue) : "");
+    setEntryRiskUnit(journal.entry_risk_unit ?? "PCT");
+    setEntryPnlUnit(journal.entry_pnl_unit ?? "R");
+    setRatingStyle(journal.rating_style ?? "score");
     setSaveError(null);
   }, [open, journal]);
 
@@ -43,6 +52,12 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
         journalType: journalType || undefined,
         breakEvenMethod: breakEvenMethod || undefined,
         breakEvenValue: breakEvenValue !== "" ? Number(breakEvenValue) : undefined,
+        ...(hasEntryDefaults ? {
+          // Money units need a starting capital, so they fall back to % and R without one.
+          entryRiskUnit: hasCapital ? entryRiskUnit : "PCT",
+          entryPnlUnit: hasCapital ? entryPnlUnit : "R",
+          ratingStyle,
+        } : {}),
       });
       onClose();
     } catch (err) {
@@ -147,6 +162,37 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
               />
             </div>
           </div>
+          {hasEntryDefaults && (
+            <fieldset className="space-y-3 border-t border-zinc-800 pt-4">
+              <legend className="pb-1 text-xs font-medium text-zinc-300">{t("Entry defaults")}</legend>
+              <p className="text-[11px] leading-4 text-zinc-500">{t("How new trades start in this journal. You can still switch any field while entering a trade.")}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="journal-settings-risk-unit" className={labelClass}>{t("Risk entered in")}</label>
+                  <select className={selectClass} id="journal-settings-risk-unit" value={hasCapital ? entryRiskUnit : "PCT"} onChange={(e) => setEntryRiskUnit(e.target.value)}>
+                    <option value="PCT">%</option>
+                    <option value="USD" disabled={!hasCapital}>{currency || "USD"}</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="journal-settings-pnl-unit" className={labelClass}>{t("PnL entered in")}</label>
+                  <select className={selectClass} id="journal-settings-pnl-unit" value={hasCapital ? entryPnlUnit : "R"} onChange={(e) => setEntryPnlUnit(e.target.value)}>
+                    <option value="R">R</option>
+                    <option value="USD" disabled={!hasCapital}>{currency || "USD"}</option>
+                    <option value="PCT" disabled={!hasCapital}>%</option>
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="journal-settings-rating" className={labelClass}>{t("Trade score shown as")}</label>
+                <select className={selectClass} id="journal-settings-rating" value={ratingStyle} onChange={(e) => setRatingStyle(e.target.value)}>
+                  <option value="score">{t("Number (0 to 10)")}</option>
+                  <option value="stars">{t("Stars (0 to 5)")}</option>
+                </select>
+              </div>
+              {!hasCapital && <p className="text-[11px] leading-4 text-zinc-500">{t("Set a starting capital to enter risk and PnL in money.")}</p>}
+            </fieldset>
+          )}
         </div>
 
         {saveError && <p className="text-sm text-destructive">{saveError}</p>}

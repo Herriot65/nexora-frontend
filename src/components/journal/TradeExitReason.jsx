@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { translate as t } from '@/i18n/language';
 import { useLanguage } from '@/i18n/useLanguage';
 import OptionCombobox from './OptionCombobox';
-import { isExitReasonField } from '@/lib/tradeCustomFields';
+import { ROLE_FIELDS, findRoleField } from '@/lib/tradeCustomFields';
 
 const DEFAULT_OPTIONS = ['TP', 'SL', 'Manual Exit'];
 
@@ -11,14 +11,14 @@ export default function TradeExitReason({journalId, customFields, values, onChan
   useLanguage();
   const [local, setLocal] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const request = useRef(null);
-  const existing = customFields.fields.find(isExitReasonField);
+  const existing = findRoleField(customFields.fields, 'exit_reason');
   const definition = local?.journalId === journalId ? local.field : existing;
   const options = definition?.options ?? DEFAULT_OPTIONS;
   function remember(field) { setLocal({journalId,field}); return field; }
   async function ensureDefinition() {
     if (definition) return definition;
     if (request.current?.journalId === journalId) return request.current.promise;
-    const promise = customFields.create({section:'performance',label:'Exit reason',field_type:'select',options:DEFAULT_OPTIONS}).then(remember).catch(error => {request.current=null;throw error;});
+    const promise = customFields.create({...ROLE_FIELDS.exit_reason,field_type:'select',options:DEFAULT_OPTIONS,role:'exit_reason'}).then(remember).catch(error => {request.current=null;throw error;});
     request.current={journalId,promise};
     return promise;
   }

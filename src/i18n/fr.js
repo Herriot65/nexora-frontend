@@ -1400,4 +1400,12 @@ export default {
   "without this attribute left out.": "sans ce critère exclus.",
   "Try a longer date range, or log closed trades with this attribute.": "Essayez une période plus longue, ou enregistrez des trades clôturés avec ce critère.",
   "Show all": "Tout afficher",
+  "Entry defaults": "Saisie par défaut",
+  "How new trades start in this journal. You can still switch any field while entering a trade.": "Réglages de départ des nouveaux trades de ce journal. Vous pouvez toujours changer chaque champ pendant la saisie.",
+  "Risk entered in": "Risque saisi en",
+  "PnL entered in": "PnL saisi en",
+  "Trade score shown as": "Note du trade affichée en",
+  "Number (0 to 10)": "Nombre (0 à 10)",
+  "Stars (0 to 5)": "Étoiles (0 à 5)",
+  "Set a starting capital to enter risk and PnL in money.": "Définissez un capital de départ pour saisir le risque et le PnL en montant.",
 };

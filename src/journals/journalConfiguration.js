@@ -3,6 +3,7 @@ const fields = {
   isArchived: "is_archived", name: "name", journalType: "journal_type", currency: "currency",
   startingCapital: "starting_capital", displayUnit: "display_unit",
   breakEvenMethod: "break_even_method", breakEvenValue: "break_even_value",
+  entryRiskUnit: "entry_risk_unit", entryPnlUnit: "entry_pnl_unit", ratingStyle: "rating_style",
 };
 export function journalPayload(values) {
   return Object.fromEntries(Object.entries(fields)

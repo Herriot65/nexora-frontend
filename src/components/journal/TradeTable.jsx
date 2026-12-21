@@ -9,10 +9,10 @@ import { zonedDate } from "@/lib/timezone";
 import { useAuth } from "@/auth/useAuth";
 import AssetLabel from "./AssetLabel";
 import { fields as ENTRY_FIELDS, useEntryFieldPreferences } from "@/hooks/useEntryFieldPreferences";
-import { useDropdownOrder } from "@/hooks/useDropdownOrder";
+import { useEntryFieldOrder } from "@/hooks/useEntryFieldOrder";
 import { useOptionAppearance } from "@/hooks/useOptionAppearance";
 import { useTradeCustomFields } from "@/hooks/useTradeCustomFields";
-import { isExitReasonField, sideFieldDirection } from "@/lib/tradeCustomFields";
+import { findRoleField, isExitReasonField, sideFieldDirection, sideRole } from "@/lib/tradeCustomFields";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 // ─── Column definitions ───────────────────────────────────────────────────────
@@ -207,11 +207,12 @@ export default memo(function TradeTable({
   const {metadata:sideAppearance}=useOptionAppearance("trade-side");
   const {metadata:statusAppearance}=useOptionAppearance("trade-status");
   const {metadata:properties}=useOptionAppearance("__properties__");
-  const {order:fieldOrder}=useDropdownOrder("__trade_fields__");
+  const {order:fieldOrder}=useEntryFieldOrder();
   const definitions = useTradeCustomFields(journalId, {enabled: !!journalId && !showJournal});
+  const exitReasonDefinition = findRoleField(definitions.fields,'exit_reason');
   const allColumns = [
     ...Object.values(ENTRY_FIELDS).flat().map(([field,label])=>({id:COLUMN_IDS[field]??field,propertyId:field,field,label:preferences.label(field,t(label)),sortKey:SORT_KEYS[field]})),
-    {id:"exitReason",propertyId:"trade-exit-reason",label:t("Exit reason"),definition:definitions.fields.find(isExitReasonField)},
+    {id:"exitReason",propertyId:"trade-exit-reason",label:exitReasonDefinition?.role?exitReasonDefinition.label:t("Exit reason"),definition:exitReasonDefinition},
     {id:"screenshots",propertyId:"screenshots",label:t("Trade Screenshots")},
     ...definitions.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field)).map(field=>({id:`custom:${field.id}`,propertyId:`custom-${field.id}`,label:field.label,definition:field})),
   ];
@@ -226,7 +227,7 @@ export default memo(function TradeTable({
     return typeof value==='object'?value.label??value.name??<Dash />:String(value);
   }
   function sideLabel(trade) {
-    const field=definitions.fields.find(field=>sideFieldDirection(field)===trade.side);
+    const field=findRoleField(definitions.fields,sideRole(trade.side));
     const value=(field&&trade.custom_fields?.[String(field.id)])||trade.side;
     return sideAppearance[String(value)]?.label||value;
   }

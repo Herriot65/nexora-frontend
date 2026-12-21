@@ -2,18 +2,18 @@ import {useLayoutEffect, useRef, useState} from 'react';
 import OptionCombobox from './OptionCombobox';
 import {Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {Button} from '@/components/ui/button';
-import {sideFieldDirection} from '@/lib/tradeCustomFields';
+import {ROLE_FIELDS, findRoleField, sideRole} from '@/lib/tradeCustomFields';
 
 const DIRECTIONS=['BUY','SELL'];
 // Journal dropdown definitions retain each label's direction; trade values retain its label.
 export default function TradeSideField({label,side,journalId,customFields,values,onSideChange,onCustomChange,onPendingChange}){
  const [local,setLocal]=useState({}),[creation,setCreation]=useState(null),[direction,setDirection]=useState('BUY'),[error,setError]=useState('');
  const resolveCreation=useRef(null),definitionsRef=useRef({});
- const definitions=Object.fromEntries(DIRECTIONS.map(direction=>[direction,local[`${journalId}:${direction}`]??customFields.fields.find(field=>sideFieldDirection(field)===direction)]));
+ const definitions=Object.fromEntries(DIRECTIONS.map(direction=>[direction,local[`${journalId}:${direction}`]??findRoleField(customFields.fields,sideRole(direction))]));
  useLayoutEffect(()=>{definitionsRef.current=definitions;});
  function optionsFor(direction){return definitionsRef.current[direction]?.options??[direction];}
  function remember(direction,field){definitionsRef.current={...definitionsRef.current,[direction]:field};setLocal(current=>({...current,[`${journalId}:${direction}`]:field}));return field;}
- async function ensure(direction){const field=definitionsRef.current[direction];return field??remember(direction,await customFields.create({section:'execution',label:`${direction} side labels`,field_type:'select',options:[direction]}));}
+ async function ensure(direction){const field=definitionsRef.current[direction];return field??remember(direction,await customFields.create({...ROLE_FIELDS[sideRole(direction)],field_type:'select',options:[direction],role:sideRole(direction)}));}
  async function changeOptions(direction,transform){const field=await ensure(direction),next=transform(field.options);if(!next.length)throw new Error(`Keep at least one ${direction} option.`);return remember(direction,await customFields.updateOptions(field.id,next));}
  async function transact(action){setError('');onPendingChange(true);try{return await action();}finally{onPendingChange(false);}}
  const group=definitions[side],saved=group?values?.[String(group.id)]:null;

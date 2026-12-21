@@ -1,15 +1,15 @@
 import { Children, Fragment, isValidElement, useRef, useState, useEffect, useLayoutEffect } from 'react';
-import { useDropdownOrder } from '@/hooks/useDropdownOrder';
+import { useEntryFieldOrder } from '@/hooks/useEntryFieldOrder';
 import { FieldReorderContext } from './fieldReorderContext';
 import TradeCustomFields from './TradeCustomFields';
 import TradeNotesEditor from './TradeNotesEditor';
 import EntryFieldPreferences from './EntryFieldPreferences';
 import { useOptionAppearance } from '@/hooks/useOptionAppearance';
-import { isExitReasonField } from '@/lib/tradeCustomFields';
+import { findRoleField } from '@/lib/tradeCustomFields';
 
 // Flatten the old form groups into stable, independently reorderable React slots.
 export default function TradeFieldList({children,propertyType,active,customFields,values,onCustomValue,onCustomize,onPendingChange,beforeNotes}){
- const {order,saveOrder}=useDropdownOrder('__trade_fields__');
+ const {order,saveOrder}=useEntryFieldOrder();
  const {metadata,setOption,copyAppearance}=useOptionAppearance('__properties__');
  const optionRegistry=useRef(new Map());
  const [,setOptionVersion]=useState(0);
@@ -58,7 +58,7 @@ export default function TradeFieldList({children,propertyType,active,customField
  function move(from,to){if(from===to)return;const ids=fields.map(field=>field.id),a=ids.indexOf(from),b=ids.indexOf(to);if(a<0||b<0)return;ids.splice(a,1);ids.splice(b,0,from);saveOrder([...ids,...order.filter(id=>!ids.includes(id))]);setAnnouncement(`${fields.find(field=>field.id===from).label} moved to position ${b+1}`);}
  useLayoutEffect(()=>{moveRef.current=move;});
  async function duplicate(field){
-  const definition=customFields.fields.find(item=>`custom-${item.id}`===field.id)||(field.id==='trade-exit-reason'?customFields.fields.find(isExitReasonField):null);
+  const definition=customFields.fields.find(item=>`custom-${item.id}`===field.id)||(field.id==='trade-exit-reason'?findRoleField(customFields.fields,'exit_reason'):null);
   let value=definition?values.custom_fields?.[String(definition.id)]:values[field.id];
   const registered=optionRegistry.current.get(field.id)?.config;
   let field_type=definition?.field_type??(['risk_percent','pnl_r','commission','swap','trade_score'].includes(field.id)?'number':'text');

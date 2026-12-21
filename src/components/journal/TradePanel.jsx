@@ -38,7 +38,7 @@ import PropertyComment from "./PropertyComment";
 import PropertyLabel from "./PropertyLabel";
 import TradeFieldDragHandle from "./TradeFieldDragHandle";
 import TradeSideField from "./TradeSideField";
-import { isExitReasonField, sideFieldDirection } from "@/lib/tradeCustomFields";
+import { findRoleField, isExitReasonField, sideFieldDirection } from "@/lib/tradeCustomFields";
 import DateTimePicker from "@/components/ui/date-time-picker";
 import {
   toTradeDateTimeInput as toInputDt,
@@ -314,6 +314,8 @@ export default function TradePanel({
   );
   const customFields = useTradeCustomFields(journalId, { enabled: open });
   const extraCustomFields = customFields.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field));
+  // With a role the field can be renamed on the server, so its label is shown as saved.
+  const exitReasonField = findRoleField(customFields.fields, "exit_reason");
   const [exitReasonSaving, setExitReasonSaving] = useState(false);
   const [propertySaving,setPropertySaving]=useState(false);
 
@@ -347,8 +349,16 @@ export default function TradePanel({
   const [manageMistakesOpen, setManageMistakesOpen] = useState(false);
   const [manageSetupsOpen, setManageSetupsOpen] = useState(false);
   const [panelWidth, setPanelWidth] = useState(560);
-  const [pnlUnit, setPnlUnit] = useState(defaultUnit);
-  const [riskUnit, setRiskUnit] = useState(defaultUnit === "USD" ? "USD" : "PCT");
+  // The journal's entry defaults pick each field's starting unit and rating style; the
+  // per-field toggles below change only the trade being edited. Older journals without
+  // these settings fall back to the table's display unit and the account rating style.
+  const unitDefaults = {
+    pnl: ["R", "USD", "PCT"].includes(journal?.entry_pnl_unit) ? journal.entry_pnl_unit : defaultUnit,
+    risk: ["PCT", "USD"].includes(journal?.entry_risk_unit) ? journal.entry_risk_unit : defaultUnit === "USD" ? "USD" : "PCT",
+    rating: ["score", "stars"].includes(journal?.rating_style) ? journal.rating_style : auth?.user?.rating_style === "stars" ? "stars" : "score",
+  };
+  const [pnlUnit, setPnlUnit] = useState(unitDefaults.pnl);
+  const [riskUnit, setRiskUnit] = useState(unitDefaults.risk);
   const draftOwner=auth?.user?.id ?? auth?.user?.email ?? 'browser';
   const newDraftStorageKey=`trade-new-draft:${draftOwner}:${journalId}`;
   const makeNewDraftInstance=()=>globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -357,15 +367,17 @@ export default function TradePanel({
   if(newDraftSource.key!==newDraftStorageKey)setNewDraftSource({key:newDraftStorageKey,id:readNewDraftInstance()});
   const newDraftInstance=newDraftSource.id;
   const rotateNewDraft=()=>{const id=makeNewDraftInstance();try{localStorage.setItem(newDraftStorageKey,id);}catch{/* The in-memory identity still rotates. */}setNewDraftSource({key:newDraftStorageKey,id});};
-  const [unitSource, setUnitSource] = useState({ open, trade });
-  if (unitSource.open !== open || unitSource.trade !== trade) {
-    setUnitSource({ open, trade });
+  const [ratingStyle, setRatingStyle] = useState(unitDefaults.rating);
+  const unitSignature = `${unitDefaults.pnl}:${unitDefaults.risk}:${unitDefaults.rating}`;
+  const [unitSource, setUnitSource] = useState({ open, trade, unitSignature });
+  if (unitSource.open !== open || unitSource.trade !== trade || unitSource.unitSignature !== unitSignature) {
+    setUnitSource({ open, trade, unitSignature });
     if (open) {
-      setPnlUnit(defaultUnit);
-      setRiskUnit(defaultUnit === "USD" ? "USD" : "PCT");
+      setPnlUnit(unitDefaults.pnl);
+      setRiskUnit(unitDefaults.risk);
+      setRatingStyle(unitDefaults.rating);
     }
   }
-  const [ratingStyle, setRatingStyle] = useState("score");
   const [resizing, setResizing] = useState(false);
   const resizeFrame = useRef(null);
   const resizeWidth = useRef(560);
@@ -447,7 +459,7 @@ export default function TradePanel({
 
   const allValues=useWatch({control});
   const mandatoryFieldsReady=Boolean(allValues.asset?.trim()&&fromInputDt(allValues.entry_datetime,timezone));
-  const hasTradeChanges=isDirty||draftContentChanged||pnlUnit!==defaultUnit||riskUnit!==(defaultUnit==="USD"?"USD":"PCT")||removedImageIds.length>0;
+  const hasTradeChanges=isDirty||draftContentChanged||pnlUnit!==unitDefaults.pnl||riskUnit!==unitDefaults.risk||removedImageIds.length>0;
   useLayoutEffect(()=>{tradeChanges.current=hasTradeChanges;},[hasTradeChanges]);
   useEffect(()=>{
     if(!open||(!hasTradeChanges&&!entryFields.dirty))return;
@@ -915,7 +927,8 @@ export default function TradePanel({
                       />
                     </F>
 
-                    <F label={t("Exit reason")} id="trade-exit-reason">
+                    <F label={exitReasonField?.role ? exitReasonField.label : t("Exit reason")} id="trade-exit-reason"
+                      action={exitReasonField?.role ? <EntryFieldActions id="trade-exit-reason" label={exitReasonField.label} maxNameLength={80} onRename={name=>customFields.rename(exitReasonField.id,name)} /> : undefined}>
                       <TradeExitReason journalId={journalId} customFields={customFields} values={allValues.custom_fields}
                         onChange={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})}
                         onPendingChange={setExitReasonSaving}/>
