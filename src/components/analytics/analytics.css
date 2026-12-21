@@ -89,3 +89,13 @@
 @container performance (min-width: 1000px) {
   .nx-overview-grid { grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr); }
 }
+
+/* Phones: the date-range buttons share one full-width row and never wrap. */
+@media (max-width: 639.98px) {
+  .analytics-date-range > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+}

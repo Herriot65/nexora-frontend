@@ -4,7 +4,6 @@ import { Check, Download, Filter, CalendarDays, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import DatePicker from "@/components/ui/date-picker";
-import SelectField from "@/components/ui/select-field";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,11 +16,6 @@ import { formatDateLabel, getRangeBounds, RANGE_OPTIONS } from "@/lib/analytics"
 import { cn } from "@/lib/utils";
 
 import { SegmentedControl } from "./AnalyticsCard";
-
-const MOBILE_RANGES = {
-  YTD: "This year", "3M": "Last 3 months", "12M": "Last 12 months",
-  ALL: "All time", CUSTOM: "Custom range",
-};
 
 const FILTER_GROUPS = [
   { key: "assets", label: "Assets" },
@@ -97,14 +91,10 @@ export default function AnalyticsHeader({
       <div className="analytics-filters rounded-xl border border-hairline bg-surface-card p-4 min-[900px]:px-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex w-full max-w-full flex-wrap items-center gap-2 min-[640px]:w-auto">
-            <div className="w-full min-[640px]:hidden" data-analytics-range-select>
-              <SelectField label={t("Date range")} value={range} onValueChange={onRangeChange}
-                options={RANGE_OPTIONS.map(option=>({...option,label:MOBILE_RANGES[option.value]}))}
-                translateOptions allowClear={false}/>
-            </div>
+            {/* One row of range buttons on every width, so each range is a single tap. */}
             <SegmentedControl
               label={t("Date range")}
-              className="analytics-date-range hidden max-w-full min-[640px]:inline-flex"
+              className="analytics-date-range flex w-full max-w-full min-[640px]:inline-flex min-[640px]:w-auto"
               options={RANGE_OPTIONS}
               value={range}
               onChange={onRangeChange}
