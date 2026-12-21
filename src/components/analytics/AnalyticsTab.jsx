@@ -4,11 +4,11 @@ import { useLanguage } from "@/i18n/useLanguage";
 import "./analytics.css";
 import { useRef, useState } from "react";
 import { BarChart3, Sparkles } from "lucide-react";
-import { format, subMonths } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useJournalAnalytics } from "@/hooks/useJournalAnalytics";
+import { setAnalyticsCustomRange, setAnalyticsRange, useAnalyticsView } from "@/hooks/useAnalyticsView";
 import { breakEvenThresholdR, tradesToCsv } from "@/lib/analytics";
 
 import TradeDetailPanel from "@/components/journal/TradeDetailPanel";
@@ -87,14 +87,12 @@ function AnalyticsTab({
 }) {
   useLanguage();
   const [selectedTrade, setSelectedTrade] = useState(null);
-  const [range, setRange] = useState("YTD");
+  const { range, customRange } = useAnalyticsView();
+  const setRange = setAnalyticsRange;
+  const setCustomRange = setAnalyticsCustomRange;
   const [unit, setUnit] = useState("R");
   const [filters, setFilters] = useState({ assets: [], setups: [], sessions: [] });
   const [calendarMonth, setCalendarMonth] = useState(null);
-  const [customRange, setCustomRange] = useState(() => ({
-    start: format(subMonths(new Date(), 3), "yyyy-MM-dd"),
-    end: format(new Date(), "yyyy-MM-dd"),
-  }));
   const calendarRef = useRef(null);
 
   const {

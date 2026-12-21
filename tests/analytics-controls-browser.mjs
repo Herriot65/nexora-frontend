@@ -69,7 +69,7 @@ try {
   await page.getByRole('combobox', { name: 'Breakdown attribute' }).waitFor();
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [label, option] of [['Breakdown attribute', 'Session'], ['Breakdown period', 'Last 3 months']]) {
+    for (const [label, option] of [['Breakdown attribute', 'Session']]) {
       const trigger = page.getByRole('combobox', { name: label });
       await trigger.click();
       const list = page.getByRole('listbox');
@@ -79,6 +79,9 @@ try {
       await page.getByRole('option', { name: option, exact: true }).click();
       assert.match(await trigger.innerText(), new RegExp(option));
     }
+    // The period now comes from the shared date-range buttons.
+    await page.getByRole('group', { name: 'Date range' }).getByRole('button', { name: '3M', exact: true }).click();
+    await page.getByRole('table').waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   }
   await page.setViewportSize({ width: 390, height: 844 });
