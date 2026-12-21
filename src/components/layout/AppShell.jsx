@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   PanelLeft,
   LayoutDashboard,
-  ArrowLeftRight,
+  NotebookPen,
   ChartNoAxesCombined,
   LogOut,
   Menu,
@@ -99,7 +99,7 @@ export default function AppShell({ children }) {
   const section = {"/dashboard":"overview", "/trades":"journal", "/analytics":"analytics", "/coach":"coach"}[location.pathname];
   const destinations = [
     {id:'overview', label:'Dashboard', icon:LayoutDashboard, href:'/dashboard'},
-    {id:'journal', label:'Trades', icon:ArrowLeftRight, href:'/trades'},
+    {id:'journal', label:'Trades', icon:NotebookPen, href:'/trades'},
     {id:'analytics', label:'Analytics', icon:ChartNoAxesCombined, href:'/analytics'},
     {id:'coach', label:'AI Coach', icon:Sparkles, href:'/coach'},
   ];
