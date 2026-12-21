@@ -18,6 +18,11 @@
   --drawdown-fill-shallow: #1a1214;
   --drawdown-fill-deep: #5c2a34;
   --drawdown-mark: #e07a86;
+  --bar-neutral: #55555c;
+  --bar-gain-tip: #3e7d58;
+  --bar-gain-base: #1e392b;
+  --bar-loss-tip: #93404e;
+  --bar-loss-base: #3a1d23;
 }
 :root.light {
   --equity-profit: #2f7d52;
@@ -33,4 +38,9 @@
   --drawdown-fill-shallow: #fbf2f4;
   --drawdown-fill-deep: #eab9c2;
   --drawdown-mark: #b4475a;
+  --bar-neutral: #a9b3b9;
+  --bar-gain-tip: #78b38c;
+  --bar-gain-base: #c2dfcb;
+  --bar-loss-tip: #db8f9d;
+  --bar-loss-base: #f3d6dc;
 }
