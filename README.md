@@ -1,4 +1,4 @@
-# TradeTrack Analytics — Frontend
+# Nexora — Frontend
 
 A SaaS trading performance dashboard built with React 19 and Vite. Traders can log trades, track multi-year performance, and analyse their edge through an interactive Performance Hub.
 
@@ -91,7 +91,7 @@ The Axios instance attaches `Authorization: Bearer <token>` to every request and
 
 `JournalProvider` is the authoritative state provider. URL scope is `?journal=all` or a journal ID, with a user-specific browser preference used when the URL has no scope. `activeJournal` is null for All journals. Global Dashboard, Trades and Analytics now use additive owner-scoped reads. Performance separates Trading/Backtesting, excludes synthetic data by default, uses normalized R and groups monetary amounts by currency; unsupported financial percentage/equity metrics are explicit. Workspace modules remain compatibility exports.
 
-Management includes active/archived journals at `/journals`; archival preserves history. Persistent configuration belongs to the backend, and old browser metadata differences require explicit review. See [navigation and scope](docs/NAVIGATION_AND_SCOPE.md) and the authoritative [aggregation proposal](https://github.com/Herriot65/tradetrack-backend/blob/feat/phase-a-foundation/docs/GLOBAL_JOURNAL_SCOPE_CONTRACT.md).
+Management includes active/archived journals at `/journals`; archival preserves history. Persistent configuration belongs to the backend, and old browser metadata differences require explicit review. See [navigation and scope](docs/NAVIGATION_AND_SCOPE.md) and the authoritative [aggregation proposal](https://github.com/Herriot65/nexora-backend/blob/feat/phase-a-foundation/docs/GLOBAL_JOURNAL_SCOPE_CONTRACT.md).
 
 ---
 
@@ -222,7 +222,7 @@ variables. See the backend readme for setup and migration instructions.
 Open **AI Coach** in the sidebar (`/coach`) for conversation, output controls,
 and arbitrary scheduled coaching tasks scoped to the selected journal.
 The feature uses the Django backend; it does not simulate AI responses.
-See [backend setup](https://github.com/Herriot65/tradetrack-backend/blob/main/docs/ai-coach.md) for the server API
+See [backend setup](https://github.com/Herriot65/nexora-backend/blob/main/docs/ai-coach.md) for the server API
 key, migration, scheduler, data access, and usage limits.
 
 Run `npm run test:coach` for the mocked browser flow. Set `PLAYWRIGHT_MODULE`
