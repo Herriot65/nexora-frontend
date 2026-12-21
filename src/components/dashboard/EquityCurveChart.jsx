@@ -110,7 +110,7 @@ export default function EquityCurveChart({ series, normalized = false }) {
             axisLine={false}
             width={48}
           />
-          <ReferenceLine y={0} stroke={theme.equityBaseline} strokeWidth={1}/>
+          <ReferenceLine y={0} stroke={theme.equityBaseline} strokeWidth={theme.baselineWidth}/>
           <Tooltip content={<ChartTooltip />} cursor={{stroke:theme.baseline,strokeWidth:.75}} />
           <Area type={interpolation} dataKey="_equity_drawn" baseValue={0} fill={`url(#${gradientId}-area)`} fillOpacity={1} stroke="none" isAnimationActive={false} connectNulls={gapFree} tooltipType="none" activeDot={false}/>
           <Line type={interpolation} dataKey="_equity_drawn" stroke={indices.every(i=>Number(data[i].equity_r)===0)?theme.neutral:`url(#${gradientId})`} strokeWidth={theme.edge} dot={false} activeDot={false} isAnimationActive={false} connectNulls={gapFree} tooltipType="none"/>

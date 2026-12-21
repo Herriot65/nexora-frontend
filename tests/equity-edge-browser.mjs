@@ -37,7 +37,7 @@ try{
     points=[await dot.evaluate(node=>({x:Number(node.getAttribute('cx')),y:Number(node.getAttribute('cy'))}))];
    }else{
     const line=page.locator(scope==='all'?'.recharts-line-curve':'[data-equity-line]').first();await line.waitFor({state:'attached'});await page.clock.runFor(100);
-    assert.equal(await line.evaluate(node=>getComputedStyle(node).strokeWidth),'1.25px');
+    assert.equal(await line.evaluate(node=>getComputedStyle(node).strokeWidth),'1px');
     // Dense curves are drawn through a subset of recorded points; both endpoints are always kept.
     const d=await line.getAttribute('d'),drawn=parsePoints(d);
     assert.equal((d.match(/C/g)||[]).length,drawn.length-1);assert.ok(drawn.length<=count&&drawn.length>=Math.min(count,24));
@@ -68,5 +68,5 @@ try{
  }
  await context.close();
  }
- assert.deepEqual(errors,[]);await writeFile('artifacts/equity-edges/results.json',JSON.stringify({results,errors},null,2));console.log('PASS: negative/empty/single/zero, 59/60/61 points, smooth 1.25px edge, no redundant equity summary under money unit, exact point-aligned date labels, single global marker, mobile/tablet/desktop, light/dark.');
+ assert.deepEqual(errors,[]);await writeFile('artifacts/equity-edges/results.json',JSON.stringify({results,errors},null,2));console.log('PASS: negative/empty/single/zero, 59/60/61 points, smooth 1px edge, no redundant equity summary under money unit, exact point-aligned date labels, single global marker, mobile/tablet/desktop, light/dark.');
 }finally{await browser.close();await server.close();}

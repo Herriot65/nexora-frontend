@@ -24,7 +24,7 @@ try{
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    const curve=scope==='1'?page.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}):page.locator('[data-slot="card"]').filter({has:page.getByText(title,{exact:true})});
    const paint=await curve.locator(scope==='1'?'[data-equity-line]':'.recharts-line-curve').first().evaluate(node=>({width:getComputedStyle(node).strokeWidth,opacity:getComputedStyle(node).strokeOpacity}));
-   assert.equal(paint.width,'1.25px');
+   assert.equal(paint.width,'1px');
    if(scope==='all')assert.equal(await curve.locator('.recharts-area-area').evaluate(node=>getComputedStyle(node).fillOpacity),'1');
    const line=await curve.locator(scope==='1'?'[data-equity-line]':'.recharts-line-curve').first().getAttribute('d');
    assert.match(line,/C/);assert.doesNotMatch(line,/L/,'Every density uses the smooth monotone connector');
@@ -33,7 +33,7 @@ try{
     const gradient=curve.locator('linearGradient[id$="-gain"]');
     assert.equal(await gradient.getAttribute('gradientUnits'),'userSpaceOnUse');
     const color=await gradient.locator('stop').first().evaluate(node=>getComputedStyle(node).stopColor);
-    assert.equal(color,theme==='dark'?'rgb(47, 108, 73)':'rgb(163, 205, 177)');
+    assert.equal(color,theme==='dark'?'rgb(43, 92, 63)':'rgb(163, 205, 177)');
     assert.equal(await curve.locator('svg > g > line[stroke-dasharray]').count(),route==='dashboard'?0:3); // drawdown retains its own diagnostic grid
     if(width===1440){
      const container=page.locator(route==='dashboard'?'.nx-overview-grid':'.analytics-featured-insights');

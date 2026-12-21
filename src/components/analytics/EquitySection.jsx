@@ -55,7 +55,7 @@ export default function EquitySection({ analytics, compact = false, equityOnly =
       onPointerMove={select} onPointerDown={select} onPointerLeave={() => setIndex(null)} onFocus={() => setIndex(0)} onBlur={() => setIndex(null)}
       onKeyDown={e => { if (["ArrowLeft", "ArrowRight"].includes(e.key)) { e.preventDefault(); setIndex(i => Math.max(0, Math.min(points.length - 1, (i ?? 0) + (e.key === "ArrowRight" ? 1 : -1)))); } }}>
       <PerformanceGradients id={id} plotWidth={width-64} plotHeight={plotHeight} zeroY={y(0)} peakY={peakY}/>
-      {ticks.map(v => <g key={v}>{v === 0 && <line x1="48" x2={right} y1={y(v)} y2={y(v)} stroke={theme.equityBaseline} strokeWidth="1"/>}<text x="40" y={y(v)+4} textAnchor="end" fontSize={theme.axisSize} fill="var(--ink-muted)">{formatAxisTick(v, unit)}</text></g>)}
+      {ticks.map(v => <g key={v}>{v === 0 && <line x1="48" x2={right} y1={y(v)} y2={y(v)} stroke={theme.equityBaseline} strokeWidth={theme.baselineWidth}/>}<text x="40" y={y(v)+4} textAnchor="end" fontSize={theme.axisSize} fill="var(--ink-muted)">{formatAxisTick(v, unit)}</text></g>)}
       {["above","below"].map((side,i)=><g key={side} clipPath={`url(#${id}-${side})`}>
         <path data-equity-area d={equity.area} fill={`url(#${id}-${i ? "loss" : "gain"})`}/>
       </g>)}
