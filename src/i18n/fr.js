@@ -1384,4 +1384,7 @@ export default {
   "Markets": "Marchés",
   "Timing": "Horaires",
   "Include break-even": "Inclure l’équilibre",
+  "Add closed trades to any of your active journals to see combined results here.": "Ajoutez des trades clôturés à l’un de vos journaux actifs pour voir ici les résultats combinés.",
+  "Combined results from all active journals, in R. Each trade keeps its own journal's break-even rule. Percentages stay per journal because account sizes differ.": "Résultats combinés de tous les journaux actifs, en R. Chaque trade garde la règle d’équilibre de son journal. Les pourcentages restent par journal, car la taille des comptes diffère.",
+  "Money by currency:": "Montants par devise :",
 };

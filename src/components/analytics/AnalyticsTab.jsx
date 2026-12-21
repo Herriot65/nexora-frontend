@@ -108,6 +108,8 @@ function AnalyticsTab({
     refetch,
     hasData,
     hasRangeData,
+    combined,
+    currencyTotals,
   } = useJournalAnalytics({
     range,
     customRange,
@@ -214,8 +216,8 @@ function AnalyticsTab({
         {header}
         <NoticeCard
           title={t("No data yet")}
-          description={t("Add closed trades to this journal, or explore the board with a realistic sample dataset.")}
-          action={
+          description={t(combined ? "Add closed trades to any of your active journals to see combined results here." : "Add closed trades to this journal, or explore the board with a realistic sample dataset.")}
+          action={combined ? null : 
             <div className="flex flex-col items-center gap-2">
               <Button size="sm" onClick={() => onToggleSynthetic(true)} disabled={syntheticBusy}>
                 <Sparkles className="size-3.5" />
@@ -237,6 +239,10 @@ function AnalyticsTab({
         </div>
       </div>}
       {header}
+      {combined && <p data-combined-note className="-mt-2 text-[12px] leading-5 text-ink-muted">
+        {t("Combined results from all active journals, in R. Each trade keeps its own journal's break-even rule. Percentages stay per journal because account sizes differ.")}
+        {currencyTotals.length > 1 && <> {t("Money by currency:")} {currencyTotals.map(row => `${row.currency} ${row.total >= 0 ? "+" : "−"}${Math.abs(row.total).toFixed(2)}`).join(" · ")}</>}
+      </p>}
       <TradeDetailPanel
         trade={
           selectedTrade ? { ...selectedTrade.original, _derivedStatus: selectedTrade.status } : null
