@@ -1,23 +1,29 @@
 .nx-performance-plot { height: 224px; min-width: 0; touch-action: pan-y; }
 @media (max-width: 500px) { .nx-performance-plot { height: 180px; } }
 
-/* Equity-specific paint: a restrained boundary around a richer shaded area.
-   Other profit/loss indicators continue to use the existing semantic palette. */
+/* Equity-specific paint: a smooth gradient area with a faint top edge and one clear
+   zero baseline. Other profit/loss indicators keep the existing semantic palette. */
 :root {
-  --equity-profit: #5d886c;
-  --equity-loss: #965c65;
-  --equity-fill-top: #28563a;
-  --equity-fill-bottom: #121b16;
-  --equity-loss-fill-top: #71313e;
-  --equity-loss-fill-bottom: #211518;
-  --equity-baseline: #a1a1a8;
+  --equity-profit: #5fae7e;
+  --equity-loss: #c46a76;
+  --equity-fill-top: #2f6c49;
+  --equity-fill-mid: #1d3f2c;
+  --equity-fill-bottom: #111914;
+  --equity-loss-fill-top: #6e2f3b;
+  --equity-loss-fill-bottom: #1f1416;
+  --equity-baseline: #d4d4d8;
+  --equity-edge: rgba(128, 205, 157, 0.34);
+  --equity-loss-edge: rgba(226, 128, 141, 0.4);
 }
 :root.light {
-  --equity-profit: #487a5a;
-  --equity-loss: #a55d6b;
-  --equity-fill-top: #b0c8b5;
-  --equity-fill-bottom: #f5faf6;
-  --equity-loss-fill-top: #d9a2ac;
+  --equity-profit: #2f7d52;
+  --equity-loss: #b45666;
+  --equity-fill-top: #a3cdb1;
+  --equity-fill-mid: #cde5d5;
+  --equity-fill-bottom: #f4faf6;
+  --equity-loss-fill-top: #e3b1ba;
   --equity-loss-fill-bottom: #fcf5f6;
-  --equity-baseline: #7c7c84;
+  --equity-baseline: #5d6b74;
+  --equity-edge: rgba(47, 125, 82, 0.62);
+  --equity-loss-edge: rgba(180, 86, 102, 0.6);
 }

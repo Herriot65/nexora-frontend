@@ -34,7 +34,7 @@ try {
    const plot=page.locator('.nx-performance-plot');await plot.scrollIntoViewIfNeeded();
    assert.equal(await plot.locator('.recharts-line-dots circle').count(),0);
    const paint=await plot.locator('.recharts-line-curve').evaluate(node=>({stroke:getComputedStyle(node).stroke,width:getComputedStyle(node).strokeWidth,declared:node.getAttribute('stroke')}));
-   assert.equal(paint.width,'1.5px','Stylesheet must not override the shared line weight');
+   assert.equal(paint.width,'1.25px','Stylesheet must not override the shared edge weight');
    assert.ok(paint.stroke.includes('url('),'Stylesheet must not override the signed gradient');
    const b=await plot.boundingBox();await page.touchscreen.tap(b.x+b.width*.6,b.y+b.height*.5);
    await page.locator('.recharts-tooltip-wrapper').filter({hasText:/R/}).waitFor();
