@@ -458,6 +458,9 @@ export default function TradePanel({
   }, [open, trade, reset, mode, journalId, timezone, setValue, newDraftInstance]);
 
   const allValues=useWatch({control});
+  // Entry and exit can be set together in the entry picker; the choice is remembered in this browser.
+  const [combinedDates,setCombinedDates]=useState(()=>{try{return localStorage.getItem('nexora_trade_combined_dates')==='1';}catch{return false;}});
+  function changeCombinedDates(next){setCombinedDates(next);try{localStorage.setItem('nexora_trade_combined_dates',next?'1':'0');}catch{/* storage unavailable */}}
   const mandatoryFieldsReady=Boolean(allValues.asset?.trim()&&fromInputDt(allValues.entry_datetime,timezone));
   const hasTradeChanges=isDirty||draftContentChanged||pnlUnit!==unitDefaults.pnl||riskUnit!==unitDefaults.risk||removedImageIds.length>0;
   useLayoutEffect(()=>{tradeChanges.current=hasTradeChanges;},[hasTradeChanges]);
@@ -780,7 +783,7 @@ export default function TradePanel({
                     <F
                       label={entryFields.label("entry_datetime", t("Entry date/time")) + " *"} action={<EntryFieldActions active={customizingSection !== null} id="entry_datetime" label={entryFields.label("entry_datetime", t("Entry date/time"))} settings={entryFields} />}
                       id="trade-entry_datetime"
-                      error={errors.entry_datetime?.message}
+                      error={errors.entry_datetime?.message || (combinedDates ? errors.exit_datetime?.message : undefined)}
                     >
                       <Controller
                         name="entry_datetime"
@@ -794,12 +797,16 @@ export default function TradePanel({
                             onBlur={field.onBlur}
                             ref={field.ref}
                             invalid={!!errors.entry_datetime}
+                            pair={{label:entryFields.label("exit_datetime", t("Exit date/time")),value:allValues.exit_datetime,invalid:!!errors.exit_datetime,
+                              onChange:value=>setValue("exit_datetime",value,{shouldValidate:true,shouldDirty:true})}}
+                            combined={combinedDates}
+                            onCombinedChange={changeCombinedDates}
                           />
                         )}
                       />
                     </F>
 
-                    <F
+                    {!combinedDates && <F
                       label={entryFields.label("exit_datetime", t("Exit date/time"))} action={<EntryFieldActions active={customizingSection !== null} id="exit_datetime" label={entryFields.label("exit_datetime", t("Exit date/time"))} settings={entryFields} />}
                       id="trade-exit_datetime"
                       error={errors.exit_datetime?.message}
@@ -819,7 +826,7 @@ export default function TradePanel({
                           />
                         )}
                       />
-                    </F>
+                    </F>}
 
                     <F
                       label={entryFields.label("risk_percent", t("Risk"))}
