@@ -17,8 +17,8 @@ try{
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));await page.clock.install({time:new Date('2026-12-31T12:00:00Z')});
   for(const width of [320,390,768,1440])for(const scope of ['1','all'])for(const route of ['dashboard','analytics']){
    await page.setViewportSize({width,height:900});await page.goto(`http://127.0.0.1:${port}/${route}?journal=${scope}`);
-   // All-journal Analytics renders the same equity board as one journal; only the dashboard keeps the normalized summary.
-   const board=scope==='1'||route==='analytics';
+   // All-journal Dashboard and Analytics render the same equity board as one journal.
+   const board=true;
    const title=!board?'Normalized R performance':route==='dashboard'?'Equity curve':'Equity and drawdown';
    await page.getByText(title,{exact:true}).waitFor();await page.clock.runFor(1300);await page.evaluate(()=>document.fonts.ready);
    assert.equal(await page.getByRole('heading',{name:'Monthly performance',exact:true}).count(),0);

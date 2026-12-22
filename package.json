@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/queryCache.test.js tests/analytics.test.js tests/tradeForm.test.js tests/breakdown.test.js tests/language.test.js tests/imageLayout.test.js tests/mapConcurrent.test.js tests/journalConfiguration.test.js tests/journalScope.test.js tests/equityGeometry.test.js tests/fieldRoles.test.js",
+    "test": "node --test tests/queryCache.test.js tests/analytics.test.js tests/tradeForm.test.js tests/breakdown.test.js tests/language.test.js tests/imageLayout.test.js tests/mapConcurrent.test.js tests/journalConfiguration.test.js tests/journalScope.test.js tests/equityGeometry.test.js tests/fieldRoles.test.js tests/journalRows.test.js",
     "test:coach": "npm run build && node tests/coach-browser.mjs",
     "test:session": "npm run build && node tests/session-browser.mjs",
     "test:auth-routing": "npm run build && node tests/auth-routing-browser.mjs",

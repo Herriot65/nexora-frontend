@@ -6,6 +6,7 @@ import { useJournal } from "@/journals/useJournal";
 import { scopeHref } from "@/journals/journalScope";
 const GlobalJournalView = lazy(() => import("@/components/global/GlobalJournalView"));
 const CombinedAnalytics = lazy(() => import("@/components/global/CombinedAnalytics"));
+const CombinedDashboard = lazy(() => import("@/components/global/CombinedDashboard"));
 import AppShell from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import OverviewTab from "@/components/journal/OverviewTab";
@@ -18,6 +19,7 @@ import { MT5ImportDialog } from "@/components/journal/MT5ImportDialog";
 
 export default function Journal({ section = "trades" }) {
   const { journalScope } = useJournal();
+  if (journalScope === "all" && section === "overview") return <Suspense fallback={<p role="status">Loading…</p>}><CombinedDashboard /></Suspense>;
   if (journalScope === "all" && section === "analytics") return <Suspense fallback={<p role="status">Loading…</p>}><CombinedAnalytics /></Suspense>;
   if (journalScope === "all" && section !== "settings") return <Suspense fallback={<p role="status">Loading…</p>}><GlobalJournalView section={section} /></Suspense>;
   return <JournalPage key={`${section}:${journalScope}`} section={section} />;

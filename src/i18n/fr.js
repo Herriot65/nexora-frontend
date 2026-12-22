@@ -1408,4 +1408,11 @@ export default {
   "Number (0 to 10)": "Nombre (0 à 10)",
   "Stars (0 to 5)": "Étoiles (0 à 5)",
   "Set a starting capital to enter risk and PnL in money.": "Définissez un capital de départ pour saisir le risque et le PnL en montant.",
+  "By journal": "Par journal",
+  "How each journal contributes. Money stays in each journal's own currency.": "La contribution de chaque journal. Les montants restent dans la devise de chaque journal.",
+  "open trade": "trade ouvert",
+  "open trades": "trades ouverts",
+  "Unknown journal": "Journal inconnu",
+  "All your active journals at a glance, in R.": "Tous vos journaux actifs en un coup d’œil, en R.",
+  "Each trade keeps its own journal's break-even rule. Percentages stay per journal because account sizes differ.": "Chaque trade garde la règle d’équilibre de son journal. Les pourcentages restent par journal, car la taille des comptes diffère.",
 };

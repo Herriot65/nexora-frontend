@@ -19,6 +19,7 @@ import { useAsyncQuery } from '@/hooks/useAsyncQuery';
 import { fetchTrade } from '@/api/trades.api';
 import { findRoleField, sideFieldDirection, sideRole } from '@/lib/tradeCustomFields';
 import '@/components/analytics/analytics.css';
+import JournalBreakdownCard from '@/components/global/JournalBreakdownCard';
 export default function OverviewTab({
   journal,
   jLoading,
@@ -28,7 +29,9 @@ export default function OverviewTab({
   useLanguage();
   const journalId=journal?.id;
   const entryFields=useEntryFieldPreferences(journalId);
-  const definitions=useTradeCustomFields(journal?.id);
+  const combined=!!journal?.combined;
+  // The combined view has no single journal to read custom fields from.
+  const definitions=useTradeCustomFields(combined?null:journal?.id);
   const {metadata:sideAppearance}=useOptionAppearance('trade-side');
   const {metadata:statusAppearance}=useOptionAppearance('trade-status');
   const [range, setRange] = useState('ALL');
@@ -41,7 +44,8 @@ export default function OverviewTab({
     error,
     refetch,
     hasData,
-    filteredTrades
+    filteredTrades,
+    currencyTotals
   } = useJournalAnalytics({
     journal,
     range,
@@ -86,7 +90,7 @@ export default function OverviewTab({
   if (error) return <div role="alert" className="nx-surface p-8"><p className="text-sm">{t('Failed to load analytics')}</p><p className="mt-2 text-sm text-muted-foreground">{error}</p><Button className="mt-4" variant="outline" onClick={refetch}>{t('Retry')}</Button></div>;
   return <div className="analytics-page space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-muted-foreground">{t('Your journal at a glance.')}</p>
+      <p className="text-sm text-muted-foreground">{t(combined ? 'All your active journals at a glance, in R.' : 'Your journal at a glance.')}</p>
       <div className="flex flex-wrap items-center gap-3">
         <div className="w-40"><SelectField label={t('Dashboard date range')} allowClear={false} value={range} onValueChange={setRange} options={[{
             value: 'ALL',
@@ -105,6 +109,10 @@ export default function OverviewTab({
       </div>
     </div>
     {syntheticEnabled && <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">{t('Sample data is enabled')}</p>}
+    {combined && currencyTotals.length > 0 && <p data-combined-note className="-mt-2 text-[12px] leading-5 text-ink-muted">
+      {t("Each trade keeps its own journal's break-even rule. Percentages stay per journal because account sizes differ.")}
+      {currencyTotals.length > 1 && <> {t("Money by currency:")} {currencyTotals.map(row => `${row.currency} ${row.total >= 0 ? "+" : "\u2212"}${Math.abs(row.total).toFixed(2)}`).join(" \u00b7 ")}</>}
+    </p>}
     {!hasData || !filteredTrades.length ? <div className="nx-surface px-6 py-16 text-center"><BarChart3 aria-hidden="true" className="mx-auto size-7 text-muted-foreground" /><h2 className="mt-4 text-lg font-medium">{t(hasData ? 'No trades in this range' : 'No data yet')}</h2><p className="mt-2 text-sm text-muted-foreground">{t(hasData ? 'Try a longer date range or clear the active filters.' : 'Log your trades to start reviewing your performance.')}</p><Button className="mt-5" variant="outline" onClick={() => hasData ? setRange('ALL') : onNavigate('trades')}>{t(hasData ? 'All time' : 'Open journal')}<ArrowRight className="size-4" /></Button></div> : <>
       <KpiRow summary={summary} unit={analytics.unit} summaryOnly overview />
       <div className="nx-overview-grid grid items-start gap-6">
@@ -120,12 +128,13 @@ export default function OverviewTab({
           <div className="border-t border-border p-4"><Button className="w-full" variant="ghost" onClick={() => onNavigate('analytics')}>{t('Explore analytics')}<ArrowRight className="size-4" /></Button></div>
         </AnalyticsCard>
       </div>
+      {combined && <JournalBreakdownCard trades={filteredTrades} />}
       <AnalyticsCard>
         <CardHeading title={t('Recent trades')} action={<Button variant="ghost" size="sm" onClick={() => onNavigate('trades')}>{t('View trades')}<ArrowRight className="size-4" /></Button>} />
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm"><caption className="sr-only">{t('Recent trades in the selected period')}</caption>
-            <thead className="border-y border-border text-xs text-muted-foreground"><tr>{[t('Date'), entryFields.label('asset',t('Asset')), entryFields.label('side',t('Side')), entryFields.label('status',t('Status')), t('Net result')].map(label => <th scope="col" key={label} className="whitespace-nowrap px-5 py-3 font-medium">{label}</th>)}</tr></thead>
-            <tbody className="divide-y divide-border">{recentTrades.map(trade => <tr key={trade.id} className="hover:bg-secondary/40"><td className="whitespace-nowrap px-5 py-4 text-muted-foreground">{formatDateLabel(trade.date)}</td><td className="px-5 py-4"><button type="button" className="rounded font-medium hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label={t('Review trade {id}', {
+            <thead className="border-y border-border text-xs text-muted-foreground"><tr>{[t('Date'), ...(combined ? [t('Journal')] : []), entryFields.label('asset',t('Asset')), entryFields.label('side',t('Side')), entryFields.label('status',t('Status')), t('Net result')].map(label => <th scope="col" key={label} className="whitespace-nowrap px-5 py-3 font-medium">{label}</th>)}</tr></thead>
+            <tbody className="divide-y divide-border">{recentTrades.map(trade => <tr key={trade.id} className="hover:bg-secondary/40"><td className="whitespace-nowrap px-5 py-4 text-muted-foreground">{formatDateLabel(trade.date)}</td>{combined && <td className="max-w-[160px] truncate px-5 py-4 text-muted-foreground">{trade.journal?.name ?? '\u2014'}</td>}<td className="px-5 py-4"><button type="button" className="rounded font-medium hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label={t('Review trade {id}', {
                     id: trade.id
                   })} onClick={() => setSelectedTrade(trade)}><AssetLabel asset={trade.asset} /></button></td><td className="px-5 py-4 text-muted-foreground">{sideLabel(trade)}</td><td className="px-5 py-4"><span className="inline-flex items-center gap-1.5 rounded-[5px] px-2 py-[3px] text-[10px]" data-status={trade.status} style={{ color: `var(--${trade.statusTone})`, backgroundColor: `color-mix(in srgb, var(--${trade.statusTone}) 8%, transparent)` }}><span aria-hidden="true" className="size-1 rounded-full" style={{ backgroundColor: 'currentColor' }} />{statusLabel(trade)}</span></td><td className={`whitespace-nowrap px-5 py-4 font-medium tabular-nums ${trade.value > 0 ? 'text-profit' : trade.value < 0 ? 'text-loss' : 'text-muted-foreground'}`}>{formatValue(trade.value, analytics.unit)}</td></tr>)}</tbody>
           </table>
