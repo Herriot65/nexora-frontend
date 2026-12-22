@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, Link } from "react-router-dom";
-import LandingLink from "@/components/landing/LandingLink";
 
 import { useAuth } from "../../auth/useAuth";
 import { loginSchema } from "../../schemas/loginSchema";
@@ -58,12 +57,7 @@ export default function LoginForm({ sessionExpired = false }) {
       </CardHeader>
 
       <CardContent>
-        {sessionExpired && <p role="status" className="mb-4 rounded-lg border border-border bg-secondary/50 p-3 text-sm text-muted-foreground">{t("Your session has expired. Please sign in again to continue.")}</p>}
-        <label className="mb-4 flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} />
-          {t("Remember me on this device")}
-        </label>
-        <p className="mb-4 text-xs text-muted-foreground">{t("Use only on a personal device. Sign in again after 7 days away or 30 days total.")}</p>
+        {sessionExpired && <p role="status" className="mb-5 rounded-lg border border-hairline bg-surface-raised px-3 py-2.5 text-[13px] text-ink-secondary">{t("Your session has expired. Please sign in again to continue.")}</p>}
         <GoogleSignIn rememberMe={rememberMe} />
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <FormErrorBanner message={serverError} />
@@ -82,16 +76,10 @@ export default function LoginForm({ sessionExpired = false }) {
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">{t("Password")}</Label>
-              <Link
-                to="/forgot-password"
-                className="text-xs text-muted-foreground transition-colors hover:text-primary"
-              >{t("Forgot password?")}</Link>
-            </div>
+            <Label htmlFor="password">{t("Password")}</Label>
             <PasswordInput
               id="password"
-              placeholder="••••••••"
+              placeholder={t("Enter your password")}
               autoComplete="current-password"
               aria-invalid={!!errors.password}
               {...register("password")}
@@ -99,35 +87,25 @@ export default function LoginForm({ sessionExpired = false }) {
             <FieldError message={errors.password?.message} />
           </div>
 
+          {/* Right before signing in, next to the password help, where the choice is made. */}
+          <div className="flex items-center justify-between gap-3">
+            <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink-secondary" title={t("Use only on a personal device. Sign in again after 7 days away or 30 days total.")}>
+              <input type="checkbox" className="size-4 cursor-pointer rounded accent-primary" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} />
+              {t("Keep me signed in")}
+            </label>
+            <Link to="/forgot-password" className="text-[13px] text-ink-muted transition-colors hover:text-primary">{t("Forgot password?")}</Link>
+          </div>
+
           <Button className="w-full" size="lg" disabled={isSubmitting}>
             {isSubmitting ? t("Logging in...") : t("Sign in")}
           </Button>
 
-          <p className="text-center text-sm text-muted-foreground">{t("Don't have an account?")}{" "}
+          <p className="pt-1 text-center text-sm text-muted-foreground">{t("New to Nexora?")}{" "}
             <Link
               to="/register"
               className="font-medium text-primary transition-colors hover:text-primary/80 hover:underline"
             >{t("Create account")}</Link>
           </p>
-
-          <div className="pt-1">
-            <LandingLink
-              className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m15 18-6-6 6-6" />
-              </svg>{t("Back to home")}</LandingLink>
-          </div>
         </form>
       </CardContent>
     </Card>

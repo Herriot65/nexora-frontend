@@ -45,7 +45,7 @@ try {
   async function signIn(remember = false) {
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password);
-    await page.getByLabel('Remember me on this device').setChecked(remember);
+    await page.getByLabel('Keep me signed in').setChecked(remember);
     const response = page.waitForResponse(response => response.url().endsWith('/auth/login/') && response.status() === 200);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     const data = await (await response).json();
