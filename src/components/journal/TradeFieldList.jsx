@@ -5,7 +5,7 @@ import TradeCustomFields from './TradeCustomFields';
 import TradeNotesEditor from './TradeNotesEditor';
 import EntryFieldPreferences from './EntryFieldPreferences';
 import { useOptionAppearance } from '@/hooks/useOptionAppearance';
-import { findRoleField } from '@/lib/tradeCustomFields';
+import { findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
 
 // Flatten the old form groups into stable, independently reorderable React slots.
 export default function TradeFieldList({children,propertyType,active,customFields,values,onCustomValue,onCustomize,onPendingChange,beforeNotes}){
@@ -59,7 +59,7 @@ export default function TradeFieldList({children,propertyType,active,customField
  useLayoutEffect(()=>{moveRef.current=move;});
  async function duplicate(field){
   const definition=customFields.fields.find(item=>`custom-${item.id}`===field.id)||(field.id==='trade-exit-reason'?findRoleField(customFields.fields,'exit_reason'):null);
-  let value=definition?values.custom_fields?.[String(definition.id)]:values[field.id];
+  let value=definition?optionLabel(definition,values.custom_fields?.[String(definition.id)]):values[field.id];
   const registered=optionRegistry.current.get(field.id)?.config;
   let field_type=definition?.field_type??(['risk_percent','pnl_r','commission','swap','trade_score'].includes(field.id)?'number':'text');
   let options=definition?.options??[];
@@ -73,7 +73,7 @@ export default function TradeFieldList({children,propertyType,active,customField
   const base=(metadata[field.id]?.label??field.label).slice(0,65),names=new Set(customFields.fields.map(item=>item.label.toLowerCase()));let label=`${base} copy`,index=2;
   while(names.has(label.toLowerCase()))label=`${base} copy ${index++}`;
   onPendingChange?.(true);
-  try{const created=await customFields.create({section:definition?.section??'performance',label,field_type,options});if(registered)copyAppearance(registered.preferenceKey??registered.id??registered.label,`custom-${created.id}`);if(metadata[field.id]?.description)setOption(`custom-${created.id}`,{description:metadata[field.id].description});onCustomValue(String(created.id),value??'');}
+  try{const created=await customFields.create({section:definition?.section??'performance',label,field_type,options});if(registered)copyAppearance(registered.preferenceKey??registered.id??registered.label,`custom-${created.id}`);if(metadata[field.id]?.description)setOption(`custom-${created.id}`,{description:metadata[field.id].description});onCustomValue(String(created.id),field_type==='select'?optionId(created,value??''):value??'');}
   finally{onPendingChange?.(false);}
  }
  function property(field){return {

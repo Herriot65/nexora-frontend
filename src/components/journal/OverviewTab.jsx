@@ -17,7 +17,7 @@ import { useTradeCustomFields } from '@/hooks/useTradeCustomFields';
 import { useOptionAppearance } from '@/hooks/useOptionAppearance';
 import { useAsyncQuery } from '@/hooks/useAsyncQuery';
 import { fetchTrade } from '@/api/trades.api';
-import { findRoleField, sideFieldDirection, sideRole } from '@/lib/tradeCustomFields';
+import { findRoleField, optionLabel, sideFieldDirection, sideRole } from '@/lib/tradeCustomFields';
 import '@/components/analytics/analytics.css';
 import JournalBreakdownCard from '@/components/global/JournalBreakdownCard';
 export default function OverviewTab({
@@ -82,7 +82,7 @@ export default function OverviewTab({
   const recentLabels=useAsyncQuery(fetchRecentLabels,[journalId,recentIds],{enabled:!!journal?.id&&!!recentIds&&definitions.fields.some(sideFieldDirection)});
   const sideLabel=trade=>{
     const definition=findRoleField(definitions.fields,sideRole(trade.side));
-    const value=(definition&&(recentLabels.data?.[String(trade.id)]??trade.custom_fields)?.[String(definition.id)])||trade.side;
+    const value=(definition&&optionLabel(definition,(recentLabels.data?.[String(trade.id)]??trade.custom_fields)?.[String(definition.id)]))||trade.side;
     return sideAppearance[String(value)]?.label||value||t('Empty');
   };
   const statusLabel=trade=>statusAppearance[trade.status]?.label||trade.status;

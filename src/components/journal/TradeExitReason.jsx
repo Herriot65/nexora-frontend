@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { translate as t } from '@/i18n/language';
 import { useLanguage } from '@/i18n/useLanguage';
 import OptionCombobox from './OptionCombobox';
-import { ROLE_FIELDS, findRoleField } from '@/lib/tradeCustomFields';
+import { ROLE_FIELDS, findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
 
 const DEFAULT_OPTIONS = ['TP', 'SL', 'Manual Exit'];
 
@@ -30,26 +30,30 @@ export default function TradeExitReason({journalId, customFields, values, onChan
   async function changeOptions(transform) {
     const field=await ensureDefinition(), next=transform(field.options);
     if(!next.length) throw new Error('Keep at least one exit reason option.');
-    const updated=await customFields.updateOptions(field.id,next);
-    remember(updated);
+    const updated=await customFields.updateOptions(field.id,next,field);
+    return remember(updated);
   }
+  // The trade stores the choice's ID; the picker works with labels.
+  const stored = definition ? values?.[String(definition.id)] ?? '' : '';
+  const shown = optionLabel(definition, stored) ?? '';
   async function select(value) {
     if (!value && !definition) return;
-    try {await transact(async()=>{const field=await ensureDefinition();onChange(String(field.id),value);});}
+    try {await transact(async()=>{const field=await ensureDefinition();onChange(String(field.id),optionId(field,value));});}
     catch(error) {setError(error?.response?.data?.detail || error.message || 'Unable to save exit reason. Please try again.');}
   }
   return <>
-    <OptionCombobox id="trade-exit-reason" label={t('Exit reason')} value={definition ? values?.[String(definition.id)] ?? '' : ''}
+    <OptionCombobox id="trade-exit-reason" label={t('Exit reason')} value={shown}
       placeholder="Empty" disabled={busy || customFields.loading || !!customFields.error}
       options={options} onChange={select}
       onCreate={value=>transact(()=>changeOptions(current=>[...current,value]))}
       onUpdate={(old,value)=>transact(async()=>{
-        await changeOptions(current=>current.map(option=>option===old?value:option));
-        const field=await ensureDefinition();if(values?.[String(field.id)]===old)onChange(String(field.id),value);
+        const field=await changeOptions(current=>current.map(option=>option===old?value:option));
+        // A renamed choice keeps its ID; only a value still saved as text needs updating.
+        if(stored===old)onChange(String(field.id),optionId(field,value));
       })}
       onDelete={value=>transact(async()=>{
-        await changeOptions(current=>current.filter(option=>option!==value));
-        const field=await ensureDefinition();if(values?.[String(field.id)]===value)onChange(String(field.id),'');
+        const field=await changeOptions(current=>current.filter(option=>option!==value));
+        if(shown===value)onChange(String(field.id),'');
       })}
       onReorder={next=>transact(()=>changeOptions(()=>next))}/>
     {error && <p role="alert" className="mt-1 text-xs text-red-400">{t(error)}</p>}

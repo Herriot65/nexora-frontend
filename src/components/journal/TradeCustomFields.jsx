@@ -11,7 +11,7 @@ import PropertyComment from "./PropertyComment";
 import OptionCombobox from "./OptionCombobox";
 import SelectField from "@/components/ui/select-field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, customFieldOptions } from "@/lib/tradeCustomFields";
+import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, customFieldOptions, optionId, optionLabel } from "@/lib/tradeCustomFields";
 
 function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
   useLanguage();
@@ -79,7 +79,7 @@ export default function TradeCustomFields({section,fields,control,errors,onCreat
         </div>
         <div className="trade-property-value min-w-0"><Controller name={`custom_fields.${definition.id}`} control={control} defaultValue="" render={({field})=>{
           const props={id:`custom-${definition.id}`,"aria-label":definition.label,onBlur:field.onBlur,ref:field.ref};
-          if(definition.field_type==="select") return <OptionCombobox {...props} label={definition.label} value={field.value} onChange={field.onChange} options={definition.options}
+          if(definition.field_type==="select") return <OptionCombobox {...props} label={definition.label} value={optionLabel(definition,field.value)} onChange={label=>field.onChange(optionId(definition,label))} options={definition.options}
             onCreate={onUpdateOptions ? next=>onUpdateOptions(definition.id,[...definition.options,next]) : undefined}
             onUpdate={onUpdateOptions ? (old,next)=>onUpdateOptions(definition.id,definition.options.map(option=>option===old?next:option)) : undefined}
             onDelete={onUpdateOptions ? next=>onUpdateOptions(definition.id,definition.options.filter(option=>option!==next)) : undefined} placeholder={t("Select an option")}/>;
