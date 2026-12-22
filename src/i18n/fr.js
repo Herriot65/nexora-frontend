@@ -1114,6 +1114,7 @@ export default {
   "Choose your appearance and the timezone used for trades.": "Choisissez votre apparence et le fuseau horaire utilisé pour les trades.",
   "Saved in this browser. System follows your device’s theme.": "Enregistré dans ce navigateur. Le mode Système suit le thème de votre appareil.",
   "Remember me on this device": "Se souvenir de moi sur cet appareil",
+  "Add more": "Ajouter",
   "Keep me signed in": "Rester connecté",
   "Enter your password": "Saisissez votre mot de passe",
   "New to Nexora?": "Nouveau sur Nexora ?",

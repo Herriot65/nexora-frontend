@@ -130,7 +130,9 @@
 .trade-panel-flat .trade-property-value [data-option-picker] > button { min-height: 44px; border-color: transparent; background: transparent; box-shadow: none; padding-inline: 4px; font-size: 14px; }
 .trade-panel-flat .trade-property-value [data-option-picker] > button:hover { background: hsl(var(--muted) / 0.35); }
 .trade-panel-flat .trade-property-value [data-option-picker] > button > svg { display: none; }
-.trade-panel-flat .trade-property-value [data-option-picker][data-multiple]:has([data-selected-tags]) > button { display: none; }
+/* With tags picked, the picker button shrinks to a small + after the tags so more can still be added. */
+.trade-panel-flat .trade-property-value [data-option-picker][data-multiple]:has([data-selected-tags]) > button { min-height: 28px; width: 28px; padding: 0; justify-content: center; color: hsl(var(--muted-foreground)); }
+.trade-panel-flat .trade-property-value [data-option-picker] > button > svg[data-add-icon] { display: block; }
 .trade-panel-flat .trade-field-toolbar { margin-bottom: 12px; }
 .trade-panel-flat .trade-dollar-input > span { left: 4px; }
 .trade-panel-flat .trade-property-value .trade-dollar-input > input { padding-left: 17px; }
@@ -148,6 +150,8 @@
 .option-mobile-sheet [data-option-row] { border-bottom: 1px solid rgb(255 255 255 / .04); }
 @media (max-width: 639px) {
  .trade-panel-body .trade-field-drag-handle { display: none; }
+ /* Without the hidden drag handle, the title would fall into its 20px column and show as "T…". */
+ .trade-screenshots-heading { grid-template-columns: minmax(0, 1fr) auto; }
  .option-mobile-sheet input, .option-mobile-sheet textarea { font-size: 16px; }
 }
 
