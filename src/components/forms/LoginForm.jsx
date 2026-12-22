@@ -12,6 +12,7 @@ import { loginSchema } from "../../schemas/loginSchema";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PasswordInput } from "./PasswordInput";
 import { FormErrorBanner } from "./FormErrorBanner";
@@ -89,10 +90,8 @@ export default function LoginForm({ sessionExpired = false }) {
 
           {/* Right before signing in, next to the password help, where the choice is made. */}
           <div className="flex items-center justify-between gap-3">
-            <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink-secondary" title={t("Use only on a personal device. Sign in again after 7 days away or 30 days total.")}>
-              <input type="checkbox" className="size-4 cursor-pointer rounded accent-primary" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} />
-              {t("Keep me signed in")}
-            </label>
+            <Checkbox checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} label={t("Keep me signed in")}
+              title={t("Use only on a personal device. Sign in again after 7 days away or 30 days total.")} />
             <Link to="/forgot-password" className="text-[13px] text-ink-muted transition-colors hover:text-primary">{t("Forgot password?")}</Link>
           </div>
 
