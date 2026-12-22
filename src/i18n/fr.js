@@ -44,6 +44,8 @@ export default {
   "Include synthetic sample data": "Inclure les données fictives",
   "Synthetic sample data included": "Données fictives incluses",
   "Results in R": "Résultats en R",
+  "From your highest peak": "Depuis votre plus haut sommet",
+  "Gains for each 1 lost": "Gains pour 1 perdu",
   "Search asset or notes...": "Rechercher un actif ou une note...",
   "Sample data": "Données fictives",
   "Clear dates": "Effacer les dates",

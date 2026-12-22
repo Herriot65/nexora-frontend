@@ -102,13 +102,13 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
     {
       label: "Profit factor",
       value: summary?.profitFactor == null && summary?.grossProfit > 0 ? "∞" : formatRatio(summary?.profitFactor),
-      detail: "",
+      detail: "Gains for each 1 lost",
       tone: "text-ink",
     },
     {
       label: "Max drawdown",
       value: formatValue(summary?.maxDrawdown, unit),
-      detail: "",
+      detail: "From your highest peak",
       tone: "text-loss",
     },
   ];
