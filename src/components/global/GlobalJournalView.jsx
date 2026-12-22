@@ -1,103 +1,117 @@
-import {useState} from 'react';
+import {useCallback, useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
+import {FlaskConical, Plus, X} from 'lucide-react';
 import {useAuth} from '@/auth/useAuth';
 import {useJournal} from '@/journals/useJournal';
 import {useLanguage} from '@/i18n/useLanguage';
 import {useGlobalJournalData} from '@/hooks/useGlobalJournalData';
 import AppShell from '@/components/layout/AppShell';
 import {Button} from '@/components/ui/button';
+import DatePicker from '@/components/ui/date-picker';
+import SelectField from '@/components/ui/select-field';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
-import {KpiCard} from '@/components/analytics/KpiRow';
-import AnalyticsCard, {CardHeading} from '@/components/analytics/AnalyticsCard';
-import EquityCurveChart from '@/components/dashboard/EquityCurveChart';
-import WinLossDonut from '@/components/hub/WinLossDonut';
+import {SegmentedControl} from '@/components/analytics/AnalyticsCard';
 import TradeTable from '@/components/journal/TradeTable';
+import TradeSearchInput from '@/components/journal/TradeSearchInput';
+import {TableSkeleton, EmptyTrades} from '@/components/journal/TradesTab';
 import GlobalTradeEditor from './GlobalTradeEditor';
-import {formatValue} from '@/lib/analytics';
 import {getUserTimezone} from '@/lib/timezone';
+import '@/components/journal/trades-toolbar.css';
 
-export default function GlobalJournalView({section}) {
+const PAGE_SIZE = 20;
+const TYPES = [{value:'trading',label:'Trading'},{value:'backtest',label:'Backtesting'},{value:'all',label:'All types'}];
+const STATUS_FILTERS = [{value:'',label:'All'},{value:'OPEN',label:'Open'},{value:'WIN',label:'Wins'},{value:'LOSS',label:'Losses'},{value:'BE',label:'Break Even'}];
+const DRILL_FILTERS = {asset:'Clear asset filter',setup:'Clear setup filter',side:'Clear side filter',session:'Clear session filter',trend_direction:'Clear trend filter'};
+const SORT_FIELDS = {date:'entry_datetime',asset:'asset__symbol',r:'pnl_r'};
+
+// Trades from every active journal, in R. Each trade still opens in its own journal's editor.
+export default function GlobalJournalView() {
   const {t}=useLanguage();
   const [url,setUrl]=useSearchParams();
   const {user}=useAuth();
   const {journalTypeFilter}=useJournal();
-  const unit=["R","Money","%"].includes(url.get("unit"))?url.get("unit"):"R";
+  const [destination,setDestination]=useState(false);
   const params={journal:'all',journal_type:journalTypeFilter,tz:user?.timezone||getUserTimezone(),include_synthetic:url.get('include_synthetic')==='true'?'true':'false'};
-  for(const key of ['start','end','status','search','page','period','ordering','asset','setup','side','session','trend_direction'])if(url.get(key))params[key]=url.get(key);
-  function change(key,value){setUrl(current=>{const next=new URLSearchParams(current);value?next.set(key,value):next.delete(key);if(key!=='page')next.delete('page');return next;});}
+  for(const key of ['start','end','status','search','page','ordering',...Object.keys(DRILL_FILTERS)])if(url.get(key))params[key]=url.get(key);
+  const change=useCallback((key,value)=>setUrl(current=>{
+    if((current.get(key)??'')===(value??''))return current;
+    const next=new URLSearchParams(current);value?next.set(key,value):next.delete(key);if(key!=='page')next.delete('page');return next;
+  }),[setUrl]);
+  const onSearch=useCallback(value=>change('search',value),[change]);
+  const synthetic=params.include_synthetic==='true';
+  const drills=Object.keys(DRILL_FILTERS).filter(key=>params[key]);
   return <AppShell>
-    <div className="nx-page-header"><div><h1 className="nx-page-title">{t({overview:'Dashboard',trades:'Trades',analytics:'Analytics'}[section])}</h1><p className="nx-subtitle">{t('All active journals')} · {t(journalTypeFilter==='all'?'All types':journalTypeFilter==='backtest'?'Backtesting':'Trading')}</p></div></div>
-    <div className="nx-toolbar mb-5 flex flex-wrap gap-3">
-      <label className="text-xs">{t('Journal type')}<select className="ml-2 rounded border border-border bg-background p-2" aria-label={t('Journal type')} value={journalTypeFilter} onChange={e=>change('journal_type',e.target.value)}><option value="trading">{t('Trading')}</option><option value="backtest">{t('Backtesting')}</option>{section==='trades'&&<option value="all">{t('All types')}</option>}</select></label>
-      <label className="text-xs">{t('From')}<input className="ml-2 rounded border border-border bg-background p-2" type="date" value={url.get('start')??''} onChange={e=>change('start',e.target.value)}/></label>
-      <label className="text-xs">{t('To')}<input className="ml-2 rounded border border-border bg-background p-2" type="date" value={url.get('end')??''} onChange={e=>change('end',e.target.value)}/></label>
-      <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={params.include_synthetic==='true'} onChange={e=>change('include_synthetic',e.target.checked?'true':'false')}/>{t('Include synthetic sample data')}</label>
-      <label className="text-xs">{t('Search trades')}<input className="ml-2 rounded border border-border bg-background p-2" value={params.search??''} onChange={e=>change('search',e.target.value)}/></label>
-      <label className="text-xs">{t('Status')}<select className="ml-2 rounded border border-border bg-background p-2" value={params.status??''} onChange={e=>change('status',e.target.value)}>{['','OPEN','WIN','LOSS','BE','UNKNOWN'].map(value=><option key={value} value={value}>{t(value||'All')}</option>)}</select></label>
+    <div className="nx-page-header">
+      <div><h1 className="nx-page-title">{t('Trades')}</h1><p className="nx-subtitle">{t('All active journals')} · {t('Results in R')}</p></div>
+      <SegmentedControl label={t('Journal type')} options={TYPES.map(type=>({...type,label:t(type.label)}))} value={journalTypeFilter} onChange={value=>change('journal_type',value)}/>
     </div>
-    <div className="mb-3 flex flex-wrap gap-2">{['asset','setup','side','session','trend_direction'].filter(key=>params[key]).map(key=><Button size="sm" variant="outline" key={key} onClick={()=>change(key,'')}>{t({asset:'Clear asset filter',setup:'Clear setup filter',side:'Clear side filter',session:'Clear session filter',trend_direction:'Clear trend filter'}[key])}</Button>)}</div>
-    {params.include_synthetic==='true'&&<p role="status" className="mb-4 text-sm text-amber-500">{t('Synthetic sample data included')}</p>}
-    <GlobalContent key={JSON.stringify([user?.id,section,params])} section={section} params={params} change={change} unit={unit}/>
+    <div className="space-y-4">
+      <div className="nx-toolbar trades-toolbar">
+        <TradeSearchInput onSearch={onSearch} initialValue={params.search??''} label="Search trades" placeholder="Search asset or notes..."/>
+        <div className="min-[640px]:hidden">
+          <SelectField label={t('Trade status')} value={params.status||'ALL'} allowClear={false} translateOptions
+            options={STATUS_FILTERS.map(filter=>({value:filter.value||'ALL',label:filter.value?filter.label:'All statuses'}))}
+            onValueChange={status=>change('status',status==='ALL'?'':status)}/>
+        </div>
+        <div className="hidden flex-wrap items-center gap-1.5 min-[640px]:flex" role="group" aria-label={t('Trade status')}>
+          {STATUS_FILTERS.map(filter=><button key={filter.value} type="button" aria-pressed={(params.status??'')===filter.value} onClick={()=>change('status',filter.value)}
+            className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${(params.status??'')===filter.value?'bg-primary/10 text-primary ring-1 ring-primary/20':'text-muted-foreground hover:bg-secondary hover:text-foreground'}`}>{t(filter.label)}</button>)}
+        </div>
+        <div className="trade-table-actions ml-auto flex shrink-0 items-center gap-3">
+          <Button type="button" size="sm" onClick={()=>setDestination(true)}><Plus className="size-3.5"/>{t('New Trade')}</Button>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:flex sm:flex-none">
+          <DatePicker label={t('From')} value={params.start??''} max={params.end} onChange={value=>change('start',value)}/>
+          <DatePicker label={t('To')} value={params.end??''} min={params.start} onChange={value=>change('end',value)}/>
+        </div>
+        <button type="button" role="switch" aria-checked={synthetic} aria-label={t('Include synthetic sample data')} onClick={()=>change('include_synthetic',synthetic?'':'true')}
+          className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/20 ${synthetic?'border-amber-500/40 bg-amber-500/10 text-amber-300':'border-hairline bg-surface-raised text-ink-secondary hover:text-ink'}`}>
+          <FlaskConical className="size-3.5"/>{t('Sample data')}
+          <span aria-hidden className={`relative h-3.5 w-6 rounded-full transition-colors ${synthetic?'bg-amber-400/80':'bg-zinc-700'}`}><span className={`absolute top-0.5 size-2.5 rounded-full bg-zinc-950 transition-all ${synthetic?'left-3':'left-0.5'}`}/></span>
+        </button>
+        {(params.start||params.end)&&<Button type="button" size="sm" variant="ghost" className="text-ink-muted" onClick={()=>setUrl(current=>{const next=new URLSearchParams(current);next.delete('start');next.delete('end');next.delete('page');return next;})}>{t('Clear dates')}</Button>}
+        {drills.map(key=><Button key={key} type="button" size="sm" variant="outline" onClick={()=>change(key,'')}><X className="size-3.5"/>{t(DRILL_FILTERS[key])}</Button>)}
+      </div>
+      {synthetic&&<p role="status" className="text-xs text-amber-400">{t('Synthetic sample data included')}</p>}
+      <GlobalTrades params={params} change={change} destination={destination} setDestination={setDestination}/>
+    </div>
   </AppShell>;
 }
-function GlobalContent({section,params,change,unit}) {
+
+function GlobalTrades({params,change,destination,setDestination}) {
   const {t}=useLanguage();
-  const {data,loading,error,refetch}=useGlobalJournalData(section,params);
+  const {data,loading,error,refetch}=useGlobalJournalData('trades',params);
   const context=useJournal();
-  const [destination,setDestination]=useState(null),[editor,setEditor]=useState(null);
+  const [editor,setEditor]=useState(null);
   function complete(){setEditor(null);context.refreshAnalytics();refetch();}
-  if(error)return <p role="alert">{error}<Button variant="outline" onClick={refetch}>{t('Retry')}</Button></p>;
-  if(!data)return <p role="status">{t('Loading…')}</p>;
-  if(section==='trades')return <div className="space-y-4" aria-busy={loading}>
-    <div className="nx-toolbar flex flex-wrap gap-3">
-      <Button onClick={()=>setDestination('trade')}>{t('New Trade')}</Button>
+  const trades=data?.results??[];
+  const count=data?.count??0;
+  const page=Number(params.page??1);
+  const pages=Math.max(1,Math.ceil(count/PAGE_SIZE));
+  const hasFilters=['search','status','start','end',...Object.keys(DRILL_FILTERS)].some(key=>params[key]);
+  const sortField=params.ordering?.includes('pnl_r')?'r':params.ordering?.includes('asset')?'asset':'date';
+  const sortDir=params.ordering?.startsWith('-')||!params.ordering?'desc':'asc';
+  function onSort(field){
+    const value=SORT_FIELDS[field];
+    const dir=sortField===field&&sortDir==='desc'?'':'-';
+    change('ordering',`${dir}${value},${dir}id`);
+  }
+  return <>
+    {error&&<div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-zinc-700 px-4 py-3 text-sm text-zinc-300"><span>{error}{data?` ${t('Showing the previous results.')}`:''}</span><Button size="sm" variant="outline" onClick={refetch}>{t('Retry')}</Button></div>}
+    <div aria-busy={loading}>
+      {loading&&!data?<TableSkeleton/>:trades.length?<TradeTable totalCount={count} updating={loading&&!!data} trades={trades} journalId="all" showJournal displayUnit="R" sort={{field:sortField,dir:sortDir}} onSort={onSort} onRowClick={trade=>{const journal=context.journals.find(j=>j.id===trade.journal.id);if(journal)setEditor({journal,trade});}}/>
+        :!error?<EmptyTrades hasFilters={hasFilters}/>:null}
     </div>
-    <p className="text-sm text-muted-foreground">{t('Recorded R values; monetary values require the originating journal.')}</p>
-    <TradeTable totalCount={data.count} updating={loading} trades={data.results} journalId="all" showJournal displayUnit="R" sort={{field:params.ordering?.includes('pnl_r')?'r':params.ordering?.includes('asset')?'asset':'date',dir:params.ordering?.startsWith('-')||!params.ordering?'desc':'asc'}} onSort={field=>{const value={date:'entry_datetime',asset:'asset__symbol',r:'pnl_r'}[field];change('ordering',`${params.ordering===`-${value},-id`?'':'-'}${value},-id`);}} onRowClick={trade=>{const journal=context.journals.find(j=>j.id===trade.journal.id);if(journal)setEditor({journal,trade});}}/>
-    {!data.results.length&&<p>{t('No trades match your filters')}</p>}
-    <div className="flex items-center justify-between"><Button disabled={!data.previous} variant="outline" onClick={()=>change('page',String(Number(params.page??1)-1))}>{t('Previous')}</Button><span>{t('Page')} {params.page??1}</span><Button disabled={!data.next} variant="outline" onClick={()=>change('page',String(Number(params.page??1)+1))}>{t('Next')}</Button></div>
-    <Dialog open={destination!==null} onOpenChange={open=>!open&&setDestination(null)}><DialogContent><DialogHeader><DialogTitle>{t('Choose destination journal')}</DialogTitle><DialogDescription>{t('Select the journal whose configuration and fields will be used.')}</DialogDescription></DialogHeader><div className="max-h-[60vh] space-y-2 overflow-y-auto">{context.activeJournals.map(journal=><Button key={journal.id} className="w-full justify-start" variant="outline" onClick={()=>{setEditor({journal,trade:null});setDestination(null);}}>{journal.name} · {t(journal.journalType==='backtest'?'Backtesting':'Trading')}</Button>)}</div></DialogContent></Dialog>
-    {editor&&<GlobalTradeEditor {...editor} onClose={complete}/>}
-  </div>;
-  const m=data.metrics;
-  const shown=(value,suffix='')=>value==null?'—':`${Number(value).toFixed(2)}${suffix}`;
-  return <div className="space-y-5" aria-busy={loading}>
-    <p className="text-sm text-muted-foreground">{m.total_trades} {t('Total trades')} · {m.open_count} {t('Open')} · {m.closed_count} {t('Closed trades')} · {m.r_eligible_count} {t('Eligible realized R trades')} · {m.missing_r_count} {t('Closed trades missing R')}</p>
-    <div role="group" aria-label={t('Display units')} className="flex flex-wrap gap-2">{['R','Money','%'].map(value=><Button key={value} variant={unit===value?'default':'outline'} onClick={()=>change('unit',value)}>{t(value)}</Button>)}</div>
-    {unit==='%'?<p className="nx-surface p-5">{t('Global percentage returns are unavailable: a valid capital and cash-flow methodology is required.')}</p>:unit==='Money'?null:<>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <KpiCard label="Total realized R" value={formatValue(m.total_r,'R')} detail="Eligible realized R trades"/>
-        <KpiCard outcomes={{wins:m.wins,losses:m.losses,breakEven:m.break_even}} label="Win rate" value={shown(m.win_rate,'%')} detail="Eligible wins, losses and break-even"/>
-        <KpiCard label="Average R / Expectancy" value={formatValue(m.average_r,'R')} detail="Per eligible realized R trade"/>
-        <KpiCard label="Profit factor (R)" value={shown(m.profit_factor_r)} detail="Positive R ÷ absolute negative R"/>
-        <KpiCard label="Normalized R drawdown" value={formatValue(data.normalized_max_drawdown_r,'R')} detail="Not financial account drawdown"/>
-        <KpiCard label="Eligible sample size" value={String(m.r_eligible_count)} detail="Closed trades with recorded R"/>
+    {pages>1&&<div className="flex items-center justify-between gap-2 pt-1">
+      <span className="text-xs text-zinc-500">{t('Page')} {page} {t('of')} {pages}</span>
+      <div className="flex items-center gap-2">
+        <Button size="sm" variant="outline" disabled={loading||!data?.previous} onClick={()=>change('page',page-1>1?String(page-1):'')}>{t('Previous')}</Button>
+        <Button size="sm" variant="outline" disabled={loading||!data?.next} onClick={()=>change('page',String(page+1))}>{t('Next')}</Button>
       </div>
-      <p className="text-sm text-muted-foreground">{t('Wins')} {m.wins} · {t('Losses')} {m.losses} · {t('Break Even')} {m.break_even}</p>
-      <label className="text-sm">{t('Performance period')}<select className="ml-2 rounded border border-border bg-background p-2" value={params.period??'monthly'} onChange={e=>change('period',e.target.value)}>{['daily','monthly','yearly'].map(p=><option key={p} value={p}>{t(p)}</option>)}</select></label>
-      <EquityCurveChart normalized summaryR={{totalR:m.total_r,maxDrawdownR:data.normalized_max_drawdown_r}} series={data.series.map(p=>({date:p.date.slice(0,10),equity_r:p.cumulative_r}))}/>
-      {data.series_truncated&&<p role="status">{t('Series truncated; use a narrower date range.')}</p>}
-      <p className="text-xs text-muted-foreground">{t('Normalized realized R ordered by exit time then trade ID. This is not account equity or financial drawdown.')} {t('Date filters select entry dates; the series and time breakdowns use closing dates.')}</p>
-    </>}
-    <Money rows={data.currencies}/>
-    {data.currencies_truncated&&<p>{t('Results truncated; narrow your filters.')}</p>}
-    <Breakdown title="Performance by journal" group={data.by_journal} name={row=>row.journal__name}/>
-    {section==='analytics'&&<>
-      <AnalyticsCard><div className="p-5">{m.r_eligible_count?<WinLossDonut wins={m.wins} losses={m.losses} breakEven={m.break_even}/>:<p>{t('Win/loss distribution unavailable: no eligible outcomes.')}</p>}</div></AnalyticsCard>
-      <Breakdown title="Performance by asset and journal" group={data.by_asset} name={row=>`${row.journal__name} · ${row.asset__symbol}`}/>
-      <Breakdown title="Monthly realized performance" group={data.monthly} name={row=>row.month.slice(0,7)}/>
-      <Breakdown title="Yearly realized performance" group={data.yearly} name={row=>row.year.slice(0,4)}/>
-      <Breakdown title="Performance by closing day" translateName group={data.by_day} name={row=>['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][row.day-1]}/>
-      <Breakdown title="Performance by closing hour" group={data.by_hour} name={row=>`${row.hour}:00 (${params.tz})`}/>
-      <p className="nx-surface p-4 text-sm">{t('Cross-journal setup comparison is unavailable: setup meanings and IDs belong to individual journals.')}</p>
-    </>}
-  </div>;
-}
-function Money({rows}) {
-  const {t}=useLanguage();
-  return <AnalyticsCard><CardHeading title="Monetary P&L by currency" detail="Currencies are never combined"/><div className="space-y-2 p-5">{!rows.length?<p>{t('No closed monetary data')}</p>:rows.map(row=><p key={row.currency}>{row.currency}: {row.pnl==null?'—':Number(row.pnl).toFixed(2)} · {row.eligible_count} {t('eligible')} · {row.missing_count} {t('missing')}</p>)}</div></AnalyticsCard>;
-}
-function Breakdown({title,group,name,translateName=false}) {
-  const {t}=useLanguage();
-  return <AnalyticsCard><CardHeading title={title}/><div className="overflow-x-auto p-5"><table className="w-full text-left text-sm"><thead><tr><th>{t('Group')}</th><th>{t('Trades')}</th><th>{t('Eligible R')}</th><th>{t('Total realized R')}</th></tr></thead><tbody>{group.rows.map((row,i)=><tr key={i} className="border-t border-border"><td className="py-3 pr-3">{translateName?t(name(row)):name(row)}</td><td>{row.trade_count}</td><td>{row.eligible_count}</td><td>{formatValue(row.total_r,'R')}</td></tr>)}</tbody></table>{group.truncated&&<p>{t('Results truncated; narrow your filters.')}</p>}</div></AnalyticsCard>;
+    </div>}
+    <Dialog open={destination} onOpenChange={open=>!open&&setDestination(false)}><DialogContent><DialogHeader><DialogTitle>{t('Choose destination journal')}</DialogTitle><DialogDescription>{t('Select the journal whose configuration and fields will be used.')}</DialogDescription></DialogHeader><div className="max-h-[60vh] space-y-2 overflow-y-auto">{context.activeJournals.map(journal=><Button key={journal.id} className="w-full justify-between" variant="outline" onClick={()=>{setEditor({journal,trade:null});setDestination(false);}}><span className="truncate">{journal.name}</span><span className="text-xs text-ink-muted">{t(journal.journalType==='backtest'?'Backtesting':'Trading')}</span></Button>)}</div></DialogContent></Dialog>
+    {editor&&<GlobalTradeEditor {...editor} onClose={complete}/>}
+  </>;
 }

@@ -27,7 +27,7 @@ const STATUS_FILTERS = [
 const SORT_FIELDS = { date: "entry_datetime", asset: "asset__symbol", r: "pnl_r" };
 const PAGE_SIZE = 20;
 
-function TableSkeleton() {
+export function TableSkeleton() {
   useLanguage();
   return (
     <div className="overflow-hidden rounded-lg border border-zinc-800/60">
@@ -49,7 +49,7 @@ function TableSkeleton() {
   );
 }
 
-function EmptyTrades({ hasFilters }) {
+export function EmptyTrades({ hasFilters }) {
   useLanguage();
   return (
     <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-zinc-800 py-20 text-center">

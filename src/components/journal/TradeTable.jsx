@@ -327,7 +327,7 @@ export default memo(function TradeTable({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-zinc-800/60 bg-zinc-900/95 backdrop-blur-sm">
-              {showJournal && <th className="px-3 py-2 text-left text-xs">{t("Journal")} / {t("Type")}</th>}
+              {showJournal && <Th label={t("Journal")} />}
               {shownColumns.map(col=><Th key={col.id} sortField={sortField} sortDir={sortDir} onSort={handleSort} sortKey={col.sortKey}
                 label={col.id==="pnl"||col.id==="riskPercent"?`${col.label} (${unitLabel})`:col.label} className={col.id==="pnl"?"text-right":""}/>)}
             </tr>
@@ -348,7 +348,7 @@ export default memo(function TradeTable({
                 onClick={() => onRowClick?.(trade)}
                 className="cursor-pointer transition-colors duration-100 hover:bg-zinc-800/50"
               >
-                {showJournal && <td className="px-3 py-3 text-xs"><span className="block font-medium">{trade.journal?.name}</span><span className="text-muted-foreground">{t(trade.journal?.journal_type === "backtest" ? "Backtesting" : "Trading")}</span></td>}
+                {showJournal && <td className="max-w-48 px-3 py-3"><span className="block truncate text-xs font-medium text-zinc-200" title={trade.journal?.name}>{trade.journal?.name}</span><span className="text-[11px] text-zinc-500">{t(trade.journal?.journal_type === "backtest" ? "Backtesting" : "Trading")}</span></td>}
                 {shownColumns.map(col=><td key={col.id} className={`max-w-64 px-3 py-3.5 ${col.id==="asset"?"text-sm font-semibold text-zinc-100":"text-xs text-zinc-400"} ${col.id==="pnl"?"text-right":""}`}>{renderCell(trade,col)}</td>)}
               </tr>
             ))}

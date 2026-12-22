@@ -21,7 +21,7 @@ export default function Journal({ section = "trades" }) {
   const { journalScope } = useJournal();
   if (journalScope === "all" && section === "overview") return <Suspense fallback={<p role="status">Loading…</p>}><CombinedDashboard /></Suspense>;
   if (journalScope === "all" && section === "analytics") return <Suspense fallback={<p role="status">Loading…</p>}><CombinedAnalytics /></Suspense>;
-  if (journalScope === "all" && section !== "settings") return <Suspense fallback={<p role="status">Loading…</p>}><GlobalJournalView section={section} /></Suspense>;
+  if (journalScope === "all" && section !== "settings") return <Suspense fallback={<p role="status">Loading…</p>}><GlobalJournalView /></Suspense>;
   return <JournalPage key={`${section}:${journalScope}`} section={section} />;
 }
 function JournalPage({ section }) {
