@@ -77,15 +77,20 @@ async function importBrowserList(journalId, kind, localKey, userKey) {
   const rows = journals.get(String(journalId))?.rows ?? [];
   const server = SETUP_OPTIONS[kind].kind;
   const known = new Set(rows.filter(row => row.kind === server).map(row => row.value.toLowerCase()));
-  try {
-    for (const item of decode(raw, kind)) {
-      if (known.has(item.value.toLowerCase())) continue;
+  let failed = false;
+  for (const item of decode(raw, kind)) {
+    if (known.has(item.value.toLowerCase())) continue;
+    try {
       const {data} = await api.post(`/journals/${journalId}/options/`, {kind:server, value:item.value, label:item.label});
       known.add(item.value.toLowerCase());
       upsert(journalId, data);
+    } catch (error) {
+      // A name the journal already uses is skipped; anything else is tried again next time.
+      if (error?.response?.status !== 400) failed = true;
     }
-    try { localStorage.setItem(flag, '1'); } catch { /* Storage may be disabled. */ }
-  } catch { imported.delete(flag); }
+  }
+  if (failed) { imported.delete(flag); return; }
+  try { localStorage.setItem(flag, '1'); } catch { /* Storage may be disabled. */ }
 }
 
 export function useSetupOptions(kind, journalId) {
