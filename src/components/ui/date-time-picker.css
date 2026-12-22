@@ -36,23 +36,20 @@
 .trade-date-popover .trade-range-start { background: linear-gradient(to right, transparent 50%, hsl(var(--primary) / .1) 50%); }
 .trade-date-popover .trade-range-end { background: linear-gradient(to left, transparent 50%, hsl(var(--primary) / .1) 50%); }
 .trade-date-popover .trade-other-end:not(.rdp-selected) .rdp-day_button { box-shadow: inset 0 0 0 1.5px hsl(var(--primary) / .6); }
-/* Panels inside the picker. */
-.trade-date-popover .trade-date-tabs,
-.trade-date-popover .trade-date-clock,
-.trade-date-popover .trade-date-switch { background: var(--surface-raised); }
-.trade-date-popover .trade-date-tab { color: var(--ink-secondary); transition: background-color .15s, color .15s; }
-.trade-date-popover .trade-date-tab[aria-selected="true"] { background: hsl(var(--background)); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .25); }
-.trade-date-popover .trade-time-part { background: hsl(var(--background)); color: var(--ink); }
-.trade-date-popover .trade-time-chip { color: var(--ink-secondary); }
-.trade-date-popover .trade-time-chip:hover { background: hsl(var(--background)); color: var(--ink); }
-.trade-date-popover .trade-time-chip[aria-pressed="true"] { background: hsl(var(--primary) / .15); color: hsl(var(--primary)); }
+/* Date rows, calendar card and settings list, after Notion's date picker. */
+.trade-date-popover .trade-date-card,
+.trade-date-popover .trade-date-settings { background: var(--surface-raised); }
+.trade-date-popover .trade-date-row { border-color: var(--hairline, rgb(255 255 255 / .08)); background: hsl(var(--background) / .6); color: var(--ink); transition: border-color .15s, box-shadow .15s; }
+.trade-date-popover .trade-date-row[data-active] { border-color: hsl(var(--primary)); box-shadow: 0 0 0 1px hsl(var(--primary) / .35); }
+.trade-date-popover .trade-date-divider { background: var(--ink-muted); opacity: .4; }
+.trade-date-popover .rdp-caption_label { padding-inline: 6px; font-size: 13px; font-weight: 600; color: var(--ink-secondary); }
+.trade-date-popover .rdp-outside { opacity: 0.3; }
 .trade-date-popover .trade-switch { background: var(--ink-muted); opacity: .6; }
 .trade-date-popover .trade-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 9999px; background: #fff; transition: transform .15s; }
 .trade-date-popover input:checked + .trade-switch { background: hsl(var(--primary)); opacity: 1; }
 .trade-date-popover input:checked + .trade-switch::after { transform: translateX(16px); }
 .trade-date-popover .rdp-day_button:focus-visible { outline: 2px solid var(--ink-muted); outline-offset: -2px; }
 .trade-date-popover .rdp-chevron { fill: var(--ink-secondary); width: 16px; }
-.trade-date-popover .rdp-outside { opacity: 0.35; }
 
 @media (max-width: 639px) {
  .trade-date-popover .rdp-root { --rdp-day-height: 32px; --rdp-day_button-height: 32px; --rdp-day_button-width: 32px; }
