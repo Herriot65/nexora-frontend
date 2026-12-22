@@ -1,5 +1,5 @@
 import { effectiveStatus, tradeAmount, setupLabel, sessionLabel, breakEvenThresholdR } from './analytics.js';
-import { fieldConfig, formatCustomValue } from './tradeCustomFields.js';
+import { computeFormula, fieldConfig, formatCustomValue } from './tradeCustomFields.js';
 
 export const BREAKDOWN_FIELDS = [
   ['setup', 'Setup'], ['emotions', 'Emotion'], ['mistakes', 'Mistake'],
@@ -9,19 +9,19 @@ export const BREAKDOWN_FIELDS = [
 ];
 export const UNTAGGED = { mistakes: 'No mistake', emotions: 'No emotion logged' };
 // Custom fields whose values group trades: choices, checkboxes, ratings, dates and numbers.
-export const BREAKDOWN_CUSTOM_TYPES = new Set(['select', 'multiselect', 'boolean', 'rating', 'date', 'number']);
-export const customBreakdownFields = (fields = []) => fields.filter(field => BREAKDOWN_CUSTOM_TYPES.has(field.field_type) && !field.role).map(field => [`custom:${field.id}`, field.label, field]);
+export const BREAKDOWN_CUSTOM_TYPES = new Set(['select', 'multiselect', 'boolean', 'rating', 'date', 'number', 'formula']);
+export const customBreakdownFields = (fields = []) => fields.filter(field => BREAKDOWN_CUSTOM_TYPES.has(field.field_type) && !field.role).map(field => [`custom:${field.id}`, field.label, {...field, allFields: fields}]);
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // Numbers fall into ranges, so a handful of rows compare like results; dates group by weekday.
 function customLabels(trade, field) {
-  const value = trade.custom_fields?.[String(field.id)];
+  const value = field.field_type === 'formula' ? computeFormula(field, trade, field.allFields ?? [field]) : trade.custom_fields?.[String(field.id)];
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return ['Empty'];
   if (field.field_type === 'multiselect') return [...new Set((Array.isArray(value) ? value : [value]).map(item => formatCustomValue(field, [item])))];
   if (field.field_type === 'date') {
     const day = new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
     return Number.isFinite(day.getTime()) ? [WEEKDAYS[day.getUTCDay()]] : ['Empty'];
   }
-  if (field.field_type === 'number') {
+  if (field.field_type === 'number' || field.field_type === 'formula') {
     const number = Number(value), config = fieldConfig(field);
     if (!Number.isFinite(number)) return ['Empty'];
     const step = config.format === 'percent' ? 10 : config.format === 'r' ? 1 : 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(number) || 1)));

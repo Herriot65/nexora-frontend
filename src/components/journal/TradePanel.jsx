@@ -329,7 +329,8 @@ export default function TradePanel({
   const notesLatest=useRef(notesSections),generalLatest=useRef(generalDocument);
   useLayoutEffect(()=>{notesLatest.current=notesSections;generalLatest.current=generalDocument;});
   const savedDraftId = useRef(null);
-  const customFieldContext = useMemo(() => ({ journalId, getTradeId: () => savedDraftId.current ?? trade?.id ?? null }), [journalId, trade?.id]);
+  const customFieldContext = useMemo(() => ({ journalId, getTradeId: () => savedDraftId.current ?? trade?.id ?? null, fields: customFields.fields }), [journalId, trade?.id, customFields.fields]);
+
   const [removedImageIds,setRemovedImageIds]=useState([]);
   const notesDirty = useRef(false);
   const [draftContentChanged,setDraftContentChanged]=useState(false);

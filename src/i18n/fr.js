@@ -1115,6 +1115,8 @@ export default {
   "Remember me on this device": "Se souvenir de moi sur cet appareil",
   "Add more": "Ajouter",
   "Hours": "Heures",
+  "Formula": "Formule",
+  "Tap a name to add it. Use + - * / and round, min, max, abs, if.": "Touchez un nom pour l'ajouter. Utilisez + - * / et round, min, max, abs, if.",
   "Link": "Lien",
   "Long text": "Texte long",
   "Images": "Images",

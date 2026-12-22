@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import DateTimePicker from "@/components/ui/date-time-picker";
 import OptionCombobox from "./OptionCombobox";
-import { archivedChoices, fieldConfig, optionId, optionLabel } from "@/lib/tradeCustomFields";
+import { useContext } from "react";
+import { useWatch } from "react-hook-form";
+import { archivedChoices, computeFormula, fieldConfig, formatCustomValue, optionId, optionLabel } from "@/lib/tradeCustomFields";
+import { CustomFieldContext } from "./customFieldContext";
 
 // Picker values are "YYYY-MM-DDTHH:MM:SS"; a Date field stores "YYYY-MM-DD", or "YYYY-MM-DDTHH:MM" with a time.
 const toPicker = value => !value ? "" : value.length === 10 ? `${value}T00:00:00` : `${value.slice(0, 16)}:00`;
@@ -22,8 +25,18 @@ function StarRating({ value, onChange, label }) {
   </div>;
 }
 
+// A formula reads the form as it is now, so its result follows each edit.
+function FormulaValue({ definition, control, label }) {
+  const { fields } = useContext(CustomFieldContext);
+  const values = useWatch({ control });
+  const text = formatCustomValue(definition, computeFormula(definition, values ?? {}, fields.length ? fields : [definition]));
+  return <output aria-label={label} title={fieldConfig(definition).expression} className="flex min-h-10 items-center px-1 text-sm tabular-nums text-zinc-200">
+    {text || <span className="text-zinc-500">{"—"}</span>}
+  </output>;
+}
+
 /** One custom field's control in the trade form, drawn for its type. */
-export default function CustomFieldInput({ definition, field, props, onUpdateOptions, onUpdateConfig }) {
+export default function CustomFieldInput({ definition, field, props, onUpdateOptions, onUpdateConfig, control }) {
   useLanguage();
   const config = fieldConfig(definition);
   const options = definition.options ?? [];
@@ -74,6 +87,8 @@ export default function CustomFieldInput({ definition, field, props, onUpdateOpt
     case "longtext":
       return <RichNotesEditor label={definition.label} value={field.value && typeof field.value === "object" ? field.value : { type: "doc", content: [{ type: "paragraph" }] }}
         onChange={doc => field.onChange(doc)} stickyToolbar={false} />;
+    case "formula":
+      return <FormulaValue definition={definition} control={control} label={definition.label} />;
     case "files":
       return <CustomImagesField definition={definition} label={definition.label} value={field.value} onChange={field.onChange} />;
     default:

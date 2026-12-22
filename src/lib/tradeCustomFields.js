@@ -1,3 +1,4 @@
+import { TRADE_VARIABLES, evaluateFormula, formulaNames, parseFormula } from "./formula.js";
 export const TRADE_SECTIONS = [
   {value:"execution",label:"EXECUTION"}, {value:"performance",label:"PERFORMANCE"},
   {value:"setup",label:"SETUP"}, {value:"psychology",label:"PSYCHOLOGY"},
@@ -8,6 +9,7 @@ export const CUSTOM_FIELD_TYPES = [
   {value:"select",label:"Dropdown"}, {value:"multiselect",label:"Multi-select"},
   {value:"date",label:"Date"}, {value:"rating",label:"Rating"}, {value:"boolean",label:"Checkbox"},
   {value:"url",label:"Link"}, {value:"longtext",label:"Long text"}, {value:"files",label:"Images"},
+  {value:"formula",label:"Formula"},
 ];
 // Types that take the full width of the form, like the notes.
 export const WIDE_FIELD_TYPES = new Set(["longtext","files"]);
@@ -17,7 +19,7 @@ export const NUMBER_FORMATS = [
   {value:"plain",label:"Number"}, {value:"percent",label:"Percent (%)"}, {value:"currency",label:"Money ($)"}, {value:"r",label:"R multiple"},
 ];
 export const RATING_STYLES = [{value:"stars",label:"Stars (1 to 5)"}, {value:"score",label:"Score (0 to 10)"}];
-const CONFIG_DEFAULTS = {number:{format:"plain",decimals:2}, rating:{style:"stars"}, date:{time:false}};
+const CONFIG_DEFAULTS = {number:{format:"plain",decimals:2}, rating:{style:"stars"}, date:{time:false}, formula:{expression:"",format:"plain",decimals:2}};
 // A field's type settings, with defaults for anything an older server did not send.
 export function fieldConfig(field) {
   return {...(CONFIG_DEFAULTS[field?.field_type] ?? {}), ...(field?.config ?? {})};
@@ -34,6 +36,7 @@ export function formatCustomValue(field, value, {currency = "$"} = {}) {
     case "longtext": return docText(value).trim().replace(/\s+/g, " ");
     case "files": return `${value.length} ${value.length === 1 ? "image" : "images"}`;
     case "rating": return config.style === "stars" ? "★".repeat(Number(value)) : `${value} / 10`;
+    case "formula":
     case "number": {
       const number = Number(value);
       if (!Number.isFinite(number)) return String(value);
@@ -97,6 +100,36 @@ export function optionItems(field) {
 }
 // UI components keep working with the list of active labels in `options`;
 // `optionItems` keeps every choice, archived ones included.
+// Custom fields a formula can read: numbers, ratings, checkboxes (1 or 0) and other formulas.
+export const FORMULA_SOURCE_TYPES = new Set(["number","rating","boolean","formula"]);
+export function formulaNameList(fields = [], self = null) {
+  return [...Object.keys(TRADE_VARIABLES), ...fields.filter(field => FORMULA_SOURCE_TYPES.has(field.field_type) && String(field.id) !== String(self?.id)).map(field => field.label)];
+}
+// Checks a formula's syntax and names; returns an error message, or "".
+export function formulaProblem(expression, fields = [], self = null) {
+  try {
+    const known = new Set(formulaNameList(fields, self).map(name => name.toLowerCase()));
+    const unknown = [...formulaNames(parseFormula(expression))].find(name => !known.has(name.toLowerCase()));
+    return unknown ? `There is no field named {${unknown}}.` : "";
+  } catch (error) { return error.message; }
+}
+// Works out a formula field for one trade (or the form's current values).
+export function computeFormula(field, trade, fields = [], depth = 0) {
+  if (depth > 5) return null;
+  let tree;
+  try { tree = parseFormula(fieldConfig(field).expression); } catch { return null; }
+  const byName = new Map(fields.map(item => [item.label.toLowerCase(), item]));
+  return evaluateFormula(tree, name => {
+    if (TRADE_VARIABLES[name]) return TRADE_VARIABLES[name](trade);
+    const source = byName.get(name.toLowerCase());
+    if (!source || String(source.id) === String(field.id) || !FORMULA_SOURCE_TYPES.has(source.field_type)) return null;
+    if (source.field_type === "formula") return computeFormula(source, trade, fields, depth + 1);
+    const value = trade.custom_fields?.[String(source.id)];
+    if (source.field_type === "boolean") return value === true ? 1 : value === false ? 0 : null;
+    const number = value === null || value === undefined || value === "" ? null : Number(value);
+    return Number.isFinite(number) ? number : null;
+  });
+}
 export function normalizeField(field) {
   if (!field || !OPTION_FIELD_TYPES.has(field.field_type)) return field;
   const items = optionItems(field);

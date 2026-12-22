@@ -1,6 +1,6 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Controller } from "react-hook-form";
 import { Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -10,8 +10,24 @@ import TradeFieldDragHandle from "./TradeFieldDragHandle";
 import PropertyComment from "./PropertyComment";
 import SelectField from "@/components/ui/select-field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, NUMBER_FORMATS, RATING_STYLES, OPTION_FIELD_TYPES, WIDE_FIELD_TYPES, customFieldOptions, fieldConfig } from "@/lib/tradeCustomFields";
+import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, NUMBER_FORMATS, RATING_STYLES, OPTION_FIELD_TYPES, WIDE_FIELD_TYPES, customFieldOptions, fieldConfig, formulaNameList, formulaProblem } from "@/lib/tradeCustomFields";
 import CustomFieldInput from "./CustomFieldInput";
+import { CustomFieldContext } from "./customFieldContext";
+
+function FormulaSettings({config,onChange}) {
+  useLanguage();
+  const {fields}=useContext(CustomFieldContext);
+  const problem=config.expression?formulaProblem(config.expression,fields):"";
+  return <div className="space-y-3">
+    <div className="space-y-1.5"><label htmlFor="custom-field-formula" className="text-xs text-zinc-400">{t("Formula")}</label>
+      <textarea id="custom-field-formula" rows={2} maxLength={500} value={config.expression} onChange={event=>onChange({expression:event.target.value})} placeholder="{PnL $} / {Risk $}" spellCheck={false}
+        className="w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 font-mono text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/40"/>
+      {problem?<p role="alert" className="text-[11px] text-red-400">{t(problem)}</p>:<p className="text-[11px] text-zinc-500">{t("Tap a name to add it. Use + - * / and round, min, max, abs, if.")}</p>}
+      <div className="flex flex-wrap gap-1">{formulaNameList(fields).map(name=><button key={name} type="button" onClick={()=>onChange({expression:`${config.expression}${config.expression&&!/\s$/.test(config.expression)?" ":""}{${name}}`})} className="rounded-md bg-zinc-800/70 px-1.5 py-0.5 text-[11px] text-zinc-300 hover:bg-zinc-700">{name}</button>)}</div>
+    </div>
+    <FieldTypeSettings type="number" config={config} onChange={onChange}/>
+  </div>;
+}
 
 // Type settings shown when a field is added: a number's format and decimals, a rating's style, a date's time.
 export function FieldTypeSettings({type,config,onChange}) {
@@ -21,6 +37,7 @@ export function FieldTypeSettings({type,config,onChange}) {
     <div className={row}><label htmlFor="custom-field-format" className="text-xs text-zinc-400">{t("Number format")}</label><SelectField translateOptions id="custom-field-format" label={t("Number format")} value={config.format} onValueChange={format=>onChange({format})} options={NUMBER_FORMATS} allowClear={false}/></div>
     <div className={row}><label htmlFor="custom-field-decimals" className="text-xs text-zinc-400">{t("Decimals")}</label><SelectField id="custom-field-decimals" label={t("Decimals")} value={String(config.decimals)} onValueChange={decimals=>onChange({decimals:Number(decimals)})} options={[0,1,2,3,4].map(value=>({value:String(value),label:String(value)}))} allowClear={false}/></div>
   </div>;
+  if(type==="formula") return <FormulaSettings config={config} onChange={onChange}/>;
   if(type==="rating") return <div className={row}><label htmlFor="custom-field-rating" className="text-xs text-zinc-400">{t("Rating style")}</label><SelectField translateOptions id="custom-field-rating" label={t("Rating style")} value={config.style} onValueChange={style=>onChange({style})} options={RATING_STYLES} allowClear={false}/></div>;
   if(type==="date") return <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-zinc-800 px-3 py-2.5 text-[13px] text-zinc-200">
     <span>{t("Include time")}</span>
@@ -35,6 +52,7 @@ function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
   const [type,setType]=useState("text");
   const [options,setOptions]=useState("");
   const [config,setConfig]=useState({});
+  const {fields:contextFields}=useContext(CustomFieldContext);
   const [selectedSection,setSelectedSection]=useState(section ?? TRADE_SECTIONS[0].value);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -47,6 +65,7 @@ function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
     if(type==="select"&&!choices.length) {setError("Add at least one dropdown option.");return;}
     setBusy(true);setError("");
     const settings=fieldConfig({field_type:type,config});
+    if(type==="formula"){const problem=formulaProblem(settings.expression,contextFields);if(problem){setError(problem);return;}}
     try {await onCreate({section:targetSection,label:label.trim(),field_type:type,options:choices,...(Object.keys(settings).length?{config:settings}:{})});onClose();}
     catch(error) { const data=error?.response?.data;setError(data ? Object.values(data).flat().join(" ") : error.message); }
     finally {setBusy(false);}
@@ -98,7 +117,7 @@ export default function TradeCustomFields({section,fields,control,errors,onCreat
         </div>
         <div className="trade-property-value min-w-0"><Controller name={`custom_fields.${definition.id}`} control={control} defaultValue="" render={({field})=>{
           const props={id:`custom-${definition.id}`,"aria-label":definition.label,onBlur:field.onBlur,ref:field.ref};
-          return <CustomFieldInput definition={definition} field={field} props={props} onUpdateOptions={onUpdateOptions} onUpdateConfig={onUpdateConfig}/>;
+          return <CustomFieldInput definition={definition} field={field} props={props} control={control} onUpdateOptions={onUpdateOptions} onUpdateConfig={onUpdateConfig}/>;
         }}/></div>
         {errors?.custom_fields?.[definition.id]?.message&&<p className="trade-property-error text-xs text-red-400">{errors.custom_fields[definition.id].message}</p>}
       </div>)}

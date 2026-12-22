@@ -12,7 +12,7 @@ import { fields as ENTRY_FIELDS, useEntryFieldPreferences } from "@/hooks/useEnt
 import { useEntryFieldOrder } from "@/hooks/useEntryFieldOrder";
 import { useOptionAppearance } from "@/hooks/useOptionAppearance";
 import { useTradeCustomFields } from "@/hooks/useTradeCustomFields";
-import { findRoleField, isExitReasonField, optionLabel, sideFieldDirection, sideRole } from "@/lib/tradeCustomFields";
+import { findRoleField, isExitReasonField, optionLabel, sideFieldDirection, sideRole, computeFormula, formatCustomValue } from "@/lib/tradeCustomFields";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 // ─── Column definitions ───────────────────────────────────────────────────────
@@ -226,7 +226,9 @@ export default memo(function TradeTable({
     .map(col=>({...col,label:properties[col.propertyId]?.label?.trim()||col.label}))
     .sort((a,b)=>{const ai=fieldOrder.indexOf(a.propertyId),bi=fieldOrder.indexOf(b.propertyId);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi);});
   function fieldValue(trade,col) {
-    const value=col.definition?optionLabel(col.definition,trade.custom_fields?.[String(col.definition.id)]):col.id==='exitReason'?null:trade[col.field];
+    const definition=col.definition;
+    // Custom values read as their type shows them; formulas are worked out from the trade.
+    const value=definition?(definition.field_type==='formula'?formatCustomValue(definition,computeFormula(definition,trade,definitions.fields)):['select','text'].includes(definition.field_type)?optionLabel(definition,trade.custom_fields?.[String(definition.id)]):definition.field_type==='boolean'?trade.custom_fields?.[String(definition.id)]:formatCustomValue(definition,trade.custom_fields?.[String(definition.id)])):col.id==='exitReason'?null:trade[col.field];
     if(value===null||value===undefined||value==='')return <Dash />;
     if(typeof value==='boolean')return t(value?'Yes':'No');
     if(Array.isArray(value))return value.map(item=>typeof item==='object'?item.label??item.name??'':item).join(', ')||<Dash />;
