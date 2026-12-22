@@ -1115,6 +1115,7 @@ export default {
   "Remember me on this device": "Se souvenir de moi sur cet appareil",
   "Add more": "Ajouter",
   "Hours": "Heures",
+  "Date and time": "Date et heure",
   "Minutes": "Minutes",
   "Not set": "Non défini",
   "Add exit": "Ajouter la sortie",

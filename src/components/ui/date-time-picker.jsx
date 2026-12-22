@@ -128,7 +128,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
         </>}
       </button>
     </Trigger>
-    <Content ref={panelRef} {...(mobile?{title:triggerLabel,sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(320px,calc(100vw-24px))] overflow-y-auto rounded-2xl p-3'})}>
+    <Content ref={panelRef} {...(mobile?{title:both?t("Date and time"):label,sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),hideTitle:true,role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(320px,calc(100vw-24px))] overflow-y-auto rounded-2xl p-3'})}>
       <div data-sheet-scroll className={mobile?'min-h-0 overflow-y-auto overscroll-contain':'contents'}>
       {both ? <div role="tablist" aria-label={t("Which date to set")} className="trade-date-tabs mb-2 flex gap-1 rounded-xl p-1">
         {tab('start', label, value)}{tab('end', pair.label, pair.value)}
