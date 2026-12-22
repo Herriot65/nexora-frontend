@@ -1,4 +1,5 @@
 import { effectiveStatus, tradeAmount, setupLabel, sessionLabel, breakEvenThresholdR } from './analytics.js';
+import { fieldConfig, formatCustomValue } from './tradeCustomFields.js';
 
 export const BREAKDOWN_FIELDS = [
   ['setup', 'Setup'], ['emotions', 'Emotion'], ['mistakes', 'Mistake'],
@@ -7,8 +8,31 @@ export const BREAKDOWN_FIELDS = [
   ['trend_direction', 'Trend'], ['side', 'Side'],
 ];
 export const UNTAGGED = { mistakes: 'No mistake', emotions: 'No emotion logged' };
+// Custom fields whose values group trades: choices, checkboxes, ratings, dates and numbers.
+export const BREAKDOWN_CUSTOM_TYPES = new Set(['select', 'multiselect', 'boolean', 'rating', 'date', 'number']);
+export const customBreakdownFields = (fields = []) => fields.filter(field => BREAKDOWN_CUSTOM_TYPES.has(field.field_type) && !field.role).map(field => [`custom:${field.id}`, field.label, field]);
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// Numbers fall into ranges, so a handful of rows compare like results; dates group by weekday.
+function customLabels(trade, field) {
+  const value = trade.custom_fields?.[String(field.id)];
+  if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return ['Empty'];
+  if (field.field_type === 'multiselect') return [...new Set((Array.isArray(value) ? value : [value]).map(item => formatCustomValue(field, [item])))];
+  if (field.field_type === 'date') {
+    const day = new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
+    return Number.isFinite(day.getTime()) ? [WEEKDAYS[day.getUTCDay()]] : ['Empty'];
+  }
+  if (field.field_type === 'number') {
+    const number = Number(value), config = fieldConfig(field);
+    if (!Number.isFinite(number)) return ['Empty'];
+    const step = config.format === 'percent' ? 10 : config.format === 'r' ? 1 : 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(number) || 1)));
+    const low = Math.floor(number / step) * step;
+    return [`${formatCustomValue(field, low)} to ${formatCustomValue(field, low + step)}`];
+  }
+  return [formatCustomValue(field, value)];
+}
 const label = value => typeof value === 'object' && value !== null ? value.label ?? value.name : value;
-export function categoryLabels(trade, field) {
+export function categoryLabels(trade, field, definition) {
+  if (definition) return customLabels(trade, definition);
   if (field === 'setup') return [setupLabel(trade.setup) || 'Unassigned'];
   if (field === 'session') return [trade.session ? sessionLabel(trade.session) : 'Unassigned'];
   const value = trade[field];
@@ -31,7 +55,7 @@ function quantile(values, p) {
   const index = (values.length - 1) * p, lower = Math.floor(index);
   return values[lower] + (values[Math.ceil(index)] - values[lower]) * (index - lower);
 }
-export function buildBreakdown(trades, field, journal = {}) {
+export function buildBreakdown(trades, field, journal = {}, definition = null) {
   const groups = new Map(), eligible = [];
   let excluded = 0, unassigned = 0;
   for (const trade of trades) {
@@ -39,7 +63,7 @@ export function buildBreakdown(trades, field, journal = {}) {
     const status = effectiveStatus(trade, breakEvenThresholdR(journal));
     if (trade.pnl_r == null || status === 'OPEN' || value === null || !Number.isFinite(value)) { excluded++; continue; }
     eligible.push({value, status});
-    const labels = categoryLabels(trade, field);
+    const labels = categoryLabels(trade, field, definition);
     if (!labels.length) { unassigned++; continue; }
     for (const name of labels) {
       if (!groups.has(name)) groups.set(name, []);

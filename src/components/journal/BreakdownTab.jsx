@@ -14,7 +14,8 @@ import {
 } from "@/hooks/useAnalyticsView";
 import { useJournal } from "@/journals/useJournal";
 import { filterTrades, formatDateLabel, formatPercent, formatValue, getRangeBounds, RANGE_OPTIONS } from "@/lib/analytics";
-import { BREAKDOWN_FIELDS, buildBreakdown } from "@/lib/breakdown";
+import { BREAKDOWN_FIELDS, buildBreakdown, customBreakdownFields } from "@/lib/breakdown";
+import { useTradeCustomFields } from "@/hooks/useTradeCustomFields";
 import { getUserTimezone, zonedDate } from "@/lib/timezone";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -138,9 +139,12 @@ export default function BreakdownTab({ journal, active, syntheticEnabled }) {
     () => filterTrades(data ?? [], { range, customRange, now: zonedDate(now, timezone) }),
     [data, range, customRange, now, timezone],
   );
+  const customFields = useTradeCustomFields(journal.id, { enabled: active });
+  const attributes = useMemo(() => [...BREAKDOWN_FIELDS, ...customBreakdownFields(customFields.fields)], [customFields.fields]);
+  const definition = attributes.find(([id]) => id === field)?.[2] ?? null;
   const { rows, excluded, unassigned, overall } = useMemo(
-    () => buildBreakdown(filtered, field, journal),
-    [filtered, field, journal],
+    () => buildBreakdown(filtered, field, journal, definition),
+    [filtered, field, journal, definition],
   );
 
   const withWinRate = (row) => row && { ...row, shownWinRate: includeBreakEven ? row.winRate : row.decidedWinRate };
@@ -155,8 +159,8 @@ export default function BreakdownTab({ journal, active, syntheticEnabled }) {
   const visible = [...(expanded ? tagged : tagged.slice(0, 12)), ...untagged];
   const maxAbs = Math.max(0, ...rows.map((row) => Math.abs(row.total)), Math.abs(overall?.total ?? 0));
   const diverging = rows.some((row) => row.total < 0) || (overall?.total ?? 0) < 0;
-  const fieldLabel = BREAKDOWN_FIELDS.find(([id]) => id === field)[1];
-  const multi = field === "emotions" || field === "mistakes";
+  const fieldLabel = (attributes.find(([id]) => id === field) ?? BREAKDOWN_FIELDS[0])[1];
+  const multi = field === "emotions" || field === "mistakes" || definition?.field_type === "multiselect";
   const bounds = getRangeBounds(range, customRange, zonedDate(now, timezone));
   const rangeLabel = range === "ALL" ? t("All time") : `${formatDateLabel(bounds.start, "MMM d, yyyy")} \u2013 ${formatDateLabel(bounds.end, "MMM d, yyyy")}`;
 
@@ -185,7 +189,7 @@ export default function BreakdownTab({ journal, active, syntheticEnabled }) {
                 label={t("Breakdown attribute")}
                 value={field}
                 onValueChange={(value) => { setField(value); setExpanded(false); }}
-                options={BREAKDOWN_FIELDS.map(([value, label]) => ({ value, label }))}
+                options={attributes.map(([value, label]) => ({ value, label }))}
                 translateOptions
                 allowClear={false}
                 className="h-9 border-hairline bg-surface-card text-ink hover:border-hairline-strong"

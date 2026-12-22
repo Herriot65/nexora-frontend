@@ -54,13 +54,13 @@ function ClockInput({ value, onCommit, onFocus, label }) {
  * compact month calendar, then settings. With `pair` (the trade's exit), the End date switch adds a
  * second row so one picker sets both the entry and the exit. `withTime` false hides the clock.
  */
-export default function DateTimePicker({value, onChange, onBlur, label, id, invalid, ref: triggerRef, pair, combined = false, onCombinedChange, withTime = true}) {
+export default function DateTimePicker({value, onChange, onBlur, label, id, invalid, ref: triggerRef, pair, combined = false, onCombinedChange, withTime = true, includeTime}) {
   useLanguage();
   const timezone = getUserTimezone();
   const [open,setOpen]=useState(false),[mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 639px)').matches);
   const [active,setActive]=useState('start');
   const panelRef=useRef(null);
-  const switchId=useId();
+  const switchId=useId(), timeSwitchId=useId();
   const [now,setNow]=useState(()=>new Date().toISOString());
   const today=parseTradeDateTime(toTradeDateTimeInput(now,timezone));
   const both = !!pair && combined;
@@ -151,12 +151,17 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
       <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} today={today} month={month} onMonthChange={setMonth} onSelect={setDay} modifiers={modifiers} modifiersClassNames={both?{rangeStart:'trade-range-start',rangeEnd:'trade-range-end',rangeMiddle:'trade-range-middle',otherEnd:'trade-other-end'}:undefined}
         formatters={{formatCaption:date=>formatDate(date,{month:"short",year:"numeric"}),formatWeekdayName:date=>formatDate(date,{weekday:"short"}).slice(0,2)}}
         timeZone="UTC" showOutsideDays fixedWeeks weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} className="mt-1" />
-      {pair && <div className="trade-date-settings mt-1 overflow-hidden rounded-xl">
-        <label htmlFor={switchId} className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
+      {(pair || includeTime) && <div className="trade-date-settings mt-1 divide-y divide-white/5 overflow-hidden rounded-xl">
+        {pair && <label htmlFor={switchId} className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
           <span>{t("End date")}</span>
           <input id={switchId} type="checkbox" role="switch" aria-checked={both} checked={both} onChange={event=>toggleEnd(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
-        </label>
+        </label>}
+        {includeTime && <label htmlFor={timeSwitchId} className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
+          <span>{t("Include time")}</span>
+          <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
+          <span aria-hidden="true" className="trade-switch relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
+        </label>}
       </div>}
       </div>
       <div className="shrink-0 mt-2 flex items-center justify-between border-t border-zinc-800 pt-2">

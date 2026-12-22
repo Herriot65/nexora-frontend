@@ -32,3 +32,16 @@ test('journal break-even threshold and capital-based R are respected',()=>{
  const {rows}=buildBreakdown([trade(.1),trade(2,{capital_basis:10000,pnl_amount:200,risk_percent:1,risk_amount:100})],'setup',{breakEvenMethod:'ratio',breakEvenValue:.2});
  assert.equal(rows[0].be,1);assert.equal(rows[0].total,2.1);
 });
+
+test('custom fields group trades by choice, tag, checkbox, rating, weekday and number range', () => {
+  const trade = (custom_fields, pnl_r = 1) => ({pnl_r, status: pnl_r > 0 ? 'WIN' : 'LOSS', exit_datetime: '2026-06-01T11:00:00Z', custom_fields});
+  const multi = {id: 7, field_type: 'multiselect', options: [{id: 'o_a', label: 'Breakout'}, {id: 'o_b', label: 'Retest'}]};
+  const tags = buildBreakdown([trade({7: ['o_a', 'o_b']}), trade({7: ['o_a']}, -1), trade({})], 'custom:7', {}, multi).rows;
+  assert.deepEqual(tags.map(row => [row.name, row.n]).sort(), [['Breakout', 2], ['Empty', 1], ['Retest', 1]]);
+  const box = {id: 8, field_type: 'boolean'};
+  assert.deepEqual(buildBreakdown([trade({8: true}), trade({8: false})], 'custom:8', {}, box).rows.map(row => row.name).sort(), ['No', 'Yes']);
+  const day = {id: 9, field_type: 'date', config: {time: false}};
+  assert.deepEqual(buildBreakdown([trade({9: '2026-06-01'})], 'custom:9', {}, day).rows.map(row => row.name), ['Monday']);
+  const percent = {id: 10, field_type: 'number', config: {format: 'percent', decimals: 0}};
+  assert.deepEqual(buildBreakdown([trade({10: 23})], 'custom:10', {}, percent).rows.map(row => row.name), ['20% to 30%']);
+});

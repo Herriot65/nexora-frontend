@@ -8,16 +8,33 @@ import { Button } from "@/components/ui/button";
 import EntryFieldActions from "./EntryFieldActions";
 import TradeFieldDragHandle from "./TradeFieldDragHandle";
 import PropertyComment from "./PropertyComment";
-import OptionCombobox from "./OptionCombobox";
 import SelectField from "@/components/ui/select-field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, archivedChoices, customFieldOptions, optionId, optionLabel } from "@/lib/tradeCustomFields";
+import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, NUMBER_FORMATS, RATING_STYLES, OPTION_FIELD_TYPES, customFieldOptions, fieldConfig } from "@/lib/tradeCustomFields";
+import CustomFieldInput from "./CustomFieldInput";
+
+// Type settings shown when a field is added: a number's format and decimals, a rating's style, a date's time.
+export function FieldTypeSettings({type,config,onChange}) {
+  useLanguage();
+  const row="space-y-1.5";
+  if(type==="number") return <div className="grid grid-cols-2 gap-3">
+    <div className={row}><label htmlFor="custom-field-format" className="text-xs text-zinc-400">{t("Number format")}</label><SelectField translateOptions id="custom-field-format" label={t("Number format")} value={config.format} onValueChange={format=>onChange({format})} options={NUMBER_FORMATS} allowClear={false}/></div>
+    <div className={row}><label htmlFor="custom-field-decimals" className="text-xs text-zinc-400">{t("Decimals")}</label><SelectField id="custom-field-decimals" label={t("Decimals")} value={String(config.decimals)} onValueChange={decimals=>onChange({decimals:Number(decimals)})} options={[0,1,2,3,4].map(value=>({value:String(value),label:String(value)}))} allowClear={false}/></div>
+  </div>;
+  if(type==="rating") return <div className={row}><label htmlFor="custom-field-rating" className="text-xs text-zinc-400">{t("Rating style")}</label><SelectField translateOptions id="custom-field-rating" label={t("Rating style")} value={config.style} onValueChange={style=>onChange({style})} options={RATING_STYLES} allowClear={false}/></div>;
+  if(type==="date") return <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-zinc-800 px-3 py-2.5 text-[13px] text-zinc-200">
+    <span>{t("Include time")}</span>
+    <input type="checkbox" role="switch" checked={!!config.time} onChange={event=>onChange({time:event.target.checked})} className="size-4 accent-[hsl(var(--primary))]"/>
+  </label>;
+  return null;
+}
 
 function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
   useLanguage();
   const [label,setLabel]=useState("");
   const [type,setType]=useState("text");
   const [options,setOptions]=useState("");
+  const [config,setConfig]=useState({});
   const [selectedSection,setSelectedSection]=useState(section ?? TRADE_SECTIONS[0].value);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -26,10 +43,11 @@ function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
   async function submit(event) {
     event.preventDefault();event.stopPropagation();
     if(!label.trim()) {setError("Enter a field name.");return;}
-    const choices=type==="select"?customFieldOptions(options):[];
+    const choices=OPTION_FIELD_TYPES.has(type)?customFieldOptions(options):[];
     if(type==="select"&&!choices.length) {setError("Add at least one dropdown option.");return;}
     setBusy(true);setError("");
-    try {await onCreate({section:targetSection,label:label.trim(),field_type:type,options:choices});onClose();}
+    const settings=fieldConfig({field_type:type,config});
+    try {await onCreate({section:targetSection,label:label.trim(),field_type:type,options:choices,...(Object.keys(settings).length?{config:settings}:{})});onClose();}
     catch(error) { const data=error?.response?.data;setError(data ? Object.values(data).flat().join(" ") : error.message); }
     finally {setBusy(false);}
   }
@@ -38,8 +56,9 @@ function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
     <form onSubmit={submit} className="space-y-4">
       {allowSection&&<div className="space-y-1.5"><label htmlFor="custom-field-section" className="text-xs text-zinc-400">{t("Section")}</label><SelectField translateOptions id="custom-field-section" label={t("Section")} value={selectedSection} onValueChange={setSelectedSection} options={TRADE_SECTIONS.map(item=>({value:item.value,label:item.label}))} allowClear={false}/></div>}
       <div className="space-y-1.5"><label htmlFor="custom-field-label" className="text-xs text-zinc-400">{t("Field name")}</label><Input id="custom-field-label" autoFocus maxLength={80} value={label} onChange={event=>setLabel(event.target.value)} placeholder={t("e.g. Market condition")} className="h-10 border-zinc-800 bg-zinc-900/60"/></div>
-      <div className="space-y-1.5"><label htmlFor="custom-field-type" className="text-xs text-zinc-400">{t("Field type")}</label><SelectField translateOptions id="custom-field-type" label={t("Field type")} value={type} onValueChange={setType} options={CUSTOM_FIELD_TYPES} allowClear={false}/></div>
-      {type==="select"&&<div className="space-y-1.5"><label htmlFor="custom-field-options" className="text-xs text-zinc-400">{t("Options")}</label><textarea id="custom-field-options" rows={4} value={options} onChange={event=>setOptions(event.target.value)} placeholder={"Trending\nRanging\nVolatile"} className="w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/40"/><p className="text-[11px] text-zinc-500">{t("One option per line, or separate with commas.")}</p></div>}
+      <div className="space-y-1.5"><label htmlFor="custom-field-type" className="text-xs text-zinc-400">{t("Field type")}</label><SelectField translateOptions id="custom-field-type" label={t("Field type")} value={type} onValueChange={next=>{setType(next);setConfig({});}} options={CUSTOM_FIELD_TYPES} allowClear={false}/></div>
+      <FieldTypeSettings type={type} config={fieldConfig({field_type:type,config})} onChange={next=>setConfig(current=>({...current,...next}))}/>
+      {OPTION_FIELD_TYPES.has(type)&&<div className="space-y-1.5"><label htmlFor="custom-field-options" className="text-xs text-zinc-400">{t("Options")}</label><textarea id="custom-field-options" rows={4} value={options} onChange={event=>setOptions(event.target.value)} placeholder={"Trending\nRanging\nVolatile"} className="w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/40"/><p className="text-[11px] text-zinc-500">{t("One option per line, or separate with commas.")}</p></div>}
       {error&&<p role="alert" className="text-xs text-red-400">{t(error)}</p>}
       <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t("Cancel")}</Button><Button type="submit" disabled={busy}>{busy?t("Adding..."):t("Add field")}</Button></DialogFooter>
     </form>
@@ -55,7 +74,7 @@ export function AddCustomFieldButton({onCreate,disabled,flat=false}) {
   </>;
 }
 
-export default function TradeCustomFields({section,fields,control,errors,onCreate,onRemove,onUpdateOptions,onRename,active=false,disabled,showAdd=true}) {
+export default function TradeCustomFields({section,fields,control,errors,onCreate,onRemove,onUpdateOptions,onUpdateConfig,onRename,active=false,disabled,showAdd=true}) {
   useLanguage();
   const [adding,setAdding]=useState(false);
   const [removing,setRemoving]=useState(null);
@@ -79,13 +98,7 @@ export default function TradeCustomFields({section,fields,control,errors,onCreat
         </div>
         <div className="trade-property-value min-w-0"><Controller name={`custom_fields.${definition.id}`} control={control} defaultValue="" render={({field})=>{
           const props={id:`custom-${definition.id}`,"aria-label":definition.label,onBlur:field.onBlur,ref:field.ref};
-          if(definition.field_type==="select") return <OptionCombobox {...props} label={definition.label} value={optionLabel(definition,field.value)} onChange={label=>field.onChange(optionId(definition,label))} options={definition.options}
-            onCreate={onUpdateOptions ? next=>onUpdateOptions(definition.id,[...definition.options,next]) : undefined}
-            onUpdate={onUpdateOptions ? (old,next)=>onUpdateOptions(definition.id,definition.options.map(option=>option===old?next:option)) : undefined}
-            onDelete={onUpdateOptions ? next=>onUpdateOptions(definition.id,definition.options.filter(option=>option!==next)) : undefined} placeholder={t("Select an option")}
-            archived={archivedChoices(definition)} onRestore={onUpdateOptions ? label=>onUpdateOptions(definition.id,[...definition.options,label]) : undefined}/>;
-          if(definition.field_type==="boolean") return <OptionCombobox {...props} label={definition.label} value={field.value===""||field.value==null?"":String(field.value)} onChange={value=>field.onChange(value===""?null:value==="true")} translateOptions options={[{value:"true",label:"Yes"},{value:"false",label:"No"}]} placeholder={t("Select yes or no")}/>;
-          return <Input {...props} placeholder="EMPTY" type={definition.field_type==="number"?"number":"text"} step={definition.field_type==="number"?"any":undefined} maxLength={definition.field_type==="text"?2000:undefined} value={field.value??""} onChange={event=>field.onChange(definition.field_type==="number"?(event.target.value===""?null:Number(event.target.value)):event.target.value)} className="h-10 border-zinc-800 bg-zinc-900/60 text-sm focus-visible:ring-zinc-400/40"/>;
+          return <CustomFieldInput definition={definition} field={field} props={props} onUpdateOptions={onUpdateOptions} onUpdateConfig={onUpdateConfig}/>;
         }}/></div>
         {errors?.custom_fields?.[definition.id]?.message&&<p className="trade-property-error text-xs text-red-400">{errors.custom_fields[definition.id].message}</p>}
       </div>)}

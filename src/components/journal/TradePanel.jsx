@@ -870,7 +870,7 @@ export default function TradePanel({
                     errors={errors}
                     onCreate={customFields.create}
                     onRemove={removeCustomField}
-                    onUpdateOptions={customFields.updateOptions}
+                    onUpdateOptions={customFields.updateOptions} onUpdateConfig={customFields.updateConfig}
                     disabled={customFields.loading || !!customFields.error}
                     showAdd={false}
                   />
@@ -965,7 +965,7 @@ export default function TradePanel({
                     errors={errors}
                     onCreate={customFields.create}
                     onRemove={removeCustomField}
-                    onUpdateOptions={customFields.updateOptions}
+                    onUpdateOptions={customFields.updateOptions} onUpdateConfig={customFields.updateConfig}
                     disabled={customFields.loading || !!customFields.error}
                     showAdd={false}
                   />
@@ -1139,7 +1139,7 @@ export default function TradePanel({
                     errors={errors}
                     onCreate={customFields.create}
                     onRemove={removeCustomField}
-                    onUpdateOptions={customFields.updateOptions}
+                    onUpdateOptions={customFields.updateOptions} onUpdateConfig={customFields.updateConfig}
                     disabled={customFields.loading || !!customFields.error}
                     showAdd={false}
                   />
@@ -1192,7 +1192,7 @@ export default function TradePanel({
                     errors={errors}
                     onCreate={customFields.create}
                     onRemove={removeCustomField}
-                    onUpdateOptions={customFields.updateOptions}
+                    onUpdateOptions={customFields.updateOptions} onUpdateConfig={customFields.updateConfig}
                     disabled={customFields.loading || !!customFields.error}
                     showAdd={false}
                   />
@@ -1203,7 +1203,7 @@ export default function TradePanel({
                 {flatEntry && <div className="trade-flat-custom-fields">
                   <TradeCustomFields fields={extraCustomFields} control={control} errors={errors}
                     active={customizingSection !== null} onRename={customFields.rename}
-                    onCreate={customFields.create} onRemove={removeCustomField} onUpdateOptions={customFields.updateOptions}
+                    onCreate={customFields.create} onRemove={removeCustomField} onUpdateOptions={customFields.updateOptions} onUpdateConfig={customFields.updateConfig}
                     disabled={customFields.loading || !!customFields.error} showAdd={false} />
 
                 </div>}
@@ -1221,7 +1221,7 @@ export default function TradePanel({
                     errors={errors}
                     onCreate={customFields.create}
                     onRemove={removeCustomField}
-                    onUpdateOptions={customFields.updateOptions}
+                    onUpdateOptions={customFields.updateOptions} onUpdateConfig={customFields.updateConfig}
                     disabled={customFields.loading || !!customFields.error}
                     showAdd={false}
                   />
