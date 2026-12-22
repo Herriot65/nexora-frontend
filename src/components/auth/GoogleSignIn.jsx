@@ -24,7 +24,15 @@ function loadGoogle() {
   return googleScript;
 }
 
-export default function GoogleSignIn({ rememberMe = false, onCredential }) {
+// Google sign-in is off for now. Set VITE_GOOGLE_SIGN_IN_ENABLED=true (with VITE_GOOGLE_CLIENT_ID)
+// to bring the button back on the sign-in, sign-up and security screens.
+export const GOOGLE_SIGN_IN_ENABLED = import.meta.env.VITE_GOOGLE_SIGN_IN_ENABLED === "true";
+
+export default function GoogleSignIn(props) {
+  return GOOGLE_SIGN_IN_ENABLED ? <GoogleButton {...props} /> : null;
+}
+
+function GoogleButton({ rememberMe = false, onCredential }) {
   const { language } = useLanguage();
   const container = useRef(null);
   const busy = useRef(false);
