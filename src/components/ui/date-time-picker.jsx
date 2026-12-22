@@ -3,7 +3,8 @@ import { getLanguage, translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect, useId, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
-import { ArrowRight, Clock3 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import TimeField from "./time-field";
 import { Popover, PopoverTrigger } from "./popover";
 import AnchoredPickerContent from "./anchored-picker-content";
 import { Dialog, DialogTrigger } from "./dialog";
@@ -39,7 +40,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   const [open,setOpen]=useState(false),[mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 639px)').matches);
   const [active,setActive]=useState('start');
   const panelRef=useRef(null);
-  const timeId=useId(), switchId=useId();
+  const switchId=useId();
   const [now,setNow]=useState(()=>new Date().toISOString());
   const today=parseTradeDateTime(toTradeDateTimeInput(now,timezone));
   const both = !!pair && combined;
@@ -108,7 +109,6 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   } : undefined;
   const short = {month:"short",day:"numeric"};
   const triggerLabel = both ? `${label} → ${pair.label}` : label;
-  const heading = selected ? formatDate(selected,{weekday:"long",month:"long",day:"numeric",year:"numeric"}) : t("Pick a day");
   const tab = (key, title, current) => <button key={key} type="button" role="tab" aria-selected={active===key} onClick={()=>switchTo(key)}
     className="trade-date-tab flex min-w-0 flex-1 flex-col items-start rounded-lg px-2.5 py-1.5 text-left">
     <span className="text-[10px] font-medium uppercase tracking-[0.12em] opacity-70">{title}</span>
@@ -132,15 +132,9 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
       <div data-sheet-scroll className={mobile?'min-h-0 overflow-y-auto overscroll-contain':'contents'}>
       {both ? <div role="tablist" aria-label={t("Which date to set")} className="trade-date-tabs mb-2 flex gap-1 rounded-xl p-1">
         {tab('start', label, value)}{tab('end', pair.label, pair.value)}
-      </div> : <p className="trade-date-heading mb-1 px-1 text-[15px] font-medium">{heading}</p>}
+      </div> : null}
       <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} today={today} month={month} onMonthChange={setMonth} onSelect={changeDay} modifiers={modifiers} modifiersClassNames={both?{rangeStart:'trade-range-start',rangeEnd:'trade-range-end',rangeMiddle:'trade-range-middle',otherEnd:'trade-other-end'}:undefined} timeZone="UTC" showOutsideDays weekStartsOn={1} captionLayout="dropdown" navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} components={{Dropdown:CalendarDropdown}} />
-      <div className="trade-date-clock mt-2 flex items-center gap-2 rounded-xl px-3 py-2">
-        <Clock3 aria-hidden="true" className="size-4 shrink-0 text-zinc-400"/>
-        <label htmlFor={timeId} className="text-xs text-zinc-400">{t("Time")}</label>
-        <input id={timeId} aria-label={`${editing.label} – ${t("Time")}`} type="time" step="60" value={clockOf(editing.value)}
-          onChange={event=>{if(event.target.value)changeClock(event.target.value);}}
-          className="trade-time-input ml-auto h-9 w-[7.5rem] min-w-0 rounded-lg border border-transparent bg-transparent px-2 text-right text-base font-medium tabular-nums outline-none focus:border-primary"/>
-      </div>
+      <TimeField label={`${editing.label} – ${t("Time")}`} value={clockOf(editing.value)} onChange={changeClock}/>
       {pair && <label htmlFor={switchId} className="trade-date-switch mt-2 flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-[13px] text-zinc-300">
         <span>{t("Set exit here too")}</span>
         <input id={switchId} type="checkbox" role="switch" aria-checked={both} checked={both} onChange={event=>toggleCombined(event.target.checked)} className="peer sr-only"/>

@@ -1,3 +1,4 @@
+import { setClock, readClock } from './support/time.mjs';
 import assert from "node:assert/strict";
 import {createServer} from "vite";
 import {mkdir} from "node:fs/promises";
@@ -21,7 +22,7 @@ try {
  await page.keyboard.press("End");
  await page.getByRole("button",{name:"Entry date/time",exact:true}).click();
  assert.equal(await page.getByText("Times are shown in UTC. Stored in UTC.").count(),0);
- await page.getByLabel("Entry date/time – Time",{exact:true}).fill("09:45");
+ await setClock(page, 'Entry date/time', '09:45');
  await page.getByRole("button",{name:"Done",exact:true}).click();
  await page.getByRole("button",{name:"Exit date/time",exact:true}).click();
  await page.getByRole("combobox",{name:"Choose the Month",exact:true}).click();

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { setClock, readClock } from './support/time.mjs';
 import { createServer } from 'vite';
 import { chromium } from './support/browser.mjs';
 const server = await createServer({ server: { host: '127.0.0.1', port: 4257, strictPort: true } });
@@ -38,9 +39,7 @@ try {
     assert.equal((await trigger.innerText()).trim(), 'EMPTY', 'Opening the calendar must not create a date value');
     // Editing time first chooses the correct local date, even across a year boundary.
     await trigger.click();
-    const clock = calendar.getByLabel('Entry date/time – Time', { exact: true });
-    assert.equal(await clock.getAttribute('type'), 'time');
-    await clock.fill('08:15');
+    await setClock(calendar, 'Entry date/time', '08:15');
     await page.keyboard.press('Escape');
     assert.match(await trigger.innerText(), /08:15/);
     await trigger.click();

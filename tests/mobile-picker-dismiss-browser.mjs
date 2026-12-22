@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { setClock, readClock } from './support/time.mjs';
 import {createServer} from 'vite';
 import { chromium } from "./support/browser.mjs";
 const server=await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('true')},server:{host:'127.0.0.1',port:4242,strictPort:true}});await server.listen();let browser;
@@ -28,7 +29,7 @@ try{
    if(width===390)await page.screenshot({path:'/workspace/scratch/mobile-entry-preview/full-width-calendar.png'});
    assert.equal(await calendar.locator('.rdp-month_grid').count(),1);await calendar.getByRole('button',{name:'Now',exact:true}).click();
    // Keep the clock input focused while dismissing the sheet.
-   await calendar.getByLabel(`${label} – Time`,{exact:true}).fill('12:30');
+   await setClock(calendar, label, '12:30');
    if(width<640){await pull(calendar.locator('[data-sheet-grabber]'),110);await calendar.waitFor({state:'hidden'});}else await calendar.getByRole('button',{name:'Done',exact:true}).click();
    assert.match(await page.getByRole('button',{name:label,exact:true}).innerText(),/12:30/);
   }
