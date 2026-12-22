@@ -128,6 +128,12 @@ function DateTimeCell({ iso, openLabel }) {
   );
 }
 
+function DateText({ iso }) {
+  if (!iso) return null;
+  const d = zonedDate(iso);
+  return <>{formatDate(d.toISOString().slice(0, 10))} {String(d.getHours()).padStart(2, "0")}:{String(d.getMinutes()).padStart(2, "0")}</>;
+}
+
 // ─── Column visibility picker ─────────────────────────────────────────────────
 
 function ColPicker({ columns, visibleCols, onToggle, onOpen }) {
@@ -320,10 +326,21 @@ export default memo(function TradeTable({
           <span className="nx-eyebrow !text-muted-foreground">{t("Trade ledger")}</span>
           {totalCount != null && <span className="text-xs text-muted-foreground" aria-live="polite">{updating ? t("Updating...") : `${totalCount} ${t(totalCount===1?"trade":"trades")}`}</span>}
         </div>
-        <ColPicker columns={columns} visibleCols={v} onToggle={toggleCol} onOpen={showJournal ? undefined : definitions.refetch} />
+        <div className={showJournal ? "hidden sm:block" : ""}><ColPicker columns={columns} visibleCols={v} onToggle={toggleCol} onOpen={showJournal ? undefined : definitions.refetch} /></div>
       </div>
 
-      <div className="overflow-x-auto">
+      {showJournal && <ul className="divide-y divide-zinc-800/40 sm:hidden" aria-label={t("Trade ledger")}>
+        {sorted.map(trade => <li key={trade.id}>
+          <button type="button" aria-label={`Open trade ${trade.id}`} onClick={() => onRowClick?.(trade)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-zinc-800/40 focus-visible:bg-zinc-800/40 focus-visible:outline-none">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-2"><span className="truncate text-sm font-semibold text-zinc-100"><AssetLabel asset={trade.asset}/></span>{renderCell(trade,{id:"side"})}</div>
+              <p className="truncate text-[11px] text-zinc-500"><span className="text-zinc-400">{trade.journal?.name}</span> · <DateText iso={trade.entry_datetime}/></p>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1">{renderCell(trade,{id:"pnl"})}{renderCell(trade,{id:"status"})}</div>
+          </button>
+        </li>)}
+      </ul>}
+      <div className={showJournal ? "hidden overflow-x-auto sm:block" : "overflow-x-auto"}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-zinc-800/60 bg-zinc-900/95 backdrop-blur-sm">

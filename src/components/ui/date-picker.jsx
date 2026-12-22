@@ -11,7 +11,7 @@ import "./date-time-picker.css";
 
 const toDate = value => value ? new Date(`${value}T00:00:00Z`) : undefined;
 
-export default function DatePicker({ id, label, value, onChange, min, max }) {
+export default function DatePicker({ id, label, value, onChange, min, max, placeholder = "Select date" }) {
   useLanguage();
   const [open, setOpen] = useState(false);
   const selected = toDate(value);
@@ -24,7 +24,7 @@ export default function DatePicker({ id, label, value, onChange, min, max }) {
       <PopoverTrigger asChild>
         <button id={id} type="button" aria-label={label} className="flex h-9 min-w-0 items-center gap-2 rounded-lg border border-hairline bg-surface-raised px-3 text-[11px] text-ink-secondary outline-none focus-visible:ring-2 focus-visible:ring-white/20">
           <CalendarDays className="size-3.5 shrink-0 text-ink-muted" />
-          <span>{selected ? new Intl.DateTimeFormat(getLanguage(), { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }).format(selected) : t("Select date")}</span>
+          <span>{selected ? new Intl.DateTimeFormat(getLanguage(), { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }).format(selected) : t(placeholder)}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent aria-label={label} align="start" collisionPadding={12} className="trade-date-popover w-[300px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl p-3" style={{ maxHeight: "var(--radix-popover-content-available-height)" }}>

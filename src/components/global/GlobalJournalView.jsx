@@ -63,13 +63,13 @@ export default function GlobalJournalView() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:flex sm:flex-none">
-          <DatePicker label={t('From')} value={params.start??''} max={params.end} onChange={value=>change('start',value)}/>
-          <DatePicker label={t('To')} value={params.end??''} min={params.start} onChange={value=>change('end',value)}/>
+          <DatePicker label={t('From')} placeholder="From" value={params.start??''} max={params.end} onChange={value=>change('start',value)}/>
+          <DatePicker label={t('To')} placeholder="To" value={params.end??''} min={params.start} onChange={value=>change('end',value)}/>
         </div>
         <button type="button" role="switch" aria-checked={synthetic} aria-label={t('Include synthetic sample data')} onClick={()=>change('include_synthetic',synthetic?'':'true')}
           className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/20 ${synthetic?'border-amber-500/40 bg-amber-500/10 text-amber-300':'border-hairline bg-surface-raised text-ink-secondary hover:text-ink'}`}>
           <FlaskConical className="size-3.5"/>{t('Sample data')}
-          <span aria-hidden className={`relative h-3.5 w-6 rounded-full transition-colors ${synthetic?'bg-amber-400/80':'bg-zinc-700'}`}><span className={`absolute top-0.5 size-2.5 rounded-full bg-zinc-950 transition-all ${synthetic?'left-3':'left-0.5'}`}/></span>
+          <span aria-hidden className={`relative h-3.5 w-6 rounded-full transition-colors ${synthetic?'bg-amber-400/80':'bg-zinc-700'}`}><span className={`absolute top-0.5 size-2.5 rounded-full transition-all ${synthetic?'left-3 bg-zinc-950':'left-0.5 bg-zinc-400'}`}/></span>
         </button>
         {(params.start||params.end)&&<Button type="button" size="sm" variant="ghost" className="text-ink-muted" onClick={()=>setUrl(current=>{const next=new URLSearchParams(current);next.delete('start');next.delete('end');next.delete('page');return next;})}>{t('Clear dates')}</Button>}
         {drills.map(key=><Button key={key} type="button" size="sm" variant="outline" onClick={()=>change(key,'')}><X className="size-3.5"/>{t(DRILL_FILTERS[key])}</Button>)}

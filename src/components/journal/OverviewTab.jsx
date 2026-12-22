@@ -131,7 +131,16 @@ export default function OverviewTab({
       {combined && <JournalBreakdownCard trades={filteredTrades} />}
       <AnalyticsCard>
         <CardHeading title={t('Recent trades')} action={<Button variant="ghost" size="sm" onClick={() => onNavigate('trades')}>{t('View trades')}<ArrowRight className="size-4" /></Button>} />
-        <div className="mt-4 overflow-x-auto">
+        {combined && <ul className="mt-3 divide-y divide-border border-t border-border sm:hidden" aria-label={t('Recent trades in the selected period')}>{recentTrades.map(trade => <li key={trade.id}>
+          <button type="button" className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-secondary/40 focus-visible:bg-secondary/40 focus-visible:outline-none" aria-label={t('Review trade {id}', {id: trade.id})} onClick={() => setSelectedTrade(trade)}>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 text-sm font-medium text-ink"><AssetLabel asset={trade.asset} /><span className="text-[11px] font-normal text-ink-muted">{sideLabel(trade)}</span></span>
+              <span className="mt-0.5 block truncate text-[11px] text-ink-muted">{trade.journal?.name ?? '\u2014'} · {formatDateLabel(trade.date)}</span>
+            </span>
+            <span className={`shrink-0 text-sm font-medium tabular-nums ${trade.value > 0 ? 'text-profit' : trade.value < 0 ? 'text-loss' : 'text-muted-foreground'}`}>{trade.status === 'OPEN' ? statusLabel(trade) : formatValue(trade.value, analytics.unit)}</span>
+          </button>
+        </li>)}</ul>}
+        <div className={`mt-4 overflow-x-auto ${combined ? 'hidden sm:block' : ''}`}>
           <table className="w-full min-w-[560px] text-left text-sm"><caption className="sr-only">{t('Recent trades in the selected period')}</caption>
             <thead className="border-y border-border text-xs text-muted-foreground"><tr>{[t('Date'), ...(combined ? [t('Journal')] : []), entryFields.label('asset',t('Asset')), entryFields.label('side',t('Side')), entryFields.label('status',t('Status')), t('Net result')].map(label => <th scope="col" key={label} className="whitespace-nowrap px-5 py-3 font-medium">{label}</th>)}</tr></thead>
             <tbody className="divide-y divide-border">{recentTrades.map(trade => <tr key={trade.id} className="hover:bg-secondary/40"><td className="whitespace-nowrap px-5 py-4 text-muted-foreground">{formatDateLabel(trade.date)}</td>{combined && <td className="max-w-[160px] truncate px-5 py-4 text-muted-foreground">{trade.journal?.name ?? '\u2014'}</td>}<td className="px-5 py-4"><button type="button" className="rounded font-medium hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label={t('Review trade {id}', {

@@ -37,7 +37,24 @@ export default function JournalBreakdownCard({ trades }) {
   return (
     <AnalyticsCard>
       <CardHeading title={t("By journal")} detail={t("How each journal contributes. Money stays in each journal's own currency.")} />
-      <div className="overflow-x-auto px-1 pb-2 pt-4 min-[900px]:px-3 min-[900px]:pb-3">
+      <ul className="mt-3 divide-y divide-hairline border-t border-hairline sm:hidden">
+        {sorted.map(row => (
+          <li key={row.id} className="space-y-2.5 px-5 py-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate text-[13px] font-medium text-ink">{row.name ?? t("Unknown journal")}</span>
+              <span className="shrink-0 text-[11px] tabular-nums text-ink-muted">{row.count} {t(row.count === 1 ? "trade" : "trades")} · {formatPercent(row.winRate)}</span>
+            </div>
+            <div role="img" aria-label={`${row.name}: ${formatValue(row.net, "R")} net, ${row.count} closed trades`}>
+              <NetCell value={row.net} maxAbs={maxAbs} unit="R" diverging={diverging} />
+            </div>
+            <div className="flex justify-between gap-3 text-[11px] tabular-nums text-ink-muted">
+              <span>{t("Expectancy")} <span className={row.expectancy > 0 ? "text-profit" : row.expectancy < 0 ? "text-loss" : "text-ink-secondary"}>{formatValue(row.expectancy, "R")}</span></span>
+              <span className="text-ink-secondary">{money(row)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto px-1 pb-2 pt-4 sm:block min-[900px]:px-3 min-[900px]:pb-3">
         <table className="w-full min-w-[680px] border-collapse">
           <thead>
             <tr>
