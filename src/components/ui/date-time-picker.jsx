@@ -43,7 +43,7 @@ function ClockInput({ value, onCommit, onFocus, label }) {
     setDraft(null);
     if (clock && clock !== value) onCommit(clock);
   }
-  return <input aria-label={label} inputMode="numeric" autoComplete="off" maxLength={5} value={draft ?? value}
+  return <input type="text" name="clock" aria-label={label} inputMode="decimal" value={draft ?? value}
     onFocus={event => { event.target.select(); onFocus?.(); }} onChange={event => setDraft(event.target.value)} onBlur={commit}
     onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); commit(); event.currentTarget.blur(); } }}
     className="trade-date-clock-input h-full w-14 shrink-0 bg-transparent text-right tabular-nums outline-none" />;

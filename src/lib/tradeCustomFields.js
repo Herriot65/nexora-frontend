@@ -5,8 +5,44 @@ export const TRADE_SECTIONS = [
 ];
 export const CUSTOM_FIELD_TYPES = [
   {value:"text",label:"Text"}, {value:"number",label:"Number"},
-  {value:"select",label:"Dropdown"}, {value:"boolean",label:"Yes / no"},
+  {value:"select",label:"Dropdown"}, {value:"multiselect",label:"Multi-select"},
+  {value:"date",label:"Date"}, {value:"rating",label:"Rating"}, {value:"boolean",label:"Checkbox"},
 ];
+export const OPTION_FIELD_TYPES = new Set(["select","multiselect"]);
+export const NUMBER_FORMATS = [
+  {value:"plain",label:"Number"}, {value:"percent",label:"Percent (%)"}, {value:"currency",label:"Money ($)"}, {value:"r",label:"R multiple"},
+];
+export const RATING_STYLES = [{value:"stars",label:"Stars (1 to 5)"}, {value:"score",label:"Score (0 to 10)"}];
+const CONFIG_DEFAULTS = {number:{format:"plain",decimals:2}, rating:{style:"stars"}, date:{time:false}};
+// A field's type settings, with defaults for anything an older server did not send.
+export function fieldConfig(field) {
+  return {...(CONFIG_DEFAULTS[field?.field_type] ?? {}), ...(field?.config ?? {})};
+}
+// How a stored value reads in tables, Breakdown rows and summaries.
+export function formatCustomValue(field, value, {currency = "$"} = {}) {
+  if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) return "";
+  const config = fieldConfig(field);
+  switch (field?.field_type) {
+    case "multiselect": return (Array.isArray(value) ? value : [value]).map(item => optionLabel(field, item)).join(", ");
+    case "select": return optionLabel(field, value);
+    case "boolean": return value ? "Yes" : "No";
+    case "rating": return config.style === "stars" ? "★".repeat(Number(value)) : `${value} / 10`;
+    case "number": {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return String(value);
+      const text = number.toLocaleString(undefined, {minimumFractionDigits: config.decimals, maximumFractionDigits: config.decimals});
+      return config.format === "percent" ? `${text}%` : config.format === "currency" ? `${currency}${text}` : config.format === "r" ? `${text}R` : text;
+    }
+    case "date": {
+      const [day, clock] = String(value).split("T");
+      const date = new Date(`${day}T00:00:00Z`);
+      if (!Number.isFinite(date.getTime())) return String(value);
+      const text = new Intl.DateTimeFormat(undefined, {timeZone:"UTC", month:"short", day:"numeric", year:"numeric"}).format(date);
+      return clock ? `${text} ${clock.slice(0,5)}` : text;
+    }
+    default: return String(value);
+  }
+}
 export function customFieldOptions(text) {
   return [...new Set(text.split(/[\n,]/).map(value=>value.trim()).filter(Boolean))];
 }
@@ -55,10 +91,10 @@ export function optionItems(field) {
 // UI components keep working with the list of active labels in `options`;
 // `optionItems` keeps every choice, archived ones included.
 export function normalizeField(field) {
-  if (!field || field.field_type !== 'select') return field;
+  if (!field || !OPTION_FIELD_TYPES.has(field.field_type)) return field;
   const items = optionItems(field);
   // A server without option IDs sends plain strings and expects plain strings back.
-  const legacyOptions = Array.isArray(field.options) && field.options.length > 0 && field.options.every(option => typeof option === 'string');
+  const legacyOptions = field.field_type === 'select' && Array.isArray(field.options) && field.options.length > 0 && field.options.every(option => typeof option === 'string');
   return {...field, optionItems: items, legacyOptions, options: items.filter(item => !item.archived).map(item => item.label)};
 }
 const itemsOf = field => field?.optionItems ?? optionItems(field);

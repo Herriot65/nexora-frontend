@@ -51,3 +51,14 @@ export async function renameTradeCustomField(journalId,id,label) {
   }
   const {data}=await api.patch(`/journals/${journalId}/custom-fields/${id}/`,{label:name});return normalizeField(data);
 }
+
+// Type settings such as a number's format, a rating's style or whether a date includes a time.
+export async function updateTradeCustomFieldConfig(journalId,id,config) {
+  if(USE_MOCK) {
+    const fields=read(journalId),field=fields.find(item=>String(item.id)===String(id));
+    if(!field)throw new Error('Field no longer exists.');
+    const updated={...field,config:{...(field.config??{}),...config}};
+    localStorage.setItem(key(journalId),JSON.stringify(fields.map(item=>item.id===field.id?updated:item)));return normalizeField(updated);
+  }
+  const {data}=await api.patch(`/journals/${journalId}/custom-fields/${id}/`,{config});return normalizeField(data);
+}
