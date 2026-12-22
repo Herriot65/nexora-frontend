@@ -5,9 +5,9 @@ import { useTimeframeFavorites } from '@/hooks/useTimeframeFavorites';
 import { useLanguage } from '@/i18n/useLanguage';
 import { useSetupOptions } from '@/hooks/useSetupOptions';
 
-export default function TimeframeField({ id, label, value, onValueChange, onBlur, ref }) {
+export default function TimeframeField({ id, label, value, onValueChange, onBlur, ref, journalId }) {
   useLanguage();
-  const { options, add, update, remove } = useSetupOptions("timeframes");
+  const { options, add, update, remove } = useSetupOptions("timeframes", journalId);
   const timeframes = useMemo(() => options.map(option => option.value), [options]);
   const { favorites, toggleFavorite } = useTimeframeFavorites(id, timeframes);
   function select(next) {

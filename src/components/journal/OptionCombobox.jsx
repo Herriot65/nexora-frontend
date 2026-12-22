@@ -83,13 +83,13 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
     try { await action(); } catch (err) { setError(err?.response?.data?.detail || err?.message || t('Unable to save option. Please try again.')); }
     finally { setBusy(false); }
   }
-  function create() { if (canCreate) return run(async () => { const created=await onCreate(trimmed);if(created===false)return; select(trimmed,true);if(!multiple)setQuery(trimmed); }); }
+  function create() { if (canCreate) return run(async () => { const created=await onCreate(trimmed);if(created===false)return; const value=typeof created==='string'?created:trimmed; select(value,true);if(!multiple)setQuery(trimmed); }); }
   function edit(item) {setEditing(item);setDraft(item.label);setDescriptionDraft(metadata[String(item.value)]?.description??'');setDescriptionOpen(false);setError('');}
   function save() {
     if(!editing || !validDraft)return;
     return run(async()=>{
       let next=editing.value;
-      if(onUpdate && draft.trim()!==editing.label){await onUpdate(editing.value,draft.trim());next=draft.trim();renameOption(String(editing.value),String(next));if(selected.includes(editing.value))onChange(multiple?selected.map(item=>item===editing.value?next:item):next);}
+      if(onUpdate && draft.trim()!==editing.label){const kept=await onUpdate(editing.value,draft.trim());next=typeof kept==='string'?kept:draft.trim();if(next!==editing.value){renameOption(String(editing.value),String(next));if(selected.includes(editing.value))onChange(multiple?selected.map(item=>item===editing.value?next:item):next);}}
       setOption(String(next),{description:descriptionDraft.trim(),...(!onUpdate?{label:draft.trim()}:{label:null})});
       setEditing(null);setQuery('');
     });

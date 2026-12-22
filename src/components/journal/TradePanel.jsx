@@ -299,8 +299,8 @@ export default function TradePanel({
   }
   const isEdit = mode === "edit";
   const [manageOptions, setManageOptions] = useState(null);
-  const { options: trendOptions, add: addTrend, update: updateTrend, remove: removeTrend } = useSetupOptions("trends");
-  const { options: sessionOptions, add: addSession, update: updateSession, remove: removeSession } = useSetupOptions("sessions");
+  const { options: trendOptions, add: addTrend, update: updateTrend, remove: removeTrend } = useSetupOptions("trends", journalId);
+  const { options: sessionOptions, add: addSession, update: updateSession, remove: removeSession } = useSetupOptions("sessions", journalId);
   const auth = useAuth();
   const timezone = auth?.user?.timezone || getUserTimezone();
   const journalContext = useJournal();
@@ -975,7 +975,7 @@ export default function TradePanel({
                         name="reference_timeframe"
                         control={control}
                         render={({ field }) => (
-                          <TimeframeField
+                          <TimeframeField journalId={journalId}
                             id="trade-reference_timeframe"
                             label={entryFields.label("reference_timeframe", t("Reference TF"))}
                             value={field.value}
@@ -1033,7 +1033,7 @@ export default function TradePanel({
                         name="opportunity_timeframe"
                         control={control}
                         render={({ field }) => (
-                          <TimeframeField
+                          <TimeframeField journalId={journalId}
                             id="trade-opportunity_timeframe"
                             label={entryFields.label("opportunity_timeframe", t("Opportunity TF"))}
                             value={field.value}
@@ -1050,7 +1050,7 @@ export default function TradePanel({
                         name="entry_timeframe"
                         control={control}
                         render={({ field }) => (
-                          <TimeframeField
+                          <TimeframeField journalId={journalId}
                             id="trade-entry_timeframe"
                             label={entryFields.label("entry_timeframe", t("Entry TF"))}
                             value={field.value}
@@ -1270,7 +1270,7 @@ export default function TradePanel({
             </div>
           </SheetFooter>
           {/* Keep portaled options in the sheet's React tree so touch dismissal stays local. */}
-          {manageOptions && <SetupOptionManager key={manageOptions} kind={manageOptions} onClose={() => setManageOptions(null)} />}
+          {manageOptions && <SetupOptionManager key={manageOptions} kind={manageOptions} journalId={journalId} onClose={() => setManageOptions(null)} />}
         </SheetContent>
       </Sheet>
 

@@ -350,6 +350,7 @@ export default {
 
   "Manage {field}": "Gérer : {field}",
   "Timeframes": "Unités de temps",
+  "These choices belong to this journal. Removing a choice keeps it on the trades that use it.": "Ces choix appartiennent à ce journal. Supprimer un choix le conserve sur les trades qui l’utilisent.",
   "Customize choices in this browser. Removing a choice does not change saved trades.": "Personnalisez les choix dans ce navigateur. Supprimer un choix ne modifie pas les trades enregistrés.",
   "New option": "Nouvelle option",
   "No options. Add one below.": "Aucune option. Ajoutez-en une ci-dessous.",
