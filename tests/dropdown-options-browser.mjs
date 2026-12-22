@@ -19,7 +19,7 @@ try {
  for(const label of ['Reference TF','Opportunity TF','Entry TF','Trend','Session']) {
    popup=await open(label);const search=popup.getByRole('combobox',{name:'Search '+label,exact:true});
    const next=label.includes('TF')?'M45':label==='Trend'?'Neutral':'After hours';
-   await search.fill(next);const create=popup.getByRole('button',{name:/^Create /});if(await create.count()){await create.tap();await popup.getByRole('button',{name:'Actions for '+next,exact:true}).waitFor();assert.equal(await popup.isVisible(),true);await page.keyboard.press('Escape');}else{await page.keyboard.press('Enter');await popup.waitFor({state:'hidden'});}
+   await search.fill(next);const create=popup.getByRole('button',{name:/^Create /});if(await create.count()){await create.tap();await popup.waitFor({state:'hidden'});assert.match(await page.getByRole('combobox',{name:label,exact:true}).innerText(),new RegExp(next,'i'),'A created choice is selected and the picker closes');}else{await page.keyboard.press('Enter');await popup.waitFor({state:'hidden'});}
  }
  popup=await open('Trend');await popup.getByRole('button',{name:'Actions for Neutral',exact:true}).tap();await popup.getByRole('textbox',{name:'Option name'}).fill('Sideways');await page.keyboard.press('Enter');
  await popup.getByRole('option',{name:'Sideways',exact:true}).waitFor();await page.keyboard.press('Escape');assert.match(await page.getByRole('combobox',{name:'Trend',exact:true}).innerText(),/Sideways/);

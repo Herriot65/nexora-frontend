@@ -83,7 +83,9 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
     try { await action(); } catch (err) { setError(err?.response?.data?.detail || err?.message || t('Unable to save option. Please try again.')); }
     finally { setBusy(false); }
   }
-  function create() { if (canCreate) return run(async () => { const created=await onCreate(trimmed);if(created===false)return; const value=typeof created==='string'?created:trimmed; select(value,true);if(!multiple)setQuery(trimmed); }); }
+  function create() { if (canCreate) return run(async () => { const created=await onCreate(trimmed);if(created===false)return; const value=typeof created==='string'?created:trimmed;
+    // A new choice is picked like any other: the search clears, and a single-choice picker closes on it.
+    select(value); }); }
   function edit(item) {setEditing(item);setDraft(item.label);setDescriptionDraft(metadata[String(item.value)]?.description??'');setDescriptionOpen(false);setError('');}
   function save() {
     if(!editing || !validDraft)return;
