@@ -5,7 +5,7 @@ import TradeCustomFields from './TradeCustomFields';
 import TradeNotesEditor from './TradeNotesEditor';
 import EntryFieldPreferences from './EntryFieldPreferences';
 import { useOptionAppearance } from '@/hooks/useOptionAppearance';
-import { findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
+import { WIDE_FIELD_TYPES, findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
 
 // Flatten the old form groups into stable, independently reorderable React slots.
 export default function TradeFieldList({children,propertyType,active,customFields,values,onCustomValue,onCustomize,onPendingChange,beforeNotes}){
@@ -45,7 +45,7 @@ export default function TradeFieldList({children,propertyType,active,customField
   if(node.type===propertyType){const id=node.props.action?.props?.id??node.props.id;
    fields.push({id:String(id),label:String(node.props.label).replace(/\s*\*$/,''),node,wide:node.props.span2||node.props.fullWidth});return;}
   if(node.type===TradeCustomFields){
-   for(const field of node.props.fields.filter(field=>!node.props.section||field.section===node.props.section))fields.push({id:`custom-${field.id}`,label:field.label,node:<TradeCustomFields {...node.props} section={undefined} fields={[field]} showAdd={false}/>});return;
+   for(const field of node.props.fields.filter(field=>!node.props.section||field.section===node.props.section))fields.push({id:`custom-${field.id}`,label:field.label,node:<TradeCustomFields {...node.props} section={undefined} fields={[field]} showAdd={false}/>,wide:WIDE_FIELD_TYPES.has(field.field_type)});return;
   }
   if(node.type===EntryFieldPreferences){restore.push(node);return;}
   if(node.type==='section'&&Children.toArray(node.props.children).some(child=>isValidElement(child)&&child.type===TradeNotesEditor)){

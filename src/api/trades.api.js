@@ -52,6 +52,11 @@ export const uploadScreenshot = async (journalId, tradeId, file, section = null,
   return data;
 };
 
+export const fetchScreenshots = async (journalId, tradeId) => {
+  const { data } = await api.get(`/journals/${journalId}/trades/${tradeId}/screenshots/`);
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
 export const deleteScreenshot = async (journalId, tradeId, screenshotId) => {
   await api.delete(`/journals/${journalId}/trades/${tradeId}/screenshots/${screenshotId}/`);
 };

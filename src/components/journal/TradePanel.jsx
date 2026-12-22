@@ -1,6 +1,7 @@
 import { useTradeDraft } from "@/hooks/useTradeDraft";
 import { restoreDraftImages } from "@/lib/tradeDraftStore";
 import { prepareImage } from "@/lib/prepareImage";
+import { CustomFieldContext } from "./customFieldContext";
 import { mapConcurrent } from "@/lib/mapConcurrent";
 import EntrySectionHeader from "./EntrySectionHeader";
 import EntryFieldActions from "./EntryFieldActions";
@@ -9,7 +10,7 @@ import { imageSectionOwners, restoreImageLayout, serializeImageLayout, serialize
 import { useEntryFieldPreferences } from "@/hooks/useEntryFieldPreferences";
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
-import { cloneElement, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cloneElement, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./trade-panel.css";
 import TradeQualityInput from "./TradeQualityInput";
 import TradePnlInput from "./TradePnlInput";
@@ -150,6 +151,8 @@ function buildSections(screenshots = [], document = {}) {
   const restored = sections.map(s => ({...s, text: documentText(s.content) || s.text || "", images: []}));
   const owners = imageSectionOwners(sections);
   for (const sc of screenshots) {
+    // Pictures of an Images custom field belong to that field, not to a notes section.
+    if (String(sc.section ?? "").startsWith("field:")) continue;
     const owner = sections.find(section => section.id === owners.get(String(sc.id)));
     const title = owner?.title ?? sc.section ?? DEFAULT_SECTIONS[0].title;
     let section = owner ? restored.find(item => item.id === owner.id) : restored.find(item => item.title === title);
@@ -326,6 +329,7 @@ export default function TradePanel({
   const notesLatest=useRef(notesSections),generalLatest=useRef(generalDocument);
   useLayoutEffect(()=>{notesLatest.current=notesSections;generalLatest.current=generalDocument;});
   const savedDraftId = useRef(null);
+  const customFieldContext = useMemo(() => ({ journalId, getTradeId: () => savedDraftId.current ?? trade?.id ?? null }), [journalId, trade?.id]);
   const [removedImageIds,setRemovedImageIds]=useState([]);
   const notesDirty = useRef(false);
   const [draftContentChanged,setDraftContentChanged]=useState(false);
@@ -730,6 +734,7 @@ export default function TradePanel({
           {draft.cloudStatus==='conflict'&&<div className="flex shrink-0 flex-wrap gap-2 border-b border-border px-6 py-2 text-xs text-muted-foreground"><span className="sr-only">{t('Draft changed on another device')}</span><button type="button" disabled={isSubmitting} onClick={draft.loadCloud} className="min-h-9 rounded border border-border px-2">{t('Load cloud draft')}</button><button type="button" disabled={isSubmitting} onClick={draft.keepLocal} className="min-h-9 rounded border border-border px-2">{t('Keep this draft')}</button></div>}
           {configurationNotification}
           <SheetBody className={`trade-panel-body${flatEntry ? " trade-panel-flat" : ""}`}>
+            <CustomFieldContext.Provider value={customFieldContext}>
             <form id="trade-form" onSubmit={event => {event.preventDefault();if(!exitReasonSaving&&!propertySaving)requestExit(() => handleSubmit(submit,invalidSubmit)(),true);}} noValidate>
               <fieldset disabled={isSubmitting || draft.status==="loading"} className="min-w-0">
               {errors.root && (
@@ -1250,6 +1255,7 @@ export default function TradePanel({
               </TradeFieldList>
                           </fieldset>
             </form>
+            </CustomFieldContext.Provider>
           </SheetBody>
 
           <SheetFooter>

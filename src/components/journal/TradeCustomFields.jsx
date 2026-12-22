@@ -10,7 +10,7 @@ import TradeFieldDragHandle from "./TradeFieldDragHandle";
 import PropertyComment from "./PropertyComment";
 import SelectField from "@/components/ui/select-field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, NUMBER_FORMATS, RATING_STYLES, OPTION_FIELD_TYPES, customFieldOptions, fieldConfig } from "@/lib/tradeCustomFields";
+import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, NUMBER_FORMATS, RATING_STYLES, OPTION_FIELD_TYPES, WIDE_FIELD_TYPES, customFieldOptions, fieldConfig } from "@/lib/tradeCustomFields";
 import CustomFieldInput from "./CustomFieldInput";
 
 // Type settings shown when a field is added: a number's format and decimals, a rating's style, a date's time.
@@ -89,7 +89,7 @@ export default function TradeCustomFields({section,fields,control,errors,onCreat
   const label=TRADE_SECTIONS.find(item=>item.value===section)?.label;
   return <div className="trade-custom-fields mt-4 space-y-3">
     {definitions.length>0&&<div className="trade-custom-fields-grid grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
-      {definitions.map(definition=><div key={definition.id} className="trade-property min-w-0 space-y-1.5">
+      {definitions.map(definition=><div key={definition.id} className={`trade-property min-w-0 space-y-1.5${WIDE_FIELD_TYPES.has(definition.field_type)?" col-span-full":""}`}>
         <div className="trade-property-heading flex items-center justify-between gap-2"><TradeFieldDragHandle/>
           <label htmlFor={`custom-${definition.id}`} className="sr-only">{definition.label}</label>
           <EntryFieldActions id={`custom-${definition.id}`} label={definition.label} triggerLabel={definition.label} active={active} disabled={disabled||removing!==null} maxNameLength={80}

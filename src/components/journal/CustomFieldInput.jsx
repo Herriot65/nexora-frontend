@@ -1,4 +1,6 @@
-import { Star } from "lucide-react";
+import { ExternalLink, Star } from "lucide-react";
+import RichNotesEditor from "@/components/notes/RichNotesInput";
+import CustomImagesField from "./CustomImagesField";
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { Input } from "@/components/ui/input";
@@ -62,6 +64,18 @@ export default function CustomFieldInput({ definition, field, props, onUpdateOpt
         {suffix && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500">{suffix}</span>}
       </div>;
     }
+    case "url": {
+      const safe = typeof field.value === "string" && /^https?:\/\//i.test(field.value);
+      return <div className="relative"><Input {...props} type="url" inputMode="url" placeholder="https://" maxLength={2000} value={field.value ?? ""}
+        onChange={event => field.onChange(event.target.value.trim() === "" ? null : event.target.value.trim())} className={`${input} ${safe ? "pr-10" : ""}`} />
+        {safe && <a href={field.value} target="_blank" rel="noopener noreferrer" aria-label={`${t("Open link")}: ${definition.label}`} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-400 hover:text-zinc-100"><ExternalLink className="size-4" /></a>}
+      </div>;
+    }
+    case "longtext":
+      return <RichNotesEditor label={definition.label} value={field.value && typeof field.value === "object" ? field.value : { type: "doc", content: [{ type: "paragraph" }] }}
+        onChange={doc => field.onChange(doc)} stickyToolbar={false} />;
+    case "files":
+      return <CustomImagesField definition={definition} label={definition.label} value={field.value} onChange={field.onChange} />;
     default:
       return <Input {...props} placeholder="EMPTY" maxLength={2000} value={field.value ?? ""} onChange={event => field.onChange(event.target.value)} className={input} />;
   }

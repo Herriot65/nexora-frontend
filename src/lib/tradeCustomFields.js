@@ -7,7 +7,11 @@ export const CUSTOM_FIELD_TYPES = [
   {value:"text",label:"Text"}, {value:"number",label:"Number"},
   {value:"select",label:"Dropdown"}, {value:"multiselect",label:"Multi-select"},
   {value:"date",label:"Date"}, {value:"rating",label:"Rating"}, {value:"boolean",label:"Checkbox"},
+  {value:"url",label:"Link"}, {value:"longtext",label:"Long text"}, {value:"files",label:"Images"},
 ];
+// Types that take the full width of the form, like the notes.
+export const WIDE_FIELD_TYPES = new Set(["longtext","files"]);
+const docText = node => !node ? "" : node.text ?? (node.content ?? []).map(docText).join(node.type === "paragraph" ? "" : " ");
 export const OPTION_FIELD_TYPES = new Set(["select","multiselect"]);
 export const NUMBER_FORMATS = [
   {value:"plain",label:"Number"}, {value:"percent",label:"Percent (%)"}, {value:"currency",label:"Money ($)"}, {value:"r",label:"R multiple"},
@@ -26,6 +30,9 @@ export function formatCustomValue(field, value, {currency = "$"} = {}) {
     case "multiselect": return (Array.isArray(value) ? value : [value]).map(item => optionLabel(field, item)).join(", ");
     case "select": return optionLabel(field, value);
     case "boolean": return value ? "Yes" : "No";
+    case "url": return String(value);
+    case "longtext": return docText(value).trim().replace(/\s+/g, " ");
+    case "files": return `${value.length} ${value.length === 1 ? "image" : "images"}`;
     case "rating": return config.style === "stars" ? "★".repeat(Number(value)) : `${value} / 10`;
     case "number": {
       const number = Number(value);
