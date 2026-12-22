@@ -299,8 +299,8 @@ export default function TradePanel({
   }
   const isEdit = mode === "edit";
   const [manageOptions, setManageOptions] = useState(null);
-  const { options: trendOptions, add: addTrend, update: updateTrend, remove: removeTrend } = useSetupOptions("trends", journalId);
-  const { options: sessionOptions, add: addSession, update: updateSession, remove: removeSession } = useSetupOptions("sessions", journalId);
+  const { options: trendOptions, archived: archivedTrends, add: addTrend, update: updateTrend, remove: removeTrend, restore: restoreTrend } = useSetupOptions("trends", journalId);
+  const { options: sessionOptions, archived: archivedSessions, add: addSession, update: updateSession, remove: removeSession, restore: restoreSession } = useSetupOptions("sessions", journalId);
   const auth = useAuth();
   const timezone = auth?.user?.timezone || getUserTimezone();
   const journalContext = useJournal();
@@ -1075,7 +1075,7 @@ export default function TradePanel({
                             onBlur={field.onBlur}
                             ref={field.ref}
                             options={trendOptions}
-                            onCreate={label => addTrend({value:label,label})} onUpdate={updateTrend} onDelete={removeTrend} maxLength={20}
+                            onCreate={label => addTrend({value:label,label})} onUpdate={updateTrend} onDelete={removeTrend} maxLength={20} archived={archivedTrends} onRestore={restoreTrend}
                             placeholder={t("Select trend")}
                           />
                         )}
@@ -1095,7 +1095,7 @@ export default function TradePanel({
                             onBlur={field.onBlur}
                             ref={field.ref}
                             options={sessionOptions}
-                            onCreate={label => addSession({value:label,label})} onUpdate={updateSession} onDelete={removeSession} maxLength={50}
+                            onCreate={label => addSession({value:label,label})} onUpdate={updateSession} onDelete={removeSession} maxLength={50} archived={archivedSessions} onRestore={restoreSession}
                             placeholder={t("Select session")}
                           />
                         )}

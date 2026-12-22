@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { translate as t } from '@/i18n/language';
 import { useLanguage } from '@/i18n/useLanguage';
 import OptionCombobox from './OptionCombobox';
-import { ROLE_FIELDS, findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
+import { ROLE_FIELDS, archivedChoices, findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
 
 const DEFAULT_OPTIONS = ['TP', 'SL', 'Manual Exit'];
 
@@ -55,7 +55,8 @@ export default function TradeExitReason({journalId, customFields, values, onChan
         const field=await changeOptions(current=>current.filter(option=>option!==value));
         if(shown===value)onChange(String(field.id),'');
       })}
-      onReorder={next=>transact(()=>changeOptions(()=>next))}/>
+      onReorder={next=>transact(()=>changeOptions(()=>next))}
+      archived={archivedChoices(definition)} onRestore={label=>transact(()=>changeOptions(current=>[...current,label]))}/>
     {error && <p role="alert" className="mt-1 text-xs text-red-400">{t(error)}</p>}
   </>;
 }

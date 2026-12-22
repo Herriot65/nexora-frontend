@@ -82,7 +82,7 @@ export default function TradeFieldList({children,propertyType,active,customField
   setComment:description=>setOption(field.id,{description}),setLocalLabel:label=>setOption(field.id,{label}),
   setHidden:hidden=>setOption(field.id,{hidden}),duplicate:()=>duplicate(field),customize:onCustomize,
   getOptions:()=>optionRegistry.current.get(field.id)?.config,
-  registerOptions:config=>{const signature=JSON.stringify({options:config.options,label:config.label,id:config.id,preferenceKey:config.preferenceKey,value:config.value,favorites:config.favorites});const old=optionRegistry.current.get(field.id);optionRegistry.current.set(field.id,{signature,config});if(old?.signature!==signature)setOptionVersion(value=>value+1);},
+  registerOptions:config=>{const signature=JSON.stringify({options:config.options,label:config.label,id:config.id,preferenceKey:config.preferenceKey,value:config.value,favorites:config.favorites,archived:config.archived});const old=optionRegistry.current.get(field.id);optionRegistry.current.set(field.id,{signature,config});if(old?.signature!==signature)setOptionVersion(value=>value+1);},
   suppressClick:()=>Date.now()<suppressUntil.current,
   handlers:handlers(field),
  };}

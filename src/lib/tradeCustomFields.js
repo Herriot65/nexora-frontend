@@ -88,3 +88,8 @@ export function optionPayload(field, labels) {
     return label;
   });
 }
+
+// Removed choices that trades still use, for the Archived list in the field settings.
+export function archivedChoices(field) {
+  return itemsOf(field).filter(item => item.archived).map(item => ({value: item.label, label: item.label}));
+}

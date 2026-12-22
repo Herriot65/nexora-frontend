@@ -2,7 +2,7 @@ import {useLayoutEffect, useRef, useState} from 'react';
 import OptionCombobox from './OptionCombobox';
 import {Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {Button} from '@/components/ui/button';
-import {ROLE_FIELDS, findRoleField, optionId, optionLabel, sideRole} from '@/lib/tradeCustomFields';
+import {ROLE_FIELDS, archivedChoices, findRoleField, optionId, optionLabel, sideRole} from '@/lib/tradeCustomFields';
 
 const DIRECTIONS=['BUY','SELL'];
 // Journal dropdown definitions retain each label's direction; trade values store the label's choice ID.
@@ -35,8 +35,12 @@ export default function TradeSideField({label,side,journalId,customFields,values
   if(optionsFor(direction).length===1)return false;
   await transact(async()=>{const field=await changeOptions(direction,current=>current.filter(item=>item!==value));if(selected===value)onCustomChange(String(field.id),optionId(field,field.options[0]));});
  }
+ const archived=DIRECTIONS.flatMap(direction=>archivedChoices(definitions[direction]));
+ async function restore(value){const direction=DIRECTIONS.find(direction=>archivedChoices(definitionsRef.current[direction]).some(item=>item.value===value));if(!direction)return;
+  await transact(()=>changeOptions(direction,current=>[...current,value]));
+ }
  return <>
-  <OptionCombobox id="trade-side" label={label} value={selected} options={options} onChange={select} onCreate={create} onUpdate={update} onDelete={remove} uppercase maxLength={60} allowClear={false} placeholder="Empty" disabled={customFields.loading||!!customFields.error}/>
+  <OptionCombobox id="trade-side" label={label} value={selected} options={options} onChange={select} onCreate={create} onUpdate={update} onDelete={remove} uppercase maxLength={60} allowClear={false} placeholder="Empty" disabled={customFields.loading||!!customFields.error} archived={archived} onRestore={restore}/>
   {error&&<p role="alert" className="text-xs text-red-400">{error}</p>}
   <Dialog open={creation!==null} onOpenChange={open=>{if(!open)finish(null);}}><DialogContent data-option-child-dialog className="z-[120] sm:max-w-xs" overlayClassName="z-[110]" onOpenAutoFocus={event=>event.preventDefault()} onCloseAutoFocus={event=>{event.preventDefault();document.querySelector('[data-option-panel]')?.focus({preventScroll:true});}}>
    <DialogHeader><DialogTitle>Create {creation}</DialogTitle><DialogDescription>Which direction does this label represent?</DialogDescription></DialogHeader>

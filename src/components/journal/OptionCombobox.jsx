@@ -12,7 +12,7 @@ import { useLanguage } from '@/i18n/useLanguage';
 
 export default function OptionCombobox({ value, onChange, options = [], onCreate, onUpdate, onDelete,
   label = 'Options', placeholder = 'Select or type…', multiple = false, uppercase = false,
-  favorites, onToggleFavorite, maxLength = 100, id, onBlur, ref, buttonRole = 'combobox', translateOptions = false, allowClear = true, onReorder, disabled = false, propertyEditor = false, preferenceKey }) {
+  favorites, onToggleFavorite, maxLength = 100, id, onBlur, ref, buttonRole = 'combobox', translateOptions = false, allowClear = true, onReorder, disabled = false, propertyEditor = false, preferenceKey, archived, onRestore }) {
   useLanguage();
   const property=useContext(FieldReorderContext);
   const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 639px)').matches);
@@ -56,8 +56,8 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
   }, [open,busy,onBlur]);
   useEffect(()=>{
     if(propertyEditor || !property?.registerOptions)return;
-    property.registerOptions({id,preferenceKey,label,value,onChange,options,onCreate,onUpdate,onDelete,onReorder,multiple,uppercase,favorites,onToggleFavorite,maxLength,translateOptions,allowClear});
-  },[propertyEditor,property,id,preferenceKey,label,value,onChange,options,onCreate,onUpdate,onDelete,onReorder,multiple,uppercase,favorites,onToggleFavorite,maxLength,translateOptions,allowClear]);
+    property.registerOptions({id,preferenceKey,label,value,onChange,options,onCreate,onUpdate,onDelete,onReorder,multiple,uppercase,favorites,onToggleFavorite,maxLength,translateOptions,allowClear,archived,onRestore});
+  },[propertyEditor,property,id,preferenceKey,label,value,onChange,options,onCreate,onUpdate,onDelete,onReorder,multiple,uppercase,favorites,onToggleFavorite,maxLength,translateOptions,allowClear,archived,onRestore]);
   const allItems = options.map(option => {const item=typeof option==='string'?{value:option,label:option}:option;const alias=metadata[String(item.value)]?.label;return typeof alias==='string'&&alias.trim()?{...item,label:alias}:item;});
   const items = allItems.filter(item=>showHidden||!metadata[String(item.value)]?.hidden).sort((a,b) => {
     const ai=order.indexOf(String(a.value)), bi=order.indexOf(String(b.value));

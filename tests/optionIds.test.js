@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeField, optionId, optionLabel, optionPayload } from '../src/lib/tradeCustomFields.js';
+import { archivedChoices, normalizeField, optionId, optionLabel, optionPayload } from '../src/lib/tradeCustomFields.js';
 
 const field = normalizeField({ id: 7, field_type: 'select', options: [
   { id: 'o_tp0001', label: 'TP', archived: false },
@@ -36,4 +36,12 @@ test('older string options still work, with the text as their ID', () => {
   assert.equal(optionLabel(legacy, 'Long'), 'Long');
   assert.deepEqual(optionPayload(legacy, ['Long', 'Sell short']), ['Long', 'Sell short']);
   assert.equal(normalizeField({ id: 9, field_type: 'text' }).optionItems, undefined);
+});
+
+test('archived choices are listed for the settings, and restoring one keeps its ID', () => {
+  assert.deepEqual(archivedChoices(field), [{ value: 'Trailing', label: 'Trailing' }]);
+  assert.deepEqual(archivedChoices(normalizeField({ id: 3, field_type: 'select', options: ['A'] })), []);
+  assert.deepEqual(archivedChoices(null), []);
+  // Restoring sends the label back; the server matches it to the archived choice by name.
+  assert.deepEqual(optionPayload(field, ['TP', 'SL', 'Trailing']), [{ id: 'o_tp0001', label: 'TP' }, { id: 'o_sl0002', label: 'SL' }, 'Trailing']);
 });

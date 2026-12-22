@@ -112,6 +112,7 @@ export function useSetupOptions(kind, journalId) {
   }, [ready, rows, raw, kind]);
   // Every choice, archived ones too, so an old trade still shows its name.
   const allOptions = useMemo(() => ready ? rows.map(row => ({value:row.value, label:row.label, archived:row.is_archived})) : options, [ready, rows, options]);
+  const archived = useMemo(() => allOptions.filter(option => option.archived).map(({value, label}) => ({value, label})), [allOptions]);
 
   const changeLocal = useCallback(transform => {
     const next = JSON.stringify(transform(decode(readLocal(localKey), kind)));
@@ -125,7 +126,7 @@ export function useSetupOptions(kind, journalId) {
   }
   const find = value => rows.find(row => row.value === value);
 
-  if (!ready) return { options, allOptions, shared:false, add: value => changeLocal(current => {
+  if (!ready) return { options, allOptions, archived, shared:false, add: value => changeLocal(current => {
     checkLabel(kind, value.label);
     if (current.some(item => [item.value,item.label].some(label => label.toLowerCase() === value.label.toLowerCase()))) throw new Error('This option already exists.');
     if (current.length >= 100) throw new Error('Use up to 100 options.');
@@ -137,7 +138,8 @@ export function useSetupOptions(kind, journalId) {
   }), remove: value => changeLocal(current => current.filter(item => item.value !== value)), reset: () => changeLocal(() => config.defaults) };
 
   return {
-    options, allOptions, shared:true,
+    options, allOptions, archived, shared:true,
+    restore: async value => { const row = find(value); if (row) await call(() => api.patch(`/journals/${journalId}/options/${row.id}/`, {is_archived:false})); },
     // Returns the stored value, which differs from the name when an old choice is restored.
     add: async value => { checkLabel(kind, value.label); const row = await call(() => api.post(`/journals/${journalId}/options/`, {kind:config.kind, value:value.value || value.label, label:value.label})); return row.value; },
     // A rename keeps the stored value, so the picker keeps the trade's value as it is.

@@ -11,7 +11,7 @@ import PropertyComment from "./PropertyComment";
 import OptionCombobox from "./OptionCombobox";
 import SelectField from "@/components/ui/select-field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, customFieldOptions, optionId, optionLabel } from "@/lib/tradeCustomFields";
+import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, archivedChoices, customFieldOptions, optionId, optionLabel } from "@/lib/tradeCustomFields";
 
 function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
   useLanguage();
@@ -82,7 +82,8 @@ export default function TradeCustomFields({section,fields,control,errors,onCreat
           if(definition.field_type==="select") return <OptionCombobox {...props} label={definition.label} value={optionLabel(definition,field.value)} onChange={label=>field.onChange(optionId(definition,label))} options={definition.options}
             onCreate={onUpdateOptions ? next=>onUpdateOptions(definition.id,[...definition.options,next]) : undefined}
             onUpdate={onUpdateOptions ? (old,next)=>onUpdateOptions(definition.id,definition.options.map(option=>option===old?next:option)) : undefined}
-            onDelete={onUpdateOptions ? next=>onUpdateOptions(definition.id,definition.options.filter(option=>option!==next)) : undefined} placeholder={t("Select an option")}/>;
+            onDelete={onUpdateOptions ? next=>onUpdateOptions(definition.id,definition.options.filter(option=>option!==next)) : undefined} placeholder={t("Select an option")}
+            archived={archivedChoices(definition)} onRestore={onUpdateOptions ? label=>onUpdateOptions(definition.id,[...definition.options,label]) : undefined}/>;
           if(definition.field_type==="boolean") return <OptionCombobox {...props} label={definition.label} value={field.value===""||field.value==null?"":String(field.value)} onChange={value=>field.onChange(value===""?null:value==="true")} translateOptions options={[{value:"true",label:"Yes"},{value:"false",label:"No"}]} placeholder={t("Select yes or no")}/>;
           return <Input {...props} placeholder="EMPTY" type={definition.field_type==="number"?"number":"text"} step={definition.field_type==="number"?"any":undefined} maxLength={definition.field_type==="text"?2000:undefined} value={field.value??""} onChange={event=>field.onChange(definition.field_type==="number"?(event.target.value===""?null:Number(event.target.value)):event.target.value)} className="h-10 border-zinc-800 bg-zinc-900/60 text-sm focus-visible:ring-zinc-400/40"/>;
         }}/></div>
