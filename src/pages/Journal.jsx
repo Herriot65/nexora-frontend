@@ -15,11 +15,14 @@ const CombinedAnalytics = lazy(() => import("@/components/global/CombinedAnalyti
 const CombinedDashboard = lazy(() => import("@/components/global/CombinedDashboard"));
 import AppShell from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
+import JournalWelcome from "@/components/dashboard/JournalWelcome";
 import JournalSettingsDialog from "@/components/journal/JournalSettingsDialog";
 import { MT5ImportDialog } from "@/components/journal/MT5ImportDialog";
 
 export default function Journal({ section = "trades" }) {
-  const { journalScope } = useJournal();
+  const { journalScope, journals, loading, error } = useJournal();
+  // A new account starts with the welcome screen; archived journals still count as journals.
+  if (section !== "settings" && !loading && !error && !journals.length) return <AppShell><JournalWelcome /></AppShell>;
   if (journalScope === "all" && section === "overview") return <Suspense fallback={<p role="status">Loading…</p>}><CombinedDashboard /></Suspense>;
   if (journalScope === "all" && section === "analytics") return <Suspense fallback={<p role="status">Loading…</p>}><CombinedAnalytics /></Suspense>;
   if (journalScope === "all" && section !== "settings") return <Suspense fallback={<p role="status">Loading…</p>}><GlobalJournalView /></Suspense>;

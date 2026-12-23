@@ -44,8 +44,10 @@ try {
   assert.ok(renderMs < 1500, `Login response to dashboard took ${renderMs} ms`);
   assert.equal(initialProfileCalls,1,'Only the initial session check should fetch the profile; login establishes it from its response');
   assert.ok(!assets.some(url => /\/(TradesTab-|AnalyticsTab-|Coach-|RichNotesInput-)/.test(url)), 'Sign-in must not load the trade form, Analytics board, coach, or editor bundles');
+  await page.waitForTimeout(300);
+  assert.equal(await page.getByText('No data yet', { exact: true }).count(), 0, 'A new account must not flash an empty dashboard');
   releaseJournals();
-  await page.getByRole('heading', { name: 'No data yet', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Welcome, Fast!', exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log(`PASS: dashboard rendered ${Math.round(renderMs)} ms after login response, before journal data; no extra profile request or feature bundles.`);
 } finally {

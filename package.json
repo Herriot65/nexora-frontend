@@ -19,6 +19,7 @@
     "test:analytics-controls": "node tests/analytics-controls-browser.mjs",
     "test:currency-scroll": "node tests/currency-scroll-browser.mjs",
     "test:tab-loading": "node tests/tab-loading-browser.mjs",
+    "test:new-account": "node tests/new-account-browser.mjs",
     "test:navigation": "node tests/navigation-browser.mjs",
     "test:trade-browser": "node tests/trade-browser.mjs",
     "test:timeframe-favorites": "node tests/timeframe-favorites-browser.mjs",

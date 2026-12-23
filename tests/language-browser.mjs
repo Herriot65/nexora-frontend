@@ -38,7 +38,7 @@ try {
   await page.getByRole('alert').filter({hasText:'Saisissez une adresse e-mail valide'}).waitFor();
   signedIn=true;
   await page.goto('http://127.0.0.1:4198/dashboard');
-  await page.getByRole('heading',{name:'Tableau de bord',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Bienvenue, Alice !',exact:true}).waitFor();
   await page.getByRole('button',{name:'Menu du compte',exact:true}).click();
   await page.getByRole('menuitem',{name:'Paramètres personnels',exact:true}).click();
   await page.getByRole('heading',{name:'Paramètres personnels',exact:true}).waitFor();
@@ -53,12 +53,12 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`No overflow at ${width}px: ${JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1 && getComputedStyle(el).position!=="fixed").map(el=>({tag:el.tagName,text:el.textContent.slice(0,80),right:el.getBoundingClientRect().right})).slice(0,8)))}`);
   }
   await selectOption(page.getByRole('combobox',{name:'Choisir la langue'}),'en-US');
-  await page.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Welcome, Alice!',exact:true}).waitFor();
   // Another tab's preference changes the current UI as well.
   const other=await context.newPage();
   await other.goto('http://127.0.0.1:4198/login');
   await selectOption(other.getByRole('combobox',{name:'Select language'}),'fr-FR');
-  await page.getByRole('heading',{name:'Tableau de bord',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Bienvenue, Alice !',exact:true}).waitFor();
   // User content that happens to match a translation key must keep its spelling.
   savedJournals=[{id:1,name:'Dashboard',journalType:'trading',startingCapital:10000,starting_capital:10000,currency:'USD',breakEvenMethod:'ratio',breakEvenValue:0}];
   await page.goto('http://127.0.0.1:4198/dashboard?journal=1');

@@ -14,7 +14,7 @@ export default function CombinedDashboard() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [, setUrl] = useSearchParams();
-  const { journalTypeFilter } = useJournal();
+  const { journalTypeFilter, loading } = useJournal();
   const type = journalTypeFilter === "backtest" ? "backtest" : "trading";
   const journal = { id: `all:${type}`, name: t("All journals"), combined: true, startingCapital: 0 };
   function changeType(value) {
@@ -32,6 +32,6 @@ export default function CombinedDashboard() {
       </div>
       <SegmentedControl label={t("Journal type")} options={TYPES} value={type} onChange={changeType} />
     </div>
-    <OverviewTab key={journal.id} journal={journal} onNavigate={onNavigate} syntheticEnabled={false} />
+    <OverviewTab key={journal.id} journal={journal} jLoading={loading} onNavigate={onNavigate} syntheticEnabled={false} />
   </AppShell>;
 }
