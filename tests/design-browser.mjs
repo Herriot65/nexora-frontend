@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {preview} from 'vite';
 import { chromium } from "./support/browser.mjs";
-const origin='http://127.0.0.1:4186';
-const server=await preview({preview:{host:'127.0.0.1',port:4186,strictPort:true}});
+const origin='http://127.0.0.1:4296';
+const server=await preview({preview:{host:'127.0.0.1',port:4296,strictPort:true}});
 let browser;
 try {
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'})});
@@ -65,11 +65,12 @@ try {
  await page.screenshot({animations:'disabled',path:'artifacts/design/mobile-3d.png'});
  // Verified account routes keep the same data, form state and portal theme.
  signedIn=true;await page.setViewportSize({width:1440,height:1000});await page.goto(origin+'/dashboard');
- await page.getByRole('heading',{name:'Trading accounts',exact:true}).waitFor();await page.locator('.nx-depth-scene').waitFor();
+ await page.getByRole('heading',{name:'Dashboard',exact:true,level:1}).waitFor();await design(page,'3d');
  await page.getByRole('button',{name:'Theme',exact:true}).click();assert.equal(await page.getByRole('menuitemradio',{name:'3D',exact:true}).getAttribute('aria-checked'),'true');await page.keyboard.press('Escape');
  await page.screenshot({animations:'disabled',path:'artifacts/design/dashboard-3d.png'});
- await choose(page,'Classic');assert.equal(await page.locator('.nx-depth-scene').count(),0);assert.equal(await page.getByRole('button',{name:'Design journal',exact:true}).count(),1);
- await page.getByRole('button',{name:'New Journal',exact:true}).last().click();
+ await choose(page,'Classic');await design(page,'classic');
+ await page.locator('header').getByRole('button',{name:'Switch journal',exact:true}).click();assert.equal(await page.getByRole('menuitem',{name:'Design journal',exact:true}).count(),1);
+ await page.getByRole('menuitem',{name:'New journal',exact:true}).click();
  const dialog=page.getByRole('dialog');await dialog.waitFor();
  const input=dialog.locator('input').first();await input.fill('Keep this draft');
  await choose(second,'3D');await design(page,'3d');assert.equal(await input.inputValue(),'Keep this draft');

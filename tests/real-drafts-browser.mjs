@@ -32,7 +32,7 @@ try {
  const notes=p=>p.getByRole('textbox',{name:'General trade notes',exact:true});
  async function openNew(p,journal=ids.b,all=false){
   await p.goto(origin+`/trades?journal=${all?'all':journal}`);await p.getByRole('button',{name:'New Trade',exact:true}).click();
-  if(all){await p.getByRole('dialog',{name:'Choose destination journal',exact:true}).waitFor();await p.getByRole('button',{name:'Live EUR · Trading',exact:true}).click();}
+  if(all){await p.getByRole('dialog',{name:'Choose destination journal',exact:true}).waitFor();await p.getByRole('button',{name:/^Live EUR/}).click();}
   await notes(p).waitFor();
  }
  const cloud=journal=>manage('shell','-c',`import json;from core.models import TradeDraft;d=TradeDraft.objects.filter(journal_id=${journal},scope='new').first();print(json.dumps({'revision':d.revision,'data':d.data or None} if d else {}))`).trim().split('\n').at(-1);
@@ -50,7 +50,7 @@ try {
  await b.getByRole('textbox',{name:'Notes for Before / Market Entry',exact:true}).fill('Screenshot context on B');
  await notes(b).fill('Real draft B update');await waitCloud(ids.b,'Real draft B update');
  await notes(a).fill('Conflicting unsaved A');await a.getByRole('button',{name:'Load cloud draft',exact:true}).waitFor();await a.getByRole('button',{name:'Load cloud draft',exact:true}).click();await a.waitForFunction(()=>document.querySelector('[aria-label="General trade notes"]')?.textContent.includes('Real draft B update'));
- await a.reload();await a.getByRole('button',{name:'New Trade',exact:true}).click();await a.getByRole('button',{name:'Live EUR · Trading',exact:true}).click();await a.waitForFunction(()=>document.querySelector('[aria-label="General trade notes"]')?.textContent.includes('Real draft B update'));
+ await a.reload();await a.getByRole('button',{name:'New Trade',exact:true}).click();await a.getByRole('button',{name:/^Live EUR/}).click();await a.waitForFunction(()=>document.querySelector('[aria-label="General trade notes"]')?.textContent.includes('Real draft B update'));
  // Unrelated journal must not hydrate the EUR draft.
  const c=await device();await openNew(c,ids.a);assert.equal((await notes(c).innerText()).trim(),'');
  // A foreign account cannot fetch another user's draft or its private image.
@@ -69,6 +69,9 @@ try {
  await a.locator('[data-slot="sheet-content"]').screenshot({path:'artifacts/checkpoint-5/drafts/recovered-notes-mobile.png'});
  // Remove the attachment explicitly before submission: external object storage is not configured in this test.
  await a.getByRole('button',{name:'Remove draft-proof.png',exact:true}).click();await a.locator('[data-trade-image]').waitFor({state:'hidden'});
+ // Side has no default, so a missing one is named and blocks saving.
+ await a.getByRole('button',{name:'Save Trade',exact:true}).click();await a.getByText('Check the highlighted fields before saving. Side',{exact:true}).waitFor();
+ await a.getByRole('combobox',{name:'Side',exact:true}).click();await a.getByRole('option',{name:'BUY',exact:true}).click();
  const created=a.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname===`/api/journals/${ids.b}/trades/`);
  await a.getByRole('button',{name:'Save Trade',exact:true}).click();const response=await created;assert.equal(response.status(),201);const trade=await response.json();assert.ok(trade.id);await a.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});
  for(let i=0;i<50&&JSON.parse(cloud(ids.b)).data;i++)await new Promise(r=>setTimeout(r,200));assert.equal(JSON.parse(cloud(ids.b)).data,null);
@@ -76,7 +79,8 @@ try {
  // Reuse a browser profile under a different account; local recovery must stay namespaced.
  await notes(c).fill('Private local recovery for original user');await waitCloud(ids.a,'Private local recovery for original user');
  await c.getByRole('button',{name:'Cancel',exact:true}).click();await c.getByRole('dialog',{name:'Save this draft?',exact:true}).getByRole('button',{name:'Save draft',exact:true}).click();await c.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});
- await c.getByRole('button',{name:'Account menu',exact:true}).click();await c.getByRole('menuitem',{name:'Sign out',exact:true}).click();
+ // On phones the account menu sits in the navigation drawer.
+ await c.getByRole('button',{name:'Open navigation',exact:true}).click();await c.getByRole('button',{name:'Account menu',exact:true}).click();await c.getByRole('menuitem',{name:'Sign out',exact:true}).click();
  await c.goto(origin+'/login');await c.getByLabel('Email',{exact:true}).fill('global-other@example.test');await c.getByLabel('Password',{exact:true}).fill('Synthetic-global-123!');await c.getByRole('button',{name:'Sign in',exact:true}).click();await c.getByRole('heading',{name:'Dashboard',exact:true,level:1}).waitFor();
  const privateId=Number(manage('shell','-c',"from core.models import Journal;print(Journal.objects.get(name='Private other journal').pk)").trim().split('\n').at(-1));
  await openNew(c,privateId);assert.equal((await notes(c).innerText()).trim(),'');assert.ok(!(await c.locator('body').innerText()).includes('Private local recovery for original user'));

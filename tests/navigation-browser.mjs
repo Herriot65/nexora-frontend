@@ -85,14 +85,14 @@ try{
   await page.evaluate(async y=>{scrollTo(0,y);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));},scrollPosition);
   assert.equal(await main.locator('[data-testid="analytics-kpis"]:visible').count(),1);
  }
- await main.getByRole('button',{name:'Breakdown',exact:true}).click();await page.waitForURL(/tab=breakdown/);await main.getByRole('heading',{name:'Breakdown',exact:true}).waitFor();
- assert.match(page.url(),/tab=breakdown/);
+ await main.getByRole('button',{name:'Breakdown',exact:true}).click();await page.waitForURL(/view=breakdown/);await main.getByRole('heading',{name:'Breakdown',exact:true}).waitFor();
+ assert.match(page.url(),/view=breakdown/);
  await main.getByRole('button',{name:'Performance',exact:true}).click();
  assert.equal(await main.getByRole('group',{name:'Date range',exact:true}).getByRole('button',{name:'All',exact:true}).getAttribute('aria-pressed'),'true');
  assert.equal(await main.getByRole('group',{name:'Display unit',exact:true}).getByRole('button',{name:'$',exact:true}).getAttribute('aria-pressed'),'true');
  await main.locator('[data-testid="analytics-kpis"]:visible').waitFor();await capture('analytics-desktop');
- await go('Journal');await main.getByLabel('Search assets',{exact:true}).fill('GBPUSD');
- await go('Analytics');await go('Journal');assert.equal(await main.getByLabel('Search assets',{exact:true}).inputValue(),'GBPUSD');
+ await go('Trades');await main.getByLabel('Search assets',{exact:true}).fill('GBPUSD');await main.getByRole('row').filter({hasText:'EURUSD'}).first().waitFor({state:'detached'});
+ await go('Analytics');await go('Trades');assert.equal(await main.getByLabel('Search assets',{exact:true}).inputValue(),'GBPUSD');
  await main.getByLabel('Search assets',{exact:true}).fill('');await capture('journal-desktop');
  await main.getByRole('button',{name:'New Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor();
  const property=await editProperty(page,'Reference TF');await property.getByRole('combobox',{name:'Dropdown options',exact:true}).click();await page.getByRole('dialog',{name:'Dropdown options options',exact:true}).waitFor();await page.keyboard.press('Escape');await property.getByRole('button',{name:'Cancel',exact:true}).click();
@@ -101,19 +101,20 @@ try{
  await main.getByRole('row',{name:'Open trade 1',exact:true}).click();
  await page.getByRole('spinbutton',{name:'PnL (R)',exact:true}).fill('2');
  await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});
- await go('Overview');await main.locator('[data-testid="analytics-kpis"]:visible').getByText('+31.00R',{exact:true}).waitFor();
+ await go('Dashboard');await main.locator('[data-testid="analytics-kpis"]:visible').getByText('+31.00R',{exact:true}).waitFor();
  await go('Analytics');await main.locator('[data-testid="analytics-kpis"]:visible .analytics-hero-grid').getByText('+$3,100',{exact:true}).waitFor();
- await go('Settings');await main.getByRole('button',{name:'Custom Fields',exact:true}).click();await main.getByText('Market condition',{exact:true}).waitFor();await capture('custom-fields-desktop');
- await main.getByRole('button',{name:'Account',exact:true}).click();await main.getByRole('button',{name:'Edit account settings',exact:true}).click();await page.getByRole('dialog',{name:'Journal Settings',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();
+ await main.getByRole('link',{name:'Journal settings',exact:true}).click();await main.getByRole('heading',{name:'Journal settings',exact:true,level:1}).waitFor();await main.getByRole('button',{name:'Journal fields',exact:true}).click();await main.getByText('Market condition',{exact:true}).waitFor();await capture('custom-fields-desktop');
+ await main.getByRole('button',{name:'General and financial',exact:true}).click();await main.getByRole('button',{name:'Edit journal settings',exact:true}).click();await page.getByRole('dialog',{name:'Journal Settings',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();
  await main.getByRole('button',{name:'Import MT5 Report',exact:true}).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
  await capture('settings-desktop');
- await go('Analytics');await main.getByRole('button',{name:'Breakdown',exact:true}).click();await page.waitForURL(/tab=breakdown/);await main.getByRole('heading',{name:'Breakdown',exact:true}).waitFor();
+ await go('Analytics');await main.getByRole('button',{name:'Breakdown',exact:true}).click();await page.waitForURL(/view=breakdown/);await main.getByRole('heading',{name:'Breakdown',exact:true}).waitFor();
  await page.getByRole('button',{name:'Switch journal',exact:true}).click();await page.getByRole('menuitem',{name:'Strategy backtest',exact:true}).click();
- await page.waitForURL(/journal\/2\?tab=breakdown/);
- assert.match(page.url(),/journal\/2\?tab=breakdown/,'Switching account preserves section');
- await page.reload();await main.getByRole('button',{name:'Breakdown',exact:true}).waitFor();assert.match(page.url(),/journal\/2\?tab=breakdown/);
+ const onSecond=url=>url.pathname==='/analytics'&&url.searchParams.get('journal')==='2'&&url.searchParams.get('view')==='breakdown';
+ await page.waitForURL(onSecond);
+ assert.ok(onSecond(new URL(page.url())),'Switching account preserves section');
+ await page.reload();await main.getByRole('button',{name:'Breakdown',exact:true}).waitFor();assert.ok(onSecond(new URL(page.url())));
  await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
- await page.locator('.nx-shell[data-collapsed="true"]').waitFor();await page.locator('#app-navigation').getByRole('link',{name:'Overview',exact:true}).click();await main.getByText('Trade status',{exact:true}).waitFor();
+ await page.locator('.nx-shell[data-collapsed="true"]').waitFor();await page.locator('#app-navigation').getByRole('link',{name:'Dashboard',exact:true}).click();await main.getByText('Trade status',{exact:true}).waitFor();
  await capture('collapsed-desktop');await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
  await context.close();
  // Mobile drawer, all destinations, and layouts at narrow widths.
@@ -122,11 +123,11 @@ try{
  for(const width of [320,390,768]){
   await touch.setViewportSize({width,height:844});
   await touch.locator('header').getByRole('button',{name:'Switch journal',exact:true}).waitFor();
-  for(const name of ['Overview','Journal','Analytics','Settings']){
+  for(const name of ['Dashboard','Trades','Analytics','AI Coach']){
    if(width<768){await touch.getByRole('button',{name:'Open navigation',exact:true}).tap();await touch.waitForFunction(()=>document.getElementById('app-navigation').getBoundingClientRect().left>=-1);}
-   if(name==='Overview'&&width===390)await touch.screenshot({path:`${output}/drawer-mobile.png`});
+   if(name==='Dashboard'&&width===390)await touch.screenshot({path:`${output}/drawer-mobile.png`});
    await touch.locator('#app-navigation').getByRole('link',{name,exact:true}).tap();
-   await touch.locator('#main-content').getByRole('heading',{name,level:1,exact:true}).waitFor();
+   await touch.locator('#main-content').getByRole('heading',{name:name==='AI Coach'?'AI Coach.':name,level:1,exact:true}).waitFor();
    assert.ok(await touch.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${name} overflows at ${width}`);
    if(name==='Analytics'){const donut=touch.locator('#main-content .analytics-outcomes-grid:visible'),equity=touch.locator('#main-content .analytics-featured-equity:visible');await donut.waitFor();assert.ok((await equity.boundingBox()).y<(await donut.boundingBox()).y,'Equity leads the outcome charts on narrow layouts');}
    if(width===390)await touch.screenshot({path:`${output}/${name.toLowerCase()}-mobile.png`,fullPage:false});
@@ -137,7 +138,7 @@ try{
  await openPage.getByRole('heading',{name:'No closed trades yet',exact:true}).waitFor();await openPage.getByRole('button',{name:'Review trade 49',exact:true}).waitFor();
  assert.equal(await openPage.locator('#main-content .analytics-hero-grid:visible > div').filter({hasText:'Win rate'}).getByText('—',{exact:true}).count(),1,'No closed trades must not imply a zero win rate');
  await open.close();
- const empty=await contextFor({empty:true}),emptyPage=await empty.newPage();await emptyPage.goto(`${base}/dashboard`);await emptyPage.getByRole('heading',{name:'Welcome, Alex!',exact:true}).waitFor();await empty.close();
+ const empty=await contextFor({empty:true}),emptyPage=await empty.newPage();await emptyPage.goto(`${base}/journals`);await emptyPage.getByRole('heading',{name:'Welcome, Alex!',exact:true}).waitFor();await empty.close();
  const failed=await contextFor({fail:true}),failedPage=await failed.newPage();await failedPage.goto(`${base}/journal/1?tab=overview`);await failedPage.getByRole('alert').getByText('Failed to load analytics',{exact:true}).waitFor();await failed.close();
  assert.deepEqual(writes,['/api/journals/1/trades/1/'],'Only the explicit trade-edit scenario may write to the synthetic API');assert.deepEqual(errors,[]);
  console.log('PASS: real providers/deep links/reload; scalable sidebar/local tabs; account switching; retained analytics and trade filters; collapse/drawer; 320/390/768/1440 layouts; account/custom-field/import controls; trade manager Done; empty/error states. Only one intentional edit to the intercepted test API; no live account access.');
