@@ -551,8 +551,8 @@ export default function TradePanel({
     finally{uploadBusy.current.delete(id);}
   }
   function invalidSubmit(errors) {
-    const labels={asset:t('Asset'),entry_datetime:t('Entry date/time'),exit_datetime:t('Exit date/time')};
-    setError('root',{message:t('Check the highlighted fields before saving.')+' '+Object.keys(errors).map(key=>labels[key]??key.replaceAll('_',' ')).join(', ')});
+    const labels={asset:t('Asset'),side:t('Side'),entry_datetime:t('Entry date/time'),exit_datetime:t('Exit date/time')};
+    setError('root',{message:t('Check the highlighted fields before saving.')+' '+Object.keys(errors).map(key=>labels[key]?entryFields.label(key,labels[key]):key.replaceAll('_',' ')).join(', ')});
     requestAnimationFrame(()=>document.getElementById('trade-save-error')?.scrollIntoView({block:'center'}));
   }
 

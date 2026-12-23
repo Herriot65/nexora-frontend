@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpen, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -70,6 +70,10 @@ export function EmptyTrades({ hasFilters }) {
   );
 }
 
+// Each journal's search, status and sorting, kept until the page is reloaded, so a visit to
+// another page doesn't reset the list. The page number isn't kept: trades may have changed.
+const keptQueries = new Map();
+
 function TradesTab({ breakEvenMethod, journalId }) {
   useLanguage();
   const { activeJournal, updateJournal, refreshAnalytics } = useJournal();
@@ -90,13 +94,15 @@ function TradesTab({ breakEvenMethod, journalId }) {
       setSavingUnit(false);
     }
   }
-  const [query, setQuery] = useState({
+  const [query, setQuery] = useState(() => ({
     search: "",
     status: "",
-    page: 1,
     sortField: "date",
     sortDir: "desc",
-  });
+    ...keptQueries.get(String(journalId)),
+    page: 1,
+  }));
+  useEffect(() => { keptQueries.set(String(journalId), query); }, [journalId, query]);
   const [panel, setPanel] = useState(null);
   const [fieldsVersion, setFieldsVersion] = useState(0);
   const prefix = query.sortDir === "desc" ? "-" : "";
@@ -159,7 +165,7 @@ function TradesTab({ breakEvenMethod, journalId }) {
   return (
     <div className="space-y-4">
       <div className="nx-toolbar trades-toolbar">
-        <TradeSearchInput onSearch={onSearch} />
+        <TradeSearchInput onSearch={onSearch} initialValue={query.search} />
         <div className="min-[640px]:hidden">
           <SelectField label={t("Trade status")} value={query.status || "ALL"} allowClear={false} translateOptions
             options={STATUS_FILTERS.map(filter=>({value:filter.value || "ALL",label:filter.value?filter.label:"All statuses"}))}

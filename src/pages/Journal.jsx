@@ -4,16 +4,17 @@ import { Settings2 } from "lucide-react";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useJournal } from "@/journals/useJournal";
 import { scopeHref } from "@/journals/journalScope";
+// Each section loads on its own, so signing in to the dashboard doesn't fetch the trade form and its editor.
+const OverviewTab = lazy(() => import("@/components/journal/OverviewTab"));
+const TradesTab = lazy(() => import("@/components/journal/TradesTab"));
+const BreakdownTab = lazy(() => import("@/components/journal/BreakdownTab"));
+const CustomFieldsTab = lazy(() => import("@/components/journal/CustomFieldsTab"));
+const JournalAnalyticsTab = lazy(() => import("@/components/analytics/AnalyticsTab"));
 const GlobalJournalView = lazy(() => import("@/components/global/GlobalJournalView"));
 const CombinedAnalytics = lazy(() => import("@/components/global/CombinedAnalytics"));
 const CombinedDashboard = lazy(() => import("@/components/global/CombinedDashboard"));
 import AppShell from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
-import OverviewTab from "@/components/journal/OverviewTab";
-import TradesTab from "@/components/journal/TradesTab";
-import BreakdownTab from "@/components/journal/BreakdownTab";
-import CustomFieldsTab from "@/components/journal/CustomFieldsTab";
-import JournalAnalyticsTab from "@/components/analytics/AnalyticsTab";
 import JournalSettingsDialog from "@/components/journal/JournalSettingsDialog";
 import { MT5ImportDialog } from "@/components/journal/MT5ImportDialog";
 
@@ -66,7 +67,7 @@ function JournalPage({ section }) {
       <h2 className="text-lg font-medium">{t(journalScope === "all" ? "Select a journal to continue" : "Journal unavailable")}</h2>
       <p className="text-sm text-muted-foreground">{t(journalScope === "all" ? "Combined journal data is not available yet. Select an individual journal to view performance, trades or analytics." : "This journal is unavailable or you do not have access to it.")}</p>
       <Button asChild variant="outline"><Link to={href("/journals")}>{t("Manage journals")}</Link></Button>
-    </section> : <>
+    </section> : <Suspense fallback={<p role="status">{t("Loading…")}</p>}>
       {journal.is_archived && <p role="status" className="nx-surface mb-4 p-4 text-sm">{t("This journal is archived. Its history and configuration are preserved and excluded from active-journal scope.")}</p>}
       {actionError && <p role="alert" className="mb-4 text-sm text-destructive">{actionError}</p>}
       {section === "overview" && <OverviewTab journal={journal} jLoading={loading} onNavigate={navigateTab} syntheticEnabled={!!journal.synthetic_data_enabled} />}
@@ -92,6 +93,6 @@ function JournalPage({ section }) {
       </>}
       <JournalSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} journal={journal} />
       <MT5ImportDialog open={importOpen} onClose={() => setImportOpen(false)} journal={journal} onSuccess={() => {setRefreshKey(value => value + 1); refreshAnalytics();}} />
-    </>}
+    </Suspense>}
   </AppShell>;
 }
