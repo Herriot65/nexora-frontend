@@ -28,6 +28,7 @@
     "test:image-review": "node tests/image-review-browser.mjs",
     "test:rich-notes": "node tests/rich-notes-browser.mjs",
     "test:custom-fields": "node tests/custom-fields-browser.mjs",
+    "test:select-scroll": "node tests/select-field-scroll-browser.mjs",
     "test:trades-list": "node tests/trades-list-browser.mjs",
     "test:language": "npm run build && node tests/language-browser.mjs",
     "test:dropdown-options": "node tests/dropdown-options-browser.mjs",
