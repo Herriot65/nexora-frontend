@@ -65,6 +65,8 @@ try {
   assert.ok(await dialog.getByRole('grid').isVisible());
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#analytics-start').evaluate(el => el === document.activeElement), true);
+  // The fixture's newest trade is from September 2026, so 3M needs a fixed today.
+  await page.clock.setFixedTime(new Date('2026-10-01T12:00:00Z'));
   await page.goto('http://127.0.0.1:4231/tests/analytics.html?breakdown=1');
   await page.getByRole('combobox', { name: 'Breakdown attribute' }).waitFor();
   for (const width of [320, 390, 1440]) {

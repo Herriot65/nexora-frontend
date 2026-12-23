@@ -86,7 +86,8 @@ export default function OverviewTab({
     return sideAppearance[String(value)]?.label||value||t('Empty');
   };
   const statusLabel=trade=>statusAppearance[trade.status]?.label||trade.status;
-  if (jLoading || loading) return <div aria-busy="true" aria-label={t('Loading overview')} className="space-y-6"><div className="grid grid-cols-2 gap-4 xl:grid-cols-4">{[0, 1, 2, 3].map(key => <Skeleton key={key} className="h-36 rounded-xl" />)}</div><Skeleton className="h-96 rounded-xl" /></div>;
+  // Without trades, wait for the journals too: a new account gets the welcome screen instead.
+  if (loading || (jLoading && !hasData)) return <div aria-busy="true" aria-label={t('Loading overview')} className="space-y-6"><div className="grid grid-cols-2 gap-4 xl:grid-cols-4">{[0, 1, 2, 3].map(key => <Skeleton key={key} className="h-36 rounded-xl" />)}</div><Skeleton className="h-96 rounded-xl" /></div>;
   if (error) return <div role="alert" className="nx-surface p-8"><p className="text-sm">{t('Failed to load analytics')}</p><p className="mt-2 text-sm text-muted-foreground">{error}</p><Button className="mt-4" variant="outline" onClick={refetch}>{t('Retry')}</Button></div>;
   return <div className="analytics-page space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">

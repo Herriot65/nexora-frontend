@@ -224,6 +224,7 @@ export default function TradePanel({
   onClose,
   onSave,
   onDelete,
+  onFieldsChanged,
   catalog,
   journalId,
   journal: originJournal,
@@ -329,7 +330,8 @@ export default function TradePanel({
   const notesLatest=useRef(notesSections),generalLatest=useRef(generalDocument);
   useLayoutEffect(()=>{notesLatest.current=notesSections;generalLatest.current=generalDocument;});
   const savedDraftId = useRef(null);
-  const customFieldContext = useMemo(() => ({ journalId, getTradeId: () => savedDraftId.current ?? trade?.id ?? null, fields: customFields.fields }), [journalId, trade?.id, customFields.fields]);
+  const updateFieldRef = useRef(null);
+  const customFieldContext = useMemo(() => ({ journalId, getTradeId: () => savedDraftId.current ?? trade?.id ?? null, fields: customFields.fields, updateField: (id, changes) => updateFieldRef.current(id, changes) }), [journalId, trade?.id, customFields.fields]);
 
   const [removedImageIds,setRemovedImageIds]=useState([]);
   const notesDirty = useRef(false);
@@ -500,6 +502,16 @@ export default function TradePanel({
     setValue("custom_fields", values, { shouldDirty: true });
   }
 
+  // A type change also converts the value now in the form, saved or not.
+  async function updateCustomField(id, changes) {
+    if (!changes.field_type) return customFields.update(id, changes);
+    const key = `custom_fields.${id}`, before = getValues(key) ?? null;
+    const { value } = await customFields.update(id, { ...changes, value: before });
+    if (JSON.stringify(before) !== JSON.stringify(value)) setValue(key, value ?? "", { shouldDirty: before !== null && before !== "", shouldValidate: true });
+    onFieldsChanged?.();
+  }
+  useLayoutEffect(() => { updateFieldRef.current = updateCustomField; });
+
   function imageState(id,patch){setUploadStates(states=>({...states,[id]:{...states[id],...patch}}));}
   async function saveImage(section,image,tradeId) {
     imageState(image.id,{phase:image.file?'optimizing':'uploading',percent:0,error:null});
@@ -539,8 +551,8 @@ export default function TradePanel({
     finally{uploadBusy.current.delete(id);}
   }
   function invalidSubmit(errors) {
-    const labels={asset:t('Asset'),entry_datetime:t('Entry date/time'),exit_datetime:t('Exit date/time')};
-    setError('root',{message:t('Check the highlighted fields before saving.')+' '+Object.keys(errors).map(key=>labels[key]??key.replaceAll('_',' ')).join(', ')});
+    const labels={asset:t('Asset'),side:t('Side'),entry_datetime:t('Entry date/time'),exit_datetime:t('Exit date/time')};
+    setError('root',{message:t('Check the highlighted fields before saving.')+' '+Object.keys(errors).map(key=>labels[key]?entryFields.label(key,labels[key]):key.replaceAll('_',' ')).join(', ')});
     requestAnimationFrame(()=>document.getElementById('trade-save-error')?.scrollIntoView({block:'center'}));
   }
 

@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { JournalContext } from "../src/journals/JournalContext";
 import TradesTab from "../src/components/journal/TradesTab";
 import api from "../src/api/axios";
+import { journalOptions } from "./support/journal-options.js";
 import "../src/index.css";
 const rows = Array.from({ length: 65 }, (_, i) => ({
   id: i + 1,
@@ -30,6 +31,8 @@ window.__columnFields = new URLSearchParams(location.search).has('columns') ? [
 ] : [];
 api.defaults.adapter = async (config) => {
   const reply = (data) => ({ data, status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config });
+  const options = journalOptions(config);
+  if (options !== undefined) return reply(options);
   if (config.url.endsWith("/trades/")) {
     const params = config.params ?? {};
     window.__tradeRequests.push(params);

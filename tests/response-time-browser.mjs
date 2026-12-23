@@ -31,6 +31,7 @@ try {
       await journalsReady;
       return reply(200, []);
     }
+    if (path === '/api/trades/') return reply(200, { count: 0, results: [], next: null, previous: null });
     throw new Error(`Unexpected API call: ${path}`);
   });
   await page.goto('http://127.0.0.1:4198/login');
@@ -38,11 +39,13 @@ try {
   await page.getByLabel('Password', { exact: true }).fill('Example123!');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL('**/dashboard');
-  await page.getByRole('heading', { name: 'Trading accounts', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Dashboard', exact: true, level: 1 }).waitFor();
   const renderMs = performance.now() - loginRepliedAt;
   assert.ok(renderMs < 1500, `Login response to dashboard took ${renderMs} ms`);
   assert.equal(initialProfileCalls,1,'Only the initial session check should fetch the profile; login establishes it from its response');
-  assert.ok(!assets.some(url => /\/(Journal-|Coach-|RichNotesInput-)/.test(url)), 'Sign-in must not load journal charts, coach, or editor bundles');
+  assert.ok(!assets.some(url => /\/(TradesTab-|AnalyticsTab-|Coach-|RichNotesInput-)/.test(url)), 'Sign-in must not load the trade form, Analytics board, coach, or editor bundles');
+  await page.waitForTimeout(300);
+  assert.equal(await page.getByText('No data yet', { exact: true }).count(), 0, 'A new account must not flash an empty dashboard');
   releaseJournals();
   await page.getByRole('heading', { name: 'Welcome, Fast!', exact: true }).waitFor();
   assert.deepEqual(errors, []);

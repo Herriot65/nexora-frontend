@@ -50,8 +50,8 @@ try {
   }
   await page.goto(`http://127.0.0.1:${port}/${route}?journal=${scope}`);
   await page.getByRole('heading',{name:route==='dashboard'?'Dashboard':'Analytics',level:1,exact:true}).waitFor();
-  await page.getByText(scope==='all'?'Normalized R performance':route==='dashboard'?'Equity curve':'Equity and drawdown',{exact:true}).waitFor();
-  if(scope==='1' && route==='analytics')await selectAnalyticsRange(page, 'ALL');
+  await page.getByText(route==='dashboard'?'Equity curve':'Equity and drawdown',{exact:true}).waitFor();
+  if(route==='analytics')await selectAnalyticsRange(page, 'ALL');
   await page.evaluate(()=>document.fonts.ready);
   await page.clock.runFor(1800);
   await page.waitForTimeout(100);
@@ -59,8 +59,7 @@ try {
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
   assert.equal(overflow,false,`${key} page overflow`);
   if(!process.env.REVIEW_METRICS_ONLY)await page.screenshot({path:`${root}/${key}.png`,fullPage:true});
-  const chart=page.locator('section').filter({has:page.getByText(scope==='all'?'Normalized R performance':route==='dashboard'?'Equity curve':'Equity and drawdown',{exact:true})}).first();
-  // ChartCard uses a div rather than section in the global view.
+  const chart=page.locator('section').filter({has:page.getByText(route==='dashboard'?'Equity curve':'Equity and drawdown',{exact:true})}).first();
   if(!process.env.REVIEW_METRICS_ONLY && await chart.count())await chart.screenshot({path:`${root}/${key}-curve.png`});
   if(!process.env.REVIEW_METRICS_ONLY && scope==='1'&&route==='analytics'){
     await page.locator('section').filter({has:page.getByText('Monthly net R',{exact:true})}).screenshot({path:`${root}/${key}-monthly.png`});
