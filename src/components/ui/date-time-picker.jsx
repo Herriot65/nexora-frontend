@@ -45,7 +45,13 @@ function ClockInput({ value, onCommit, onFocus, label }) {
   }
   return <input type="text" name="clock" aria-label={label} inputMode="decimal" value={draft ?? value}
     onFocus={event => { event.target.select(); onFocus?.(); }} onChange={event => setDraft(event.target.value)} onBlur={commit}
-    onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); commit(); event.currentTarget.blur(); } }}
+    onKeyDown={event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      commit();
+      // Focus stays in the picker, so Escape closes the picker and not the trade around it.
+      event.currentTarget.closest('[role="dialog"]')?.focus({ preventScroll: true });
+    }}
     className="trade-date-clock-input h-full w-14 shrink-0 bg-transparent text-right tabular-nums outline-none" />;
 }
 
@@ -152,12 +158,12 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
         formatters={{formatCaption:date=>formatDate(date,{month:"short",year:"numeric"}),formatWeekdayName:date=>formatDate(date,{weekday:"short"}).slice(0,2)}}
         timeZone="UTC" showOutsideDays fixedWeeks weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} className="mt-1" />
       {(pair || includeTime) && <div className="trade-date-settings mt-1 divide-y divide-white/5 overflow-hidden rounded-xl">
-        {pair && <label htmlFor={switchId} className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
+        {pair && <label htmlFor={switchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
           <span>{t("End date")}</span>
           <input id={switchId} type="checkbox" role="switch" aria-checked={both} checked={both} onChange={event=>toggleEnd(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
         </label>}
-        {includeTime && <label htmlFor={timeSwitchId} className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
+        {includeTime && <label htmlFor={timeSwitchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
           <span>{t("Include time")}</span>
           <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
