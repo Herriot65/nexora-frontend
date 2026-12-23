@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import DateTimePicker from "@/components/ui/date-time-picker";
 import OptionCombobox from "./OptionCombobox";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { useWatch } from "react-hook-form";
 import { archivedChoices, computeFormula, fitsFieldType, fieldConfig, formatCustomValue, optionId, optionLabel } from "@/lib/tradeCustomFields";
 import { CustomFieldContext } from "./customFieldContext";
@@ -15,6 +15,27 @@ import { CustomFieldContext } from "./customFieldContext";
 // Picker values are "YYYY-MM-DDTHH:MM:SS"; a Date field stores "YYYY-MM-DD", or "YYYY-MM-DDTHH:MM" with a time.
 const toPicker = value => !value ? "" : value.length === 10 ? `${value}T00:00:00` : `${value.slice(0, 16)}:00`;
 const fromPicker = (value, withTime) => !value ? null : withTime ? value.slice(0, 16) : value.slice(0, 10);
+
+// A date, or "start/end" once the field has an end date. The two are kept in order, so picking an end
+// before the start moves the start.
+function DateField({ props, definition, field, config, onUpdateConfig }) {
+  const [error, setError] = useState("");
+  const [start = "", end = ""] = (field.value ?? "").split("/").map(toPicker);
+  const change = (nextStart, nextEnd) => field.onChange([nextStart, nextEnd].filter(Boolean).sort().map(value => fromPicker(value, config.time)).join("/") || null);
+  // The setting belongs to the field, so the server refuses to turn it off while trades rely on it.
+  async function configure(next) {
+    setError("");
+    try { await onUpdateConfig(definition.id, next); return true; }
+    catch (err) { const data = err?.response?.data; setError(data ? Object.values(data).flat().join(" ") : err.message); return false; }
+  }
+  return <>
+    <DateTimePicker {...props} label={definition.label} value={start} withTime={config.time} onChange={value => change(value, value && end)}
+      pair={onUpdateConfig || config.end ? { value: end, label: `${definition.label} – ${t("End")}`, onChange: value => change(start, value) } : undefined} combined={config.end || !!end}
+      onCombinedChange={async on => { if (await configure({ end: on }) && !on && end) change(start, ""); }}
+      includeTime={onUpdateConfig ? { value: config.time, onChange: time => configure({ time }) } : undefined} />
+    {error && <p role="alert" className="mt-1 text-xs text-red-400">{t(error)}</p>}
+  </>;
+}
 
 function StarRating({ value, onChange, label }) {
   return <div role="radiogroup" aria-label={label} className="flex h-10 items-center gap-0.5">
@@ -66,9 +87,7 @@ export default function CustomFieldInput({ definition, field: formField, props, 
         onChange={event => field.onChange(event.target.value === "" ? null : Number(event.target.value))} className={`${input} pr-12`} />
         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">/ 10</span></div>;
     case "date":
-      return <DateTimePicker {...props} label={definition.label} value={toPicker(field.value)} withTime={config.time}
-        onChange={value => field.onChange(fromPicker(value, config.time))}
-        includeTime={onUpdateConfig ? { value: config.time, onChange: time => onUpdateConfig(definition.id, { time }) } : undefined} />;
+      return <DateField props={props} definition={definition} field={field} config={config} onUpdateConfig={onUpdateConfig} />;
     case "number": {
       const prefix = config.format === "currency" ? "$" : "", suffix = config.format === "percent" ? "%" : config.format === "r" ? "R" : "";
       return <div className="relative">

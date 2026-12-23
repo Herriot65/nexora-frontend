@@ -20,7 +20,7 @@ try{
   if(touch)assert.ok(await dialog.locator('input,textarea').evaluateAll(items=>items.every(item=>parseFloat(getComputedStyle(item).fontSize)>=16)),'Inputs under 16px make iOS zoom in');
   const type=dialog.getByRole('combobox',{name:'Field type',exact:true});
   const pick=async name=>{await type.click();await page.getByRole('option',{name,exact:true}).click();};
-  assert.match(await type.innerText(),/Text/);await pick('Dropdown');await dialog.getByLabel('Options',{exact:true}).waitFor();await pick('Number');
+  assert.match(await type.innerText(),/Text/);await type.click();assert.equal(await page.getByRole('option',{name:'Dropdown',exact:true}).count(),0,'Dropdown is only offered on a field that already is one');await page.keyboard.press('Escape');await pick('Multi-select');await dialog.getByLabel('Options',{exact:true}).waitFor();await pick('Number');
   await dialog.getByRole('combobox',{name:'Decimals',exact:true}).waitFor();await page.screenshot({path:`artifacts/trade-form/field-type-${width}.png`});
   // Values that don't fit: nothing changes until the trader says so.
   await page.evaluate(()=>{window.__typeChangeLost=2;window.__convertedValue=5;});
@@ -41,6 +41,15 @@ try{
   assert.equal(await typing(),!touch,'Rename focuses its box with a mouse and keyboard, not on touch');
   await page.keyboard.press('Escape');await page.getByRole('dialog',{name:'Rename property',exact:true}).waitFor({state:'hidden'});
   await page.getByRole('button',{name:'Add custom field',exact:true}).click();await page.getByRole('dialog',{name:'Add custom field',exact:true}).waitFor();await page.waitForTimeout(250);assert.equal(await typing(),!touch);
+  await page.keyboard.press('Escape');
+  // A dropdown made earlier keeps its type and value until the trader switches it to a multi-select.
+  await page.evaluate(()=>localStorage.setItem('fixture-custom-definitions',JSON.stringify([{id:1,section:'setup',label:'Market',field_type:'select',options:['Trending','Ranging']}])));await page.reload();
+  const market=page.getByRole('combobox',{name:'Market',exact:true});await market.click();await page.getByRole('option',{name:'Ranging',exact:true}).click();
+  await page.evaluate(()=>{window.__typeChangeLost=0;window.__convertedValue=['Ranging'];});
+  dialog=await editProperty(page,'Market');assert.match(await dialog.getByRole('combobox',{name:'Field type',exact:true}).innerText(),/Dropdown/);
+  await dialog.getByRole('combobox',{name:'Field type',exact:true}).click();await page.getByRole('option',{name:'Dropdown',exact:true}).waitFor();await page.getByRole('option',{name:'Multi-select',exact:true}).click();
+  await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.waitFor({state:'hidden'});const tags=page.locator('[data-option-picker="Market"] [data-selected-tags]');await tags.getByText('Ranging',{exact:true}).waitFor();
+  await market.click();await page.getByRole('option',{name:'Trending',exact:true}).click();await page.keyboard.press('Escape');await tags.getByText('Trending',{exact:true}).waitFor();await tags.getByText('Ranging',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>window.__tradeSaves),0);assert.deepEqual(errors,[]);await context.close();
  }
  console.log('PASS: Edit property changes type, settings and name, confirms before clearing values, converts the open value, and touch dialogs open without focusing a text box at 320/390/1280px.');

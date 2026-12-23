@@ -14,6 +14,7 @@ try {
   await page.getByRole("button",{name:"Add custom field",exact:true}).click();assert.equal(await page.getByRole("combobox",{name:"Section",exact:true}).count(),0);
   await page.getByLabel("Field name",{exact:true}).fill(label);
   await page.getByRole("combobox",{name:"Field type",exact:true}).click();
+  assert.equal(await page.getByRole("option",{name:"Dropdown",exact:true}).count(),0,"Multi-select replaces Dropdown for new fields");
   await page.getByRole("option",{name:type,exact:true}).click();
   if(options)await page.getByLabel("Options",{exact:true}).fill(options);
   await page.getByRole("button",{name:"Add field",exact:true}).click();
@@ -21,9 +22,9 @@ try {
   assert.equal(await page.evaluate(()=>window.__tradeSaves),0,"Adding a field must not submit its parent trade form");
 
  }
- await add("Setup","Market condition","Dropdown","Trending\nRanging");
+ await add("Setup","Market condition","Multi-select","Trending\nRanging");
  await page.getByRole("combobox",{name:"Market condition",exact:true}).click();
- await page.getByRole("option",{name:"Trending",exact:true}).click();
+ await page.getByRole("option",{name:"Trending",exact:true}).click();await page.keyboard.press("Escape");
  await add("Execution","Confidence","Number");await page.getByRole("spinbutton",{name:"Confidence",exact:true}).fill("0");
  await add("Psychology","Followed plan","Checkbox");
  const plan=page.getByRole("checkbox",{name:"Followed plan",exact:true});
@@ -34,7 +35,7 @@ try {
  await add("Notes","Reviewer","Text");await page.getByRole("textbox",{name:"Reviewer",exact:true}).fill("Self");
  await page.getByRole("button",{name:"Save Trade",exact:true}).click();await page.getByRole("dialog").waitFor({state:"hidden"});
  const saved=await page.evaluate(()=>window.__tradePayload.custom_fields);
- assert.deepEqual(saved,{"1":"Trending","2":0,"3":false,"4":"Patient","5":"Fixed risk","6":"Self"});
+ assert.deepEqual(saved,{"1":["Trending"],"2":0,"3":false,"4":"Patient","5":"Fixed risk","6":"Self"});
  await page.reload();
  assert.equal(await page.getByRole("textbox",{name:"Review tag",exact:true}).inputValue(),"Patient");
  assert.equal(await page.getByRole("spinbutton",{name:"Confidence",exact:true}).inputValue(),"0");

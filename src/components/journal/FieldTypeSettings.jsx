@@ -20,7 +20,7 @@ function FormulaSettings({config,onChange,self}) {
   </div>;
 }
 
-// Type settings shown when a field is added or edited: a number's format and decimals, a rating's style, a date's time.
+// Type settings shown when a field is added or edited: a number's format and decimals, a rating's style, a date's time and end.
 export default function FieldTypeSettings({type,config,onChange,self=null}) {
   useLanguage();
   const row="space-y-1.5";
@@ -30,9 +30,10 @@ export default function FieldTypeSettings({type,config,onChange,self=null}) {
   </div>;
   if(type==="formula") return <FormulaSettings config={config} onChange={onChange} self={self}/>;
   if(type==="rating") return <div className={row}><label htmlFor="custom-field-rating" className="text-xs text-zinc-400">{t("Rating style")}</label><SelectField translateOptions id="custom-field-rating" label={t("Rating style")} value={config.style} onValueChange={style=>onChange({style})} options={RATING_STYLES} allowClear={false}/></div>;
-  if(type==="date") return <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-zinc-800 px-3 py-2.5 text-[13px] text-zinc-200">
-    <span>{t("Include time")}</span>
-    <input type="checkbox" role="switch" checked={!!config.time} onChange={event=>onChange({time:event.target.checked})} className="size-4 accent-[hsl(var(--primary))]"/>
-  </label>;
+  if(type==="date") return <div className="divide-y divide-zinc-800 rounded-lg border border-zinc-800">{[["end","End date"],["time","Include time"]].map(([key,label])=>
+    <label key={key} className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
+      <span>{t(label)}</span>
+      <input type="checkbox" role="switch" checked={!!config[key]} onChange={event=>onChange({[key]:event.target.checked})} className="size-4 accent-[hsl(var(--primary))]"/>
+    </label>)}</div>;
   return null;
 }

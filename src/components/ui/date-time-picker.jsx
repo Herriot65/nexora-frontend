@@ -143,8 +143,8 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
         {both && <><ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-zinc-500"/><span className="min-w-0 truncate text-zinc-200">{shown(end, pair.value) || <span className="text-zinc-500">{t("Add end")}</span>}</span></>}
       </button>
     </Trigger>
-    <Content ref={panelRef} {...(mobile?{title:t(label),sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),hideTitle:true,role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(300px,calc(100vw-24px))] overflow-y-auto rounded-2xl p-3'})}>
-      <div data-sheet-scroll className={mobile?'min-h-0 overflow-y-auto overscroll-contain':'contents'}>
+    <Content ref={panelRef} {...(mobile?{title:t(label),sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),hideTitle:true,role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(300px,calc(100vw-24px))] rounded-2xl p-3'})}>
+      <div data-sheet-scroll className="min-h-0 overflow-y-auto overscroll-contain">
       <div className="trade-date-card space-y-1.5 rounded-xl p-2">
         {rows.map(row => {const date=parseTradeDateTime(row.value);return <div key={row.key} data-active={row.key===editing.key||undefined} className="trade-date-row flex h-9 items-center rounded-lg border px-2.5 text-[13px]">
           <button type="button" aria-label={`${row.label}: ${t("choose day")}`} aria-pressed={row.key===editing.key} onClick={()=>focusRow(row)} className="min-w-0 flex-1 truncate text-left">

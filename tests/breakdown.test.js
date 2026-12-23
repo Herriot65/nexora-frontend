@@ -1,3 +1,4 @@
+import { formatCustomValue } from '../src/lib/tradeCustomFields.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildBreakdown} from '../src/lib/breakdown.js';
@@ -42,6 +43,9 @@ test('custom fields group trades by choice, tag, checkbox, rating, weekday and n
   assert.deepEqual(buildBreakdown([trade({8: true}), trade({8: false})], 'custom:8', {}, box).rows.map(row => row.name).sort(), ['No', 'Yes']);
   const day = {id: 9, field_type: 'date', config: {time: false}};
   assert.deepEqual(buildBreakdown([trade({9: '2026-06-01'})], 'custom:9', {}, day).rows.map(row => row.name), ['Monday']);
+  const span = {...day, config: {time: false, end: true}};
+  assert.deepEqual(buildBreakdown([trade({9: '2026-06-01/2026-06-03'})], 'custom:9', {}, span).rows.map(row => row.name), ['Monday']);
+  assert.match(formatCustomValue(span, '2026-06-01/2026-06-03'), /1.*2026 → .*3.*2026/);
   const percent = {id: 10, field_type: 'number', config: {format: 'percent', decimals: 0}};
   assert.deepEqual(buildBreakdown([trade({10: 23})], 'custom:10', {}, percent).rows.map(row => row.name), ['20% to 30%']);
 });

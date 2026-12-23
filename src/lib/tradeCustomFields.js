@@ -11,6 +11,8 @@ export const CUSTOM_FIELD_TYPES = [
   {value:"url",label:"Link"}, {value:"longtext",label:"Long text"}, {value:"files",label:"Images"},
   {value:"formula",label:"Formula"},
 ];
+// Multi-select covers what a dropdown does, so a dropdown is only offered on a field that already is one.
+export const fieldTypeChoices = current => CUSTOM_FIELD_TYPES.filter(type => type.value !== "select" || current === "select");
 // Types that take the full width of the form, like the notes.
 export const WIDE_FIELD_TYPES = new Set(["longtext","files"]);
 const docText = node => !node ? "" : node.text ?? (node.content ?? []).map(docText).join(node.type === "paragraph" ? "" : " ");
@@ -19,7 +21,7 @@ export const NUMBER_FORMATS = [
   {value:"plain",label:"Number"}, {value:"percent",label:"Percent (%)"}, {value:"currency",label:"Money ($)"}, {value:"r",label:"R multiple"},
 ];
 export const RATING_STYLES = [{value:"stars",label:"Stars (1 to 5)"}, {value:"score",label:"Score (0 to 10)"}];
-const CONFIG_DEFAULTS = {number:{format:"plain",decimals:2}, rating:{style:"stars"}, date:{time:false}, formula:{expression:"",format:"plain",decimals:2}};
+const CONFIG_DEFAULTS = {number:{format:"plain",decimals:2}, rating:{style:"stars"}, date:{time:false,end:false}, formula:{expression:"",format:"plain",decimals:2}};
 // A field's type settings, with defaults for anything an older server did not send.
 export function fieldConfig(field) {
   return {...(CONFIG_DEFAULTS[field?.field_type] ?? {}), ...(field?.config ?? {})};
@@ -44,6 +46,8 @@ export function formatCustomValue(field, value, {currency = "$"} = {}) {
       return config.format === "percent" ? `${text}%` : config.format === "currency" ? `${currency}${text}` : config.format === "r" ? `${text}R` : text;
     }
     case "date": {
+      // A date with an end is stored as "start/end".
+      if (String(value).includes("/")) return String(value).split("/").map(part => formatCustomValue(field, part)).join(" → ");
       const [day, clock] = String(value).split("T");
       const date = new Date(`${day}T00:00:00Z`);
       if (!Number.isFinite(date.getTime())) return String(value);
@@ -62,7 +66,7 @@ export function fitsFieldType(type, value) {
     case "longtext": return typeof value === "object" && !Array.isArray(value);
     case "boolean": return typeof value === "boolean";
     case "number": case "rating": return (typeof value === "number" || typeof value === "string") && Number.isFinite(Number(value));
-    case "date": return typeof value === "string" && /^\d{4}-\d{2}-\d{2}(T|$)/.test(value);
+    case "date": return typeof value === "string" && /^\d{4}-\d{2}-\d{2}(T|\/|$)/.test(value);
     default: return typeof value === "string" || typeof value === "number";
   }
 }

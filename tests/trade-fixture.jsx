@@ -85,9 +85,12 @@ api.defaults.adapter = async (config) => {
     if(changes.label && (window.__failFieldRename || definitions.some(other=>other.id!==id && other.section===field.section && other.label.toLowerCase()===changes.label.trim().toLowerCase()))) {
       window.__failFieldRename=false;const error=new Error('Unable to rename field.');error.response={data:{label:['A field with this name already exists in this section.']}};throw error;
     }
+    if(changes.config && window.__failFieldConfig) {const error=new Error('Refused');error.response={status:400,data:{config:[window.__failFieldConfig]}};window.__failFieldConfig=null;throw error;}
     const {value,clear_values,...rest}=changes;window.__fieldPatches=[...(window.__fieldPatches??[]),changes];
     if(rest.field_type&&window.__typeChangeLost&&!clear_values){const error=new Error('Conflict');error.response={status:409,data:{detail:"Some saved values don't fit the new type.",lost:window.__typeChangeLost}};throw error;}
     if(rest.field_type&&rest.field_type!=='select'&&rest.field_type!=='multiselect')rest.options=[];
+    // Like the server: settings merge, unless the type changes with them.
+    if(rest.config&&!rest.field_type)rest.config={...(field.config??{}),...rest.config};
     Object.assign(field,rest);
     localStorage.setItem('fixture-custom-definitions',JSON.stringify(definitions));
     return reply(rest.field_type?{...field,value:Object.hasOwn(window,'__convertedValue')?window.__convertedValue:value}:field);

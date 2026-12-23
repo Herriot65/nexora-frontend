@@ -1,7 +1,7 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import SelectField from "@/components/ui/select-field";
-import { CUSTOM_FIELD_TYPES, OPTION_FIELD_TYPES, fieldConfig } from "@/lib/tradeCustomFields";
+import { OPTION_FIELD_TYPES, fieldConfig, fieldTypeChoices } from "@/lib/tradeCustomFields";
 import FieldTypeSettings from "./FieldTypeSettings";
 
 /** The type part of Edit property: the field's type, its settings and, for a new choice list, its first options. */
@@ -12,7 +12,7 @@ export default function FieldTypeEditor({ definition, value, onChange, lost }) {
   const needsOptions = changed && OPTION_FIELD_TYPES.has(type) && !OPTION_FIELD_TYPES.has(definition.field_type);
   return <div className="space-y-3">
     <div className="space-y-1.5"><label htmlFor="edit-field-type" className="text-xs text-muted-foreground">{t("Field type")}</label>
-      <SelectField translateOptions id="edit-field-type" label={t("Field type")} value={type} options={CUSTOM_FIELD_TYPES} allowClear={false}
+      <SelectField translateOptions id="edit-field-type" label={t("Field type")} value={type} options={fieldTypeChoices(definition.field_type)} allowClear={false}
         onValueChange={next => onChange({ ...value, type: next, config: next === definition.field_type ? definition.config ?? {} : {} })} />
       {changed && !lost && <p className="text-[11px] text-muted-foreground">{t("Values already saved on trades are converted to the new type. You are asked first if some don't fit.")}</p>}
     </div>
