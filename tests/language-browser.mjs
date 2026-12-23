@@ -68,7 +68,7 @@ try {
   await page.getByRole('button',{name:'Nouveau trade',exact:true}).click();
   await page.getByRole('button',{name:'UT de référence',exact:true}).waitFor();
   await page.getByRole('button',{name:'Date et heure d’entrée',exact:true}).click();
-  await page.getByText('Heure (format 24 h)',{exact:true}).waitFor();
+  await page.getByLabel('Date et heure d’entrée – Heure',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Terminé',exact:true}).click();
   await page.keyboard.press('Escape');
   assert.deepEqual(errors,[]);

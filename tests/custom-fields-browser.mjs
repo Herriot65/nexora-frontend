@@ -25,8 +25,10 @@ try {
  await page.getByRole("combobox",{name:"Market condition",exact:true}).click();
  await page.getByRole("option",{name:"Trending",exact:true}).click();
  await add("Execution","Confidence","Number");await page.getByRole("spinbutton",{name:"Confidence",exact:true}).fill("0");
- await add("Psychology","Followed plan","Yes / no");
- await page.getByRole("combobox",{name:"Followed plan",exact:true}).click();await page.getByRole("option",{name:"No",exact:true}).click();
+ await add("Psychology","Followed plan","Checkbox");
+ const plan=page.getByRole("checkbox",{name:"Followed plan",exact:true});
+ const offset=await plan.evaluate(input=>{const middle=element=>{const box=element.getBoundingClientRect();return box.top+box.height/2;};return Math.abs(middle(input)-middle(input.nextElementSibling));});assert.ok(offset<2,"The real checkbox must sit on its drawn square, so keyboard focus scrolls to it");
+ await plan.check();await plan.uncheck();
  await add("Notes","Review tag","Text");await page.getByRole("textbox",{name:"Review tag",exact:true}).fill("Patient");
  await add("Performance","Risk plan","Text");await page.getByRole("textbox",{name:"Risk plan",exact:true}).fill("Fixed risk");
  await add("Notes","Reviewer","Text");await page.getByRole("textbox",{name:"Reviewer",exact:true}).fill("Self");
@@ -36,7 +38,7 @@ try {
  await page.reload();
  assert.equal(await page.getByRole("textbox",{name:"Review tag",exact:true}).inputValue(),"Patient");
  assert.equal(await page.getByRole("spinbutton",{name:"Confidence",exact:true}).inputValue(),"0");
- assert.match(await page.getByRole("combobox",{name:"Followed plan",exact:true}).innerText(),/No/);
+ assert.equal(await plan.isChecked(),false);
  await page.getByRole("button",{name:"Cancel",exact:true}).click();await page.getByRole("button",{name:"New trade",exact:true}).click();
  assert.equal(await page.getByRole("textbox",{name:"Review tag",exact:true}).inputValue(),"");
  assert.match(await page.getByRole("combobox",{name:"Market condition",exact:true}).innerText(),/EMPTY/);

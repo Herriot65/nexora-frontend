@@ -5,6 +5,7 @@ import TradeDetailPanel from "../src/components/journal/TradeDetailPanel";
 import TradePanel from "../src/components/journal/TradePanel";
 import { createTrade, updateTrade } from "../src/api/trades.api";
 import api from "../src/api/axios";
+import { journalOptions } from "./support/journal-options.js";
 import "../src/index.css";
 import { JournalContext } from "../src/journals/JournalContext";
 import { setUserTimezone } from "../src/lib/timezone";
@@ -62,6 +63,8 @@ window.__uploadedImages = [];
 window.__definitionWrites = 0;
 api.defaults.adapter = async (config) => {
   const reply = (data) => ({ data, status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config });
+  const options = journalOptions(config);
+  if (options !== undefined) return reply(options);
   if(config.url.includes('/drafts/')) {
     if(!new URLSearchParams(location.search).has('cloud')){const error=new Error('Cloud offline in this fixture');error.response={status:503};throw error;}
     const response=await fetch('/__cloud'+config.url,{method:config.method.toUpperCase(),body:config.method==='get'?undefined:config.data,headers:config.data instanceof FormData?undefined:{'Content-Type':'application/json'}});

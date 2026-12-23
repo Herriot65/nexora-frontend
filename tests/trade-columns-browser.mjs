@@ -18,7 +18,7 @@ try {
   const box=await picker.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1);await picker.screenshot({path:`artifacts/trade-columns/columns-${width}.png`});
   await page.keyboard.press('Escape');
   for(const label of ['Exit reason','Reference TF','Mindset','Plan followed','Count'])await page.getByRole('columnheader',{name:label,exact:true}).waitFor();
-  const row=page.locator('tbody tr').first();for(const text of ['BUY LIMIT','TP','H4','Patient','No','0'])assert.ok(await row.getByText(text,{exact:true}).count()>0,text);
+  const row=page.locator('tbody tr').first();for(const text of ['BUY LIMIT','TP','H4','Patient','No','0.00'])assert.ok(await row.getByText(text,{exact:true}).count()>0,text);
   await page.reload();await page.getByRole('columnheader',{name:'Mindset',exact:true}).waitFor();
   await page.evaluate(()=>{window.__columnFields=window.__columnFields.filter(f=>f.id!==104).map(f=>f.id===103?{...f,label:'Mindset now'}:f);});
   await page.getByRole('button',{name:'Columns',exact:true}).click();await picker.getByRole('checkbox',{name:'Mindset now',exact:true}).waitFor();assert.equal(await picker.getByRole('checkbox',{name:'Plan followed',exact:true}).count(),0);
