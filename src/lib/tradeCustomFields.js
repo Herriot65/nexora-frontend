@@ -53,6 +53,19 @@ export function formatCustomValue(field, value, {currency = "$"} = {}) {
     default: return String(value);
   }
 }
+// Whether a form value has the shape its field type holds. A draft saved before the field's type
+// changed can still hold the old shape; its control then shows empty instead of breaking.
+export function fitsFieldType(type, value) {
+  if (value === null || value === undefined || value === "") return true;
+  switch (type) {
+    case "multiselect": case "files": return Array.isArray(value);
+    case "longtext": return typeof value === "object" && !Array.isArray(value);
+    case "boolean": return typeof value === "boolean";
+    case "number": case "rating": return (typeof value === "number" || typeof value === "string") && Number.isFinite(Number(value));
+    case "date": return typeof value === "string" && /^\d{4}-\d{2}-\d{2}(T|$)/.test(value);
+    default: return typeof value === "string" || typeof value === "number";
+  }
+}
 export function customFieldOptions(text) {
   return [...new Set(text.split(/[\n,]/).map(value=>value.trim()).filter(Boolean))];
 }

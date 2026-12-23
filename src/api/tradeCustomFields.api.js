@@ -1,6 +1,6 @@
 import api from "./axios";
 import { USE_MOCK } from "@/mocks/mockData";
-import { normalizeField } from "@/lib/tradeCustomFields";
+import { OPTION_FIELD_TYPES, fitsFieldType, normalizeField } from "@/lib/tradeCustomFields";
 const key = journalId => `journal_custom_fields_${journalId}`;
 export async function deleteTradeCustomField(journalId,id) {
   if(USE_MOCK) {
@@ -61,4 +61,22 @@ export async function updateTradeCustomFieldConfig(journalId,id,config) {
     localStorage.setItem(key(journalId),JSON.stringify(fields.map(item=>item.id===field.id?updated:item)));return normalizeField(updated);
   }
   const {data}=await api.patch(`/journals/${journalId}/custom-fields/${id}/`,{config});return normalizeField(data);
+}
+
+// Edits a field's name, type and settings together. For a type change, `value` is the open form's value
+// and comes back converted. When saved values don't fit the new type, the server answers 409 with
+// `lost` (how many trades) and changes nothing until the call is repeated with `clear_values`.
+export async function updateTradeCustomField(journalId,id,changes) {
+  if(USE_MOCK) {
+    const {value,...rest}=changes,fields=read(journalId),field=fields.find(item=>String(item.id)===String(id));
+    if(!field)throw new Error('Field no longer exists.');
+    if(rest.label&&fields.some(other=>other.id!==field.id&&other.section===field.section&&other.label.toLowerCase()===rest.label.toLowerCase()))throw new Error('A field with this name already exists in this section.');
+    delete rest.clear_values;
+    const type=rest.field_type??field.field_type,bothChoices=OPTION_FIELD_TYPES.has(type)&&OPTION_FIELD_TYPES.has(field.field_type);
+    const updated={...field,...rest,options:bothChoices||!rest.field_type?field.options:rest.options??[],config:rest.field_type?rest.config??{}:{...(field.config??{}),...rest.config}};
+    localStorage.setItem(key(journalId),JSON.stringify(fields.map(item=>item.id===field.id?updated:item)));
+    return {field:normalizeField(updated),value:fitsFieldType(type,value)?value??null:null};
+  }
+  const {data:{value=null,...field}}=await api.patch(`/journals/${journalId}/custom-fields/${id}/`,changes);
+  return {field:normalizeField(field),value};
 }

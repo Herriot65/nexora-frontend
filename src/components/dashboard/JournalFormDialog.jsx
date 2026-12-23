@@ -1,3 +1,4 @@
+import { isTouchLayout } from "@/lib/touchLayout";
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect } from "react";
@@ -90,7 +91,7 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
             <Input
               id="journal-name"
               placeholder={t("e.g. FTMO Challenge, Personal Account")}
-              autoFocus
+              autoFocus={!isTouchLayout()}
               aria-invalid={!!errors.name}
               {...register("name")}
             />

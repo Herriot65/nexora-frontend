@@ -98,6 +98,7 @@ function TradesTab({ breakEvenMethod, journalId }) {
     sortDir: "desc",
   });
   const [panel, setPanel] = useState(null);
+  const [fieldsVersion, setFieldsVersion] = useState(0);
   const prefix = query.sortDir === "desc" ? "-" : "";
   const sortColumn =
     query.sortField === "r"
@@ -222,6 +223,7 @@ function TradesTab({ breakEvenMethod, journalId }) {
             sort={sort}
             onSort={onSort}
             displayUnit={displayUnit}
+            fieldsVersion={fieldsVersion}
           />
         ) : !error ? (
           <><p className="text-xs text-muted-foreground" aria-live="polite">{totalCount} {t(totalCount===1?"trade":"trades")}</p><EmptyTrades hasFilters={!!query.search || !!query.status} /></>
@@ -261,6 +263,7 @@ function TradesTab({ breakEvenMethod, journalId }) {
         onClose={() => setPanel(null)}
         onSave={handleSave}
         onDelete={handleDelete}
+        onFieldsChanged={()=>{setFieldsVersion(version=>version+1);refreshAnalytics?.();refetch();}}
         catalog={catalog}
         journalId={journalId}
         defaultUnit={displayUnit}

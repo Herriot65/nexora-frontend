@@ -206,6 +206,7 @@ export default memo(function TradeTable({
   showJournal = false,
   totalCount,
   updating = false,
+  fieldsVersion = 0,
 }) {
   useLanguage();
   useAuth(); // Subscribe to account timezone changes even when table props stay stable.
@@ -214,7 +215,7 @@ export default memo(function TradeTable({
   const {metadata:statusAppearance}=useOptionAppearance("trade-status");
   const {metadata:properties}=useOptionAppearance("__properties__");
   const {order:fieldOrder}=useEntryFieldOrder();
-  const definitions = useTradeCustomFields(journalId, {enabled: !!journalId && !showJournal});
+  const definitions = useTradeCustomFields(journalId, {enabled: !!journalId && !showJournal, version: fieldsVersion});
   const exitReasonDefinition = findRoleField(definitions.fields,'exit_reason');
   const allColumns = [
     ...Object.values(ENTRY_FIELDS).flat().map(([field,label])=>({id:COLUMN_IDS[field]??field,propertyId:field,field,label:preferences.label(field,t(label)),sortKey:SORT_KEYS[field]})),
