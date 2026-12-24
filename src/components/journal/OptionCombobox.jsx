@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, GripVertical, Info, MoreHorizontal, Plus, Star, Trash2, X } from 'lucide-react';
 import MobilePickerContent from '@/components/ui/mobile-picker-content';
@@ -174,7 +175,7 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
         </div> : <>
           <input ref={searchRef} role="combobox" aria-label={`Search ${label}`} aria-controls={listId} aria-expanded="true" aria-activedescendant={active>=0?`${listId}-${active}`:undefined} autoComplete="off" placeholder={t(onCreate ? 'Search or create…' : 'Search for an option…')} value={query} maxLength={maxLength} onChange={event=>{setQuery(uppercase?event.target.value.toUpperCase():event.target.value);setActive(-1);setError('');}} onKeyDown={keyDown} className="mb-1 h-11 w-full shrink-0 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm outline-none focus:ring-1 focus:ring-primary/50"/>
           <p className="px-2 py-1 text-[11px] text-zinc-400">{t(onCreate ? "Select an option or create one" : "Select an option")}</p>
-          {allItems.some(item=>metadata[String(item.value)]?.hidden)&&<label className="flex items-center gap-2 px-2 py-1 text-xs text-zinc-400"><input type="checkbox" checked={showHidden} onChange={event=>setShowHidden(event.target.checked)}/>Show deleted built-in options</label>}
+          {allItems.some(item=>metadata[String(item.value)]?.hidden)&&<Checkbox className="px-2 py-1 text-xs text-zinc-400" checked={showHidden} onChange={event=>setShowHidden(event.target.checked)} label="Show deleted built-in options"/>}
           <div id={listId} role="listbox" aria-label={label} aria-multiselectable={multiple||undefined} data-option-scroll="options" className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y [scrollbar-width:thin]">
             {!multiple && allowClear && <button type="button" disabled={busy} onClick={()=>select('')} className={`${buttonClass} w-full text-left text-zinc-500`}>{t('Not set')}</button>}
             {matches.map((item,index)=><div key={item.value} data-option-row={item.value} data-dragging={dragging===item.value || undefined} className={`flex min-w-0 flex-wrap items-center rounded-md ${active===index?'bg-zinc-800':''} ${dragging===item.value?'opacity-50 ring-1 ring-zinc-500':''}`}>

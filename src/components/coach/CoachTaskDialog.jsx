@@ -1,3 +1,4 @@
+import { Switch } from "@/components/ui/switch";
 import { useLanguage } from "@/i18n/useLanguage";
 import { translate as t } from "@/i18n/language";
 import { getUserTimezone } from "@/lib/timezone";
@@ -53,7 +54,7 @@ export default function CoachTaskDialog({ journalId, task, seed, onClose, onSave
         </div>
         <div className="rounded-lg bg-primary/5 px-3 py-2"><p className="break-words text-xs leading-5 text-muted-foreground">{scheduleSummary(value)}</p></div>
       </fieldset>
-      <details className="rounded-xl border border-border p-3"><summary className="cursor-pointer text-xs font-medium">{t("Advanced options")}</summary><div className="mt-4 space-y-4"><label className="text-xs font-medium">{t("Timezone")}<input required maxLength={64} className={`${fieldClass} mt-2`} value={value.timezone} onChange={e => set("timezone", e.target.value)} list="coach-timezones" /><datalist id="coach-timezones">{["UTC", "America/New_York", "America/Chicago", "America/Los_Angeles", "Europe/London", "Europe/Paris", "Asia/Dubai", "Asia/Tokyo", "Australia/Sydney"].map(zone => <option key={zone} value={zone} />)}</datalist></label><CoachConfiguration scheduled value={value.configuration} onChange={next => set("configuration", next)} /><label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={value.enabled} onChange={e => set("enabled", e.target.checked)} />{t("Enable task")}</label></div></details>
+      <details className="rounded-xl border border-border p-3"><summary className="cursor-pointer text-xs font-medium">{t("Advanced options")}</summary><div className="mt-4 space-y-4"><label className="text-xs font-medium">{t("Timezone")}<input required maxLength={64} className={`${fieldClass} mt-2`} value={value.timezone} onChange={e => set("timezone", e.target.value)} list="coach-timezones" /><datalist id="coach-timezones">{["UTC", "America/New_York", "America/Chicago", "America/Los_Angeles", "Europe/London", "Europe/Paris", "Asia/Dubai", "Asia/Tokyo", "Australia/Sydney"].map(zone => <option key={zone} value={zone} />)}</datalist></label><CoachConfiguration scheduled value={value.configuration} onChange={next => set("configuration", next)} /><Switch className="justify-start text-xs" checked={value.enabled} onChange={enabled => set("enabled", enabled)} label={t("Enable task")} /></div></details>
 
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex justify-end gap-2"><Button variant="outline" type="button" disabled={busy} onClick={onClose}>{t("Cancel")}</Button><Button disabled={busy} type="submit">{busy && <Loader2 className="size-4 animate-spin" />}{t("Save task")}</Button></div>

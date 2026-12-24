@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import { useLanguage } from "@/i18n/useLanguage";
 import { translate as t } from "@/i18n/language";
 import { PERIODS, SECTION_OPTIONS, TRADE_SCOPES, fieldClass } from "./coachConfiguration.js";
@@ -30,6 +31,6 @@ export default function CoachConfiguration({ value, onChange, scheduled = false 
     <label className="block text-xs font-medium">{t("Current goal")} <span className="font-normal text-muted-foreground">{t("(optional)")}</span><input className={`${fieldClass} mt-2`} maxLength={1000} value={value.goal} onChange={e => set("goal", e.target.value)} placeholder={t("e.g. Wait for confirmation before every entry")} /><span className="mt-1 block font-normal leading-5 text-muted-foreground">{t("Choose a habit you can control. The coach will look for supporting evidence.")}</span></label>
     </div></details>
     {!value.trade_id && <label className="block text-xs font-medium">{t("Instrument")} <span className="font-normal text-muted-foreground">{t("(optional)")}</span><input className={`${fieldClass} mt-2`} maxLength={50} value={value.instrument} onChange={e => set("instrument", e.target.value)} placeholder={t("All instruments, or a symbol such as EURUSD")} /></label>}
-    <label className="flex items-start gap-3 text-xs"><input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={value.screenshots} onChange={e => set("screenshots", e.target.checked)} /><span>{t("Include attached screenshots")}<span className="mt-1 block leading-5 text-muted-foreground">{t("Let the coach inspect up to three relevant images from your journal.")}</span></span></label>
+    <Checkbox className="items-start text-xs" checked={value.screenshots} onChange={e => set("screenshots", e.target.checked)} label={<span>{t("Include attached screenshots")}<span className="mt-1 block leading-5 text-muted-foreground">{t("Let the coach inspect up to three relevant images from your journal.")}</span></span>} />
   </div>;
 }

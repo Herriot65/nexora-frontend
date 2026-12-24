@@ -55,10 +55,18 @@ export default function CustomFieldInput({ definition, field: formField, props, 
     case "rating":
       return <RatingInput id={props.id} label={definition.label} stars={config.style === "stars"} halfStars={false} step={0.5} value={field.value ?? null}
         onChange={value => field.onChange(value)} onBlur={field.onBlur} />;
-    case "date":
-      return <DateTimePicker {...props} label={definition.label} value={toPicker(field.value)} withTime={config.time}
-        onChange={value => field.onChange(fromPicker(value, config.time))}
-        includeTime={onUpdateConfig ? { value: config.time, onChange: time => onUpdateConfig(definition.id, { time }) } : undefined} />;
+    case "date": {
+      // With an end date the field stores "start/end".
+      const [start = "", end = ""] = String(field.value ?? "").split("/");
+      const join = (from, to) => !from && !to ? null : !to ? from : !from ? to : `${from}/${to}`;
+      const setStart = value => field.onChange(join(fromPicker(value, config.time), config.end ? end || null : null));
+      const setEnd = value => field.onChange(join(start || null, fromPicker(value, config.time)));
+      const canEdit = !!onUpdateConfig;
+      return <DateTimePicker {...props} label={definition.label} value={toPicker(start)} withTime={config.time} onChange={setStart}
+        pair={config.end || canEdit ? { label: `${definition.label} – ${t("End")}`, value: toPicker(end), onChange: setEnd } : undefined}
+        combined={!!config.end} onCombinedChange={canEdit ? on => onUpdateConfig(definition.id, { end: on }) : undefined}
+        includeTime={canEdit ? { value: config.time, onChange: time => onUpdateConfig(definition.id, { time }) } : undefined} />;
+    }
     case "number": {
       const prefix = config.format === "currency" ? "$" : "", suffix = config.format === "percent" ? "%" : config.format === "r" ? "R" : "";
       return <div className="relative">
