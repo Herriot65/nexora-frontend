@@ -26,7 +26,9 @@ export const tradeSchema = z.object({
   emotions:             z.array(z.string()),
   mistakes:             z.array(z.string()),
   notes:                z.string().nullable().optional(),
-  custom_fields:        z.record(z.string(), z.union([z.string().max(2000), z.number().finite(), z.boolean(), z.null()])).default({}),
+  custom_fields:        z.record(z.string(), z.union([z.string().max(2000), z.number().finite(), z.boolean(), z.null(),
+    // Multi-select choices, image IDs and long text documents.
+    z.array(z.union([z.string(), z.number()])), z.object({ type: z.literal("doc") }).loose()])).default({}),
 }).refine(values => {
   const entry = parseTradeDateTime(values.entry_datetime);
   const exit = parseTradeDateTime(values.exit_datetime);

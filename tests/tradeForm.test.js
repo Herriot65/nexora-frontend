@@ -20,6 +20,8 @@ test("trade score accepts zero/ten, optional blanks, and rejects invalid scores"
  assert.equal(tradeSchema.parse({...valid,trade_score:""}).trade_score,null);
  for(const value of [-1,11,"invalid"]) assert.equal(tradeSchema.safeParse({...valid,trade_score:value}).success,false);
  assert.equal(tradeSchema.parse(valid).reference_timeframe,"H4");
+ const custom={"1":["o_a","o_b"],"2":[4,7],"3":{type:"doc",content:[{type:"paragraph"}]},"4":"2026-12-01/2026-12-05","5":null};
+ assert.deepEqual(tradeSchema.parse({...valid,custom_fields:custom}).custom_fields,custom);
 });
 test("date conversion preserves UTC instants, sub-minute precision, and zero P&L",()=>{
  for(const iso of ["2026-11-03T10:45:32.123Z","2026-11-03T00:15:00+05:30","2026-03-08T01:30:00-05:00"]){

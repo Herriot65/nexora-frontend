@@ -21,7 +21,8 @@ import { useJournal } from "@/journals/useJournal";
 import { getUserTimezone } from "@/lib/timezone";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Trash2, Star, Hash, Images, NotebookPen } from "lucide-react";
+import { Trash2, Star, Hash } from "lucide-react";
+import { fieldIcon } from "./fieldTypeIcons";
 import FieldModeToggle from "./FieldModeToggle";
 import { UNIT_OPTIONS, riskAmount, tradeAmount } from "@/lib/analytics";
 
@@ -784,8 +785,8 @@ export default function TradePanel({
                 </div>
               )}
               <TradeFieldList hiddenFieldsSlot={hiddenFieldsSlot} propertyType={F} active={customizingSection !== null} customFields={customFields} entryFields={entryFields} errorFields={[...(!allValues.asset?.trim()?['asset']:[]),...(!fromInputDt(allValues.entry_datetime,timezone)?['entry_datetime']:[]),...(!allValues.side?['side']:[]),...Object.keys(errors).flatMap(key=>key==='custom_fields'?Object.keys(errors.custom_fields??{}).map(id=>`custom-${id}`):key==='asset_id'?['asset']:key==='exit_datetime'?['entry_datetime','exit_datetime']:[key])]} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization(customizingSection !== null ? null : "all")} onPendingChange={setPropertySaving} beforeNotes={<div className="trade-field-slot trade-field-wide flex min-w-0 justify-start"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error} builtIns={[
-                {value:"builtin-screenshots",label:"Trade Screenshots",icon:Images,removed:!entryFields.visible("screenshots"),onAdd:async name=>{if(name!==t("Trade Screenshots"))entryFields.change("screenshots",{label:name});const ok=await entryFields.restore("screenshots");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
-                {value:"builtin-notes",label:"General trade notes",icon:NotebookPen,removed:!entryFields.visible("notes"),onAdd:async name=>{if(name!==t("General trade notes"))entryFields.change("notes",{label:name});const ok=await entryFields.restore("notes");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
+                {value:"builtin-screenshots",label:"Trade Screenshots",icon:fieldIcon("screenshots"),removed:!entryFields.visible("screenshots"),onAdd:async name=>{if(name!==t("Trade Screenshots"))entryFields.change("screenshots",{label:name});const ok=await entryFields.restore("screenshots");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
+                {value:"builtin-notes",label:"General trade notes",icon:fieldIcon("notes"),removed:!entryFields.visible("notes"),onAdd:async name=>{if(name!==t("General trade notes"))entryFields.change("notes",{label:name});const ok=await entryFields.restore("notes");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
               ]}/></div>}>
                 {/* ── Execution ── */}
                 <section>
