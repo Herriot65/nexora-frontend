@@ -17,6 +17,7 @@ export default function SelectField({
   className,
   translateOptions = false,
   showChevron = true,
+  valueDisplay,
   ...triggerProps
 }) {
   useLanguage();
@@ -36,13 +37,13 @@ export default function SelectField({
         )}
       >
         <SelectPrimitive.Value>
-          {selected ? (() => {
+          {valueDisplay ?? (selected ? (() => {
             const chosen = options.find((option) => String(typeof option === "object" ? option.value : option) === selected);
             const Icon = typeof chosen === "object" ? chosen.icon : null;
             return <span className="flex min-w-0 items-center gap-2">{Icon && <Icon className="size-3.5 shrink-0 text-zinc-500" aria-hidden="true" />}<span className="truncate">{optionLabel(chosen?.label ?? selected)}</span></span>;
           })() : (
             <span className="text-zinc-500">{t(placeholder)}</span>
-          )}
+          ))}
         </SelectPrimitive.Value>
         {showChevron && <SelectPrimitive.Icon>
           <ChevronDown className="size-3.5 shrink-0 text-zinc-500" />

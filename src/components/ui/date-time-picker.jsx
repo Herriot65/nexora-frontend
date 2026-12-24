@@ -14,6 +14,28 @@ import { parseTradeDateTime, toTradeDateTimeInput, changeTradeDate, changeTradeC
 import "react-day-picker/style.css";
 import "./date-time-picker.css";
 import { getUserTimezone } from "@/lib/timezone";
+import { DATE_FORMATS, TIME_FORMATS, formatClock, formatDay, parseClock, setDateDisplay, useDateDisplay } from "@/lib/dateDisplay";
+import { useAuth } from "@/auth/useAuth";
+
+// Every time zone with its current offset, worked out once on first use.
+let zoneOptions = null;
+function timeZoneOptions() {
+  if (zoneOptions) return zoneOptions;
+  const offset = zone => { try { return new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" }).formatToParts(new Date()).find(part => part.type === "timeZoneName")?.value ?? ""; } catch { return ""; } };
+  const zones = [...new Set(["UTC", ...(Intl.supportedValuesOf?.("timeZone") || [])])];
+  zoneOptions = zones.map(zone => ({ value: zone, label: `${zone.replaceAll("_", " ")} (${offset(zone)})`, offset: offset(zone) }));
+  return zoneOptions;
+}
+
+// A settings row whose value opens a list, like Notion's "Date format  Full date >".
+function SettingSelect({ label, value, options, onChange, compact, display, translateOptions = true }) {
+  return <div className={compact ? "flex items-center justify-between gap-3 px-2.5 py-0.5 text-[12px] text-zinc-300" : "trade-date-setting flex items-center justify-between gap-3 pl-3 pr-1 text-zinc-200"}>
+    <span className="shrink-0">{label}</span>
+    <SelectField label={label} value={value} onValueChange={onChange} options={options} allowClear={false} translateOptions={translateOptions}
+      valueDisplay={display}
+      className={`w-auto min-w-0 max-w-[60%] justify-end gap-1 border-0 bg-transparent px-1.5 text-zinc-400 hover:border-0 hover:text-zinc-100 focus-visible:ring-0 ${compact ? "h-7 text-[12px]" : "h-10 text-[14px]"}`} />
+  </div>;
+}
 
 export function CalendarDropdown({ options, value, onChange, "aria-label": label, disabled }) {
   useLanguage();
@@ -22,17 +44,10 @@ export function CalendarDropdown({ options, value, onChange, "aria-label": label
 
 const dayStart = date => date ? Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) : null;
 const formatDate = (date, options) => date ? new Intl.DateTimeFormat(getLanguage(), {timeZone:"UTC", ...options}).format(date) : null;
-const FULL = {month:"short", day:"numeric", year:"numeric"}, SHORT = {month:"short", day:"numeric"}, NUMERIC = {day:"2-digit", month:"2-digit", year:"numeric"};
+const FULL = {month:"short", day:"numeric", year:"numeric"}, SHORT = {month:"short", day:"numeric"};
 function clockOf(value) {
   const [hour="00", minute="00"] = (value?.split("T")[1] || "00:00:00").split(":");
   return `${hour}:${minute}`;
-}
-// Accepts "9", "930", "0930", "9:30" or "09:30" and returns "HH:MM", or null.
-function parseClock(text) {
-  const digits = String(text).replace(/\D/g, "");
-  if (!digits || digits.length > 4) return null;
-  const [hour, minute] = digits.length <= 2 ? [digits, "0"] : [digits.slice(0, -2), digits.slice(-2)];
-  return Number(hour) <= 23 && Number(minute) <= 59 ? `${hour.padStart(2, "0")}:${minute.padStart(2, "0")}` : null;
 }
 
 function ClockInput({ value, onCommit, onFocus, label, placeholder, className = "w-11 shrink-0 text-right" }) {
@@ -108,6 +123,8 @@ function TimeStepper({ value, onChange, label }) {
  */
 export default function DateTimePicker({value, onChange, onBlur, label, id, invalid, ref: triggerRef, pair, combined = false, onCombinedChange, withTime = true, includeTime}) {
   useLanguage();
+  const display = useDateDisplay();
+  const auth = useAuth();
   const timezone = getUserTimezone();
   const [open,setOpen]=useState(false),[mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 639px)').matches);
   const [active,setActive]=useState('start');
@@ -190,7 +207,19 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
     otherEnd: date => {const other=active==='end'?startDay:endDay;return other!==null && dayStart(date)===other;},
   } : undefined;
   const triggerLabel = both ? `${label} → ${pair.label}` : label;
-  const shown = (date, raw) => date ? <>{formatDate(date, both ? SHORT : FULL)}{withTime && <span className="ml-1.5 text-xs tabular-nums text-zinc-400">{clockOf(raw)}</span>}</> : null;
+  const day = (date, options = FULL) => formatDay(date, display.date, options, getLanguage());
+  const clock = raw => formatClock(clockOf(raw), display.time);
+  const shown = (date, raw) => date ? <>{day(date, both ? SHORT : FULL)}{withTime && <span className="ml-1.5 text-xs tabular-nums text-zinc-400">{clock(raw)}</span>}</> : null;
+  const zoneValue = auth?.user?.timezone || "browser";
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const settings = compact => <>
+    <SettingSelect compact={compact} label={t("Date format")} value={display.date} options={DATE_FORMATS} onChange={date => setDateDisplay({ date })} />
+    {withTime && <SettingSelect compact={compact} label={t("Time format")} value={display.time} options={TIME_FORMATS} onChange={time => setDateDisplay({ time })} />}
+    {withTime && auth?.updatePreferences && <SettingSelect compact={compact} translateOptions={false} label={t("Time zone")} value={zoneValue}
+      display={timeZoneOptions().find(zone => zone.value === (zoneValue === "browser" ? browserZone : zoneValue))?.offset || zoneValue}
+      options={[{ value: "browser", label: `${t("Browser")} (${browserZone.replaceAll("_", " ")})` }, ...timeZoneOptions()]}
+      onChange={zone => auth.updatePreferences({ timezone: zone === "browser" ? "" : zone }).catch(() => {})} />}
+  </>;
 
   return <Surface open={open} onOpenChange={changeOpen}>
     <Trigger asChild>
@@ -205,10 +234,10 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
       <div className="trade-date-group space-y-1 rounded-xl p-1.5">
         {rows.map(row => {const date=parseTradeDateTime(row.value);return <div key={row.key} data-active={row.key===editing.key||undefined} className="trade-date-row flex h-9 items-center rounded-lg border px-2.5 text-[13px] sm:h-8 sm:text-[12.5px]">
           <button type="button" aria-label={`${row.label}: ${t("choose day")}`} aria-pressed={row.key===editing.key} onClick={()=>focusRow(row)} className="min-w-0 flex-1 truncate text-left tabular-nums">
-            {date ? formatDate(date,NUMERIC) : <span className="text-zinc-500">{formatDate(today,NUMERIC)}</span>}
+            {date ? day(date) : <span className="text-zinc-500">{day(today)}</span>}
           </button>
           {withTime && <><span aria-hidden="true" className="trade-date-divider h-4 w-px shrink-0"/>
-            <ClockInput className="min-w-0 flex-1 pl-3" label={`${row.label} – ${t("Time")}`} value={row.value ? clockOf(row.value) : ""} placeholder={clockOf(toTradeDateTimeInput(now,timezone))} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
+            <ClockInput className="min-w-0 flex-1 pl-3" label={`${row.label} – ${t("Time")}`} value={row.value ? clock(row.value) : ""} placeholder={clock(toTradeDateTimeInput(now,timezone))} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
         </div>;})}
       </div>
       <div className="trade-date-group rounded-xl px-1.5 pb-1 pt-0.5">
@@ -227,6 +256,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
           <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
         </label>}
+        {settings(false)}
         <button type="button" className="trade-date-setting flex w-full items-center px-3 text-left text-zinc-400 hover:text-zinc-100" onClick={()=>{editing.onChange("");if(!both){setOpen(false);onBlur?.();}}}>{t("Clear")}</button>
       </div>
       </div>
@@ -235,17 +265,17 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
       <div className="trade-date-card space-y-1">
         {rows.map(row => {const date=parseTradeDateTime(row.value);return <div key={row.key} data-active={row.key===editing.key||undefined} className="trade-date-row flex h-8 items-center rounded-md border px-2 text-[12.5px]">
           <button type="button" aria-label={`${row.label}: ${t("choose day")}`} aria-pressed={row.key===editing.key} onClick={()=>focusRow(row)} className="min-w-0 flex-1 truncate text-left">
-            {date ? formatDate(date,FULL) : <span className="text-zinc-500">{row.key==='end'?t("End"):t("Date")}</span>}
+            {date ? day(date) : <span className="text-zinc-500">{row.key==='end'?t("End"):t("Date")}</span>}
           </button>
           {withTime && <><span aria-hidden="true" className="trade-date-divider mx-1.5 h-3.5 w-px shrink-0"/>
-            <ClockInput label={`${row.label} – ${t("Time")}`} value={clockOf(row.value)} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
+            <ClockInput className={display.time==="12"?"w-16 shrink-0 text-right":undefined} label={`${row.label} – ${t("Time")}`} value={clock(row.value)} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
         </div>;})}
       </div>
       <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} today={today} month={month} onMonthChange={setMonth} onSelect={setDay} modifiers={modifiers} modifiersClassNames={both?{rangeStart:'trade-range-start',rangeEnd:'trade-range-end',rangeMiddle:'trade-range-middle',otherEnd:'trade-other-end'}:undefined}
         formatters={{formatCaption:date=>formatDate(date,{month:"short",year:"numeric"}),formatWeekdayName:date=>formatDate(date,{weekday:"short"}).slice(0,2)}}
         timeZone="UTC" showOutsideDays weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} className="mt-0.5" />
       {withTime && <TimeStepper label={editing.label} value={clockOf(baseOf(editing)||toTradeDateTimeInput(now,timezone))} onChange={stepEditing} />}
-      {(pair || includeTime) && <div className="trade-date-settings mt-1 divide-y divide-white/5 overflow-hidden rounded-lg">
+      <div className="trade-date-settings mt-1 divide-y divide-white/5 overflow-hidden rounded-lg">
         {pair && <label htmlFor={switchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-2.5 py-1.5 text-[12px] text-zinc-300">
           <span>{t("End date")}</span>
           <input id={switchId} type="checkbox" role="switch" aria-checked={both} checked={both} onChange={event=>toggleEnd(event.target.checked)} className="peer sr-only"/>
@@ -256,7 +286,8 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
           <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative h-4 w-7 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
         </label>}
-      </div>}
+        {settings(true)}
+      </div>
       </div>
       <div className="mt-1.5 flex shrink-0 items-center justify-between border-t border-zinc-800/80 pt-1.5">
         <button type="button" className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10" onClick={selectNow}>{t("Now")}</button>

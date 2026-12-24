@@ -1,3 +1,4 @@
+import { formatClock, formatDay } from "./dateDisplay.js";
 import { TRADE_VARIABLES, evaluateFormula, formulaNames, parseFormula } from "./formula.js";
 export const TRADE_SECTIONS = [
   {value:"execution",label:"EXECUTION"}, {value:"performance",label:"PERFORMANCE"},
@@ -53,8 +54,8 @@ export function formatCustomValue(field, value, {currency = "$"} = {}) {
       const [day, clock] = String(value).split("T");
       const date = new Date(`${day}T00:00:00Z`);
       if (!Number.isFinite(date.getTime())) return String(value);
-      const text = new Intl.DateTimeFormat(undefined, {timeZone:"UTC", month:"short", day:"numeric", year:"numeric"}).format(date);
-      return clock ? `${text} ${clock.slice(0,5)}` : text;
+      const text = formatDay(date);
+      return clock ? `${text} ${formatClock(clock.slice(0,5))}` : text;
     }
     default: return String(value);
   }

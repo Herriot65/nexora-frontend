@@ -58,3 +58,15 @@ test("clock edits retain precision and use the local calendar day for empty date
  assert.equal(changeTradeClock("","00:00","Pacific/Honolulu","2027-01-01T05:00:00Z"),"2026-12-31T00:00:00");
  for(const invalid of ["24:00","12:60","9:00",""])assert.equal(changeTradeClock("2026-11-03T10:45:32.123",invalid),"2026-11-03T10:45:32.123");
 });
+
+test("date display formats and 12-hour clock typing", async () => {
+  const { formatDay, formatClock, parseClock } = await import("../src/lib/dateDisplay.js");
+  const day = new Date("2026-12-24T00:00:00Z");
+  assert.equal(formatDay(day, "dmy"), "24/12/2026");
+  assert.equal(formatDay(day, "mdy"), "12/24/2026");
+  assert.equal(formatDay(day, "ymd"), "2026/12/24");
+  assert.equal(formatClock("17:05", "12"), "5:05 PM");
+  assert.equal(formatClock("00:30", "12"), "12:30 AM");
+  assert.equal(formatClock("17:05", "24"), "17:05");
+  assert.equal(parseClock("5:05 pm"), "17:05"); assert.equal(parseClock("12am"), "00:00"); assert.equal(parseClock("930"), "09:30");
+});
