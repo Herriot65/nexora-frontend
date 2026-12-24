@@ -23,8 +23,8 @@ export async function renameProperty(page, from, to) {
   await dialog.waitFor({state:'hidden'});
 }
 export async function editProperty(page, label) {
-  await (await propertyMenu(page,label)).getByRole('menuitem',{name:'Edit property',exact:true}).click();
-  return page.getByRole('dialog',{name:'Edit property',exact:true});
+  await (await propertyMenu(page,label)).getByRole('menuitem',{name:'Change type',exact:true}).click();
+  return page.getByRole('dialog',{name:'Change type',exact:true});
 }
 export async function layout(page, label, finish=false) {
   const trigger=page.getByRole('button',{name:`Property settings for ${label}`,exact:true});
