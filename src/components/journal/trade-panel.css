@@ -169,7 +169,7 @@
 .trade-panel-header { padding-block: 14px; border-color: rgb(255 255 255 / .06); }
 .trade-panel-footer { padding-block: 12px; border-color: rgb(255 255 255 / .06); background: hsl(var(--background) / .85); backdrop-filter: blur(8px); }
 .trade-panel-flat .trade-property:not(.trade-property-document) {
-  grid-template-columns: minmax(132px, 34%) minmax(0, 1fr);
+  grid-template-columns: minmax(160px, 40%) minmax(0, 1fr);
   min-height: 40px;
   border-radius: 8px;
   padding-inline: 2px 4px;
@@ -185,6 +185,6 @@
 .trade-panel-body .trade-property-value :is(span[data-empty],button[data-empty],output[data-empty]),
 .trade-panel-body .trade-property-value [data-empty] { color: rgb(161 161 170 / .55); letter-spacing: .02em; }
 @media (max-width: 639px) {
-  .trade-panel-flat .trade-property:not(.trade-property-document) { grid-template-columns: minmax(118px, 40%) minmax(0, 1fr); min-height: 44px; }
+  .trade-panel-flat .trade-property:not(.trade-property-document) { grid-template-columns: minmax(130px, 45%) minmax(0, 1fr); min-height: 44px; }
   .trade-panel-header, .trade-panel-footer { padding-inline: 16px; }
 }
