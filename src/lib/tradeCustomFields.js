@@ -4,16 +4,16 @@ export const TRADE_SECTIONS = [
   {value:"setup",label:"SETUP"}, {value:"psychology",label:"PSYCHOLOGY"},
   {value:"notes",label:"NOTES"},
 ];
-// Types offered when making or changing a field. Link, Formula and Dropdown were taken out of the
-// list (Dec 24). Saved fields of those types keep working; Multi-select takes Dropdown's place.
+// Types offered when making or changing a field. Link and Formula were taken out of the list
+// (Dec 24); no journal had used them, and saved fields of those types would keep working.
 export const CUSTOM_FIELD_TYPES = [
   {value:"text",label:"Text"}, {value:"number",label:"Number"},
-  {value:"multiselect",label:"Multi-select"},
+  {value:"select",label:"Dropdown"}, {value:"multiselect",label:"Multi-select"},
   {value:"date",label:"Date"}, {value:"rating",label:"Rating"}, {value:"boolean",label:"Checkbox"},
   {value:"longtext",label:"Long text"}, {value:"files",label:"Files and images"},
 ];
 // Every type a saved field can have, for showing its name.
-export const ALL_FIELD_TYPES = [...CUSTOM_FIELD_TYPES, {value:"select",label:"Dropdown"}, {value:"url",label:"Link"}, {value:"formula",label:"Formula"}];
+export const ALL_FIELD_TYPES = [...CUSTOM_FIELD_TYPES, {value:"url",label:"Link"}, {value:"formula",label:"Formula"}];
 // The type list for one field: the offered types, plus its own type if that is no longer offered.
 export const fieldTypeChoices = current => CUSTOM_FIELD_TYPES.some(type => type.value === current) ? CUSTOM_FIELD_TYPES : [...CUSTOM_FIELD_TYPES, ...ALL_FIELD_TYPES.filter(type => type.value === current)];
 // Types that take the full width of the form, like the notes.
