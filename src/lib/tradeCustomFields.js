@@ -24,7 +24,7 @@ export const NUMBER_FORMATS = [
   {value:"plain",label:"Number"}, {value:"percent",label:"Percent (%)"}, {value:"currency",label:"Money ($)"}, {value:"r",label:"R multiple"},
 ];
 export const RATING_STYLES = [{value:"stars",label:"Stars (1 to 5)"}, {value:"score",label:"Score (0 to 10)"}];
-const CONFIG_DEFAULTS = {number:{format:"plain",decimals:2}, rating:{style:"stars"}, date:{time:false,end:false}, formula:{expression:"",format:"plain",decimals:2}};
+const CONFIG_DEFAULTS = {number:{format:"plain",decimals:2}, rating:{style:"stars"}, date:{time:false}, formula:{expression:"",format:"plain",decimals:2}};
 // A field's type settings, with defaults for anything an older server did not send.
 export function fieldConfig(field) {
   return {...(CONFIG_DEFAULTS[field?.field_type] ?? {}), ...(field?.config ?? {})};
