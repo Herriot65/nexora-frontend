@@ -2,7 +2,7 @@ import { useLanguage } from "@/i18n/useLanguage";
 import { translate as t } from "@/i18n/language";
 import { removableFields } from '@/hooks/useEntryFieldPreferences';
 import { useContext, useState } from 'react';
-import { Copy, EyeOff, LayoutGrid, MessageSquare, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Copy, EyeOff, Pencil, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -34,14 +34,11 @@ export default function EntryFieldActions({id,label,settings,onEditOptions,child
    <DropdownMenuContent align="start" className="z-[100] max-h-[min(420px,70dvh)] max-w-[calc(100vw-24px)] overflow-y-auto w-56">
     <DropdownMenuLabel className="break-words">{current}</DropdownMenuLabel><DropdownMenuSeparator/>
     <DropdownMenuItem disabled={!canRename} onSelect={()=>open('rename')}><Pencil/>{t('Rename')}</DropdownMenuItem>
-    <DropdownMenuItem onSelect={()=>open('property')}><SlidersHorizontal/>{t('Edit property')}</DropdownMenuItem>
-    <DropdownMenuItem disabled={!property} onSelect={()=>open('comment')}><MessageSquare/>{t('Comment')}</DropdownMenuItem>
+    {children&&<div className="px-2 py-1.5"><p className="mb-1.5 text-[11px] font-medium text-zinc-400">{t('Display')}</p>{children}</div>}
     <DropdownMenuSeparator/>
     <DropdownMenuItem disabled={!property?.canHide} title={!property?.canHide?'Required for trade records or calculations.':undefined} onSelect={()=>property.setHidden(!property.hidden)}><EyeOff/>Property visibility: {property?.hidden?'Show':'Hide'}</DropdownMenuItem>
     <DropdownMenuItem disabled={!property?.canDuplicate} onSelect={duplicate}><Copy/>{t('Duplicate property')}</DropdownMenuItem>
     <DropdownMenuItem disabled={!canRemove} variant="destructive" onSelect={()=>onRequestRemove?onRequestRemove():open('remove')}><Trash2/>{t('Delete property')}</DropdownMenuItem>
-    <DropdownMenuSeparator/>
-    <DropdownMenuItem disabled={!property} onSelect={()=>property.customize()}><LayoutGrid/>{t(property?.active?'Finish customizing layout':'Customize layout')}</DropdownMenuItem>
    </DropdownMenuContent>
   </DropdownMenu>
   <Dialog open={mode!==null} onOpenChange={value=>!value&&close()}><DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-sm">

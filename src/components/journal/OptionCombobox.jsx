@@ -6,6 +6,7 @@ import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import AnchoredPickerContent from '@/components/ui/anchored-picker-content';
 import { useOptionAppearance, OPTION_COLORS, optionColorStyle } from '@/hooks/useOptionAppearance';
 import { FieldReorderContext } from './fieldReorderContext';
+import ArchivedChoices from './ArchivedChoices';
 import { useDropdownOrder } from '@/hooks/useDropdownOrder';
 import { translate as t } from '@/i18n/language';
 import { useLanguage } from '@/i18n/useLanguage';
@@ -24,7 +25,7 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
   const [descriptionDraft,setDescriptionDraft]=useState(''),[descriptionOpen,setDescriptionOpen]=useState(false),[expandedDescription,setExpandedDescription]=useState(null);
   const appearance=item=>optionColorStyle(metadata[String(item.value)]?.color);
   const tone=item=>appearance(item)?'':item.tone??'bg-zinc-700/60';
-  const [showHidden,setShowHidden]=useState(false);
+  const [showHidden,setShowHidden]=useState(false),[showArchived,setShowArchived]=useState(false);
   const [dragging, setDragging] = useState(null);
   const dragRef = useRef(null);
   const [announcement, setAnnouncement] = useState('');
@@ -173,7 +174,7 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
         </div> : <>
           <input ref={searchRef} role="combobox" aria-label={`Search ${label}`} aria-controls={listId} aria-expanded="true" aria-activedescendant={active>=0?`${listId}-${active}`:undefined} autoComplete="off" placeholder={t(onCreate ? 'Search or create…' : 'Search for an option…')} value={query} maxLength={maxLength} onChange={event=>{setQuery(uppercase?event.target.value.toUpperCase():event.target.value);setActive(-1);setError('');}} onKeyDown={keyDown} className="mb-1 h-11 w-full shrink-0 rounded-md border border-zinc-800 bg-zinc-900 px-3 text-sm outline-none focus:ring-1 focus:ring-primary/50"/>
           <p className="px-2 py-1 text-[11px] text-zinc-400">{t(onCreate ? "Select an option or create one" : "Select an option")}</p>
-          {propertyEditor&&allItems.some(item=>metadata[String(item.value)]?.hidden)&&<label className="flex items-center gap-2 px-2 py-1 text-xs text-zinc-400"><input type="checkbox" checked={showHidden} onChange={event=>setShowHidden(event.target.checked)}/>Show deleted built-in options</label>}
+          {allItems.some(item=>metadata[String(item.value)]?.hidden)&&<label className="flex items-center gap-2 px-2 py-1 text-xs text-zinc-400"><input type="checkbox" checked={showHidden} onChange={event=>setShowHidden(event.target.checked)}/>Show deleted built-in options</label>}
           <div id={listId} role="listbox" aria-label={label} aria-multiselectable={multiple||undefined} data-option-scroll="options" className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y [scrollbar-width:thin]">
             {!multiple && allowClear && <button type="button" disabled={busy} onClick={()=>select('')} className={`${buttonClass} w-full text-left text-zinc-500`}>{t('Not set')}</button>}
             {matches.map((item,index)=><div key={item.value} data-option-row={item.value} data-dragging={dragging===item.value || undefined} className={`flex min-w-0 flex-wrap items-center rounded-md ${active===index?'bg-zinc-800':''} ${dragging===item.value?'opacity-50 ring-1 ring-zinc-500':''}`}>
@@ -187,6 +188,11 @@ export default function OptionCombobox({ value, onChange, options = [], onCreate
             {canCreate && <button id={`${listId}-${matches.length}`} type="button" disabled={busy} onClick={create} className={`${buttonClass} flex w-full items-center gap-2 border-t border-zinc-800 py-2 text-left text-primary ${active===matches.length?'bg-zinc-800':''}`}><Plus className="size-4 shrink-0"/><span className="min-w-0 break-words [overflow-wrap:anywhere]">{busy?t('Creating…'):`${t('Create')} “${trimmed}”`}</span></button>}
             {!matches.length&&!canCreate&&<p className="p-3 text-xs text-zinc-500">{t('No options found')}</p>}
           </div>
+          {/* Removed choices come back from the picker itself, since the field menu has no property dialog. */}
+          {!propertyEditor&&archived?.length>0&&onRestore&&<div className="shrink-0 border-t border-zinc-800 pt-1">
+            <button type="button" aria-expanded={showArchived} onClick={()=>setShowArchived(value=>!value)} className={`${buttonClass} w-full text-left text-xs text-zinc-400`}>{t('Archived')} ({archived.length})</button>
+            {showArchived&&<div className="px-1 pb-1"><ArchivedChoices items={archived} onRestore={onRestore} translateOptions={translateOptions}/></div>}
+          </div>}
         </>}
         {error && <p role="alert" className="shrink-0 break-words p-2 text-xs text-red-400">{error}</p>}
       </SurfaceContent>}</Surface>

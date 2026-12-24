@@ -1,7 +1,4 @@
-import {useContext} from 'react';
-import {FieldReorderContext} from './fieldReorderContext';
-import FieldInfo from './FieldInfo';
+// Property comments were retired from the field menu; saved ones are no longer shown.
 export default function PropertyComment(){
- const property=useContext(FieldReorderContext);
- return property?.comment?<FieldInfo label={`${property.displayLabel??property.label} comment`}>{property.comment}</FieldInfo>:null;
+ return null;
 }

@@ -1,3 +1,4 @@
+import { translate as t } from "@/i18n/language";
 import { Children, Fragment, isValidElement, useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { useEntryFieldOrder } from '@/hooks/useEntryFieldOrder';
 import { FieldReorderContext } from './fieldReorderContext';
@@ -96,7 +97,12 @@ export default function TradeFieldList({children,propertyType,active,customField
   onPointerCancel:()=>{drag.current=null;setDragging(null);setTarget(null);},
   onKeyDown:event=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();event.stopPropagation();const index=fields.findIndex(item=>item.id===field.id),next=fields[index+(['ArrowDown','ArrowRight'].includes(event.key)?1:-1)];if(next)move(field.id,next.id);}},
  };}
+ const hiddenCount=fields.filter(field=>metadata[field.id]?.hidden).length;
  return <><span className="sr-only" role="status" aria-live="polite">{announcement}</span><div ref={listRef} className="trade-field-list">
   {fields.filter(field=>active||!metadata[field.id]?.hidden).map(field=><Fragment key={field.id}>{field.id==='notes'&&beforeNotes}<FieldReorderContext.Provider value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider></Fragment>)}
- </div>{active&&restore.length>0&&<div className="mt-4 space-y-2">{restore.map((node,index)=><div key={node.props.section??index}>{node}</div>)}</div>}</>;
+ </div>{active&&restore.length>0&&<div className="mt-4 space-y-2">{restore.map((node,index)=><div key={node.props.section??index}>{node}</div>)}</div>}
+  {/* Hidden and removed fields come back from here, now that the field menu has no layout option. */}
+  {onCustomize&&<button type="button" onClick={()=>onCustomize()} className="mt-3 text-xs text-zinc-500 underline-offset-2 hover:text-zinc-200 hover:underline">
+   {active?t('Done'):hiddenCount>0?t('{count} hidden fields',{count:hiddenCount}):t('Hidden fields')}
+  </button>}</>;
 }
