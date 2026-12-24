@@ -56,7 +56,7 @@ export default function EntryFieldActions({id,label,settings,onEditOptions,child
     <DropdownMenuItem disabled={!canRename} onSelect={()=>open('rename')}><Pencil/>{t('Rename')}</DropdownMenuItem>
     {/* Your own fields can still change type; built-in fields have none to change. */}
     {editable&&<DropdownMenuItem onSelect={()=>open('property')}><Shapes/>{t('Change type')}</DropdownMenuItem>}
-    {children&&<div className="px-2 py-1.5"><p className="mb-1.5 text-[11px] font-medium text-zinc-400">{t('Display')}</p>{children}</div>}
+    {children&&<div className="flex items-center justify-between gap-3 px-2 py-1.5"><p className="text-[13px] text-zinc-300">{t('Display')}</p>{children}</div>}
     <DropdownMenuSeparator/>
     <DropdownMenuItem disabled={!property?.canHide} title={!property?.canHide?'Required for trade records or calculations.':undefined} onSelect={()=>property.setHidden(!property.hidden)}><EyeOff/>Property visibility: {property?.hidden?'Show':'Hide'}</DropdownMenuItem>
     <DropdownMenuItem disabled={!property?.canDuplicate} onSelect={duplicate}><Copy/>{t('Duplicate property')}</DropdownMenuItem>
