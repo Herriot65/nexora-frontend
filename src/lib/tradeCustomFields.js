@@ -10,7 +10,7 @@ export const CUSTOM_FIELD_TYPES = [
   {value:"text",label:"Text"}, {value:"number",label:"Number"},
   {value:"select",label:"Dropdown"}, {value:"multiselect",label:"Multi-select"},
   {value:"date",label:"Date"}, {value:"rating",label:"Rating"}, {value:"boolean",label:"Checkbox"},
-  {value:"longtext",label:"Long text"}, {value:"files",label:"Files and images"},
+  {value:"longtext",label:"Long text"}, {value:"files",label:"Images"},
 ];
 // Every type a saved field can have, for showing its name.
 export const ALL_FIELD_TYPES = [...CUSTOM_FIELD_TYPES, {value:"url",label:"Link"}, {value:"formula",label:"Formula"}];

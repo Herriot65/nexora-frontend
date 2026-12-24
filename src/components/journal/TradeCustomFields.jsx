@@ -10,6 +10,7 @@ import TradeFieldDragHandle from "./TradeFieldDragHandle";
 import PropertyComment from "./PropertyComment";
 import SelectField from "@/components/ui/select-field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { withTypeIcons } from "./fieldTypeIcons";
 import { TRADE_SECTIONS, CUSTOM_FIELD_TYPES, OPTION_FIELD_TYPES, WIDE_FIELD_TYPES, customFieldOptions, fieldConfig, formulaProblem } from "@/lib/tradeCustomFields";
 import CustomFieldInput from "./CustomFieldInput";
 import FieldTypeSettings from "./FieldTypeSettings";
@@ -45,7 +46,7 @@ function AddField({section,onCreate,onClose,allowSection=false,flat=false}) {
     <form onSubmit={submit} className="space-y-4">
       {allowSection&&<div className="space-y-1.5"><label htmlFor="custom-field-section" className="text-xs text-zinc-400">{t("Section")}</label><SelectField translateOptions id="custom-field-section" label={t("Section")} value={selectedSection} onValueChange={setSelectedSection} options={TRADE_SECTIONS.map(item=>({value:item.value,label:item.label}))} allowClear={false}/></div>}
       <div className="space-y-1.5"><label htmlFor="custom-field-label" className="text-xs text-zinc-400">{t("Field name")}</label><Input id="custom-field-label" autoFocus={!isTouchLayout()} maxLength={80} value={label} onChange={event=>setLabel(event.target.value)} placeholder={t("e.g. Market condition")} className="h-10 border-zinc-800 bg-zinc-900/60"/></div>
-      <div className="space-y-1.5"><label htmlFor="custom-field-type" className="text-xs text-zinc-400">{t("Field type")}</label><SelectField translateOptions id="custom-field-type" label={t("Field type")} value={type} onValueChange={next=>{setType(next);setConfig({});}} options={CUSTOM_FIELD_TYPES} allowClear={false}/></div>
+      <div className="space-y-1.5"><label htmlFor="custom-field-type" className="text-xs text-zinc-400">{t("Field type")}</label><SelectField translateOptions id="custom-field-type" label={t("Field type")} value={type} onValueChange={next=>{setType(next);setConfig({});}} options={withTypeIcons(CUSTOM_FIELD_TYPES)} allowClear={false}/></div>
       <FieldTypeSettings type={type} config={fieldConfig({field_type:type,config})} onChange={next=>setConfig(current=>({...current,...next}))}/>
       {OPTION_FIELD_TYPES.has(type)&&<div className="space-y-1.5"><label htmlFor="custom-field-options" className="text-xs text-zinc-400">{t("Options")}</label><textarea id="custom-field-options" rows={4} value={options} onChange={event=>setOptions(event.target.value)} placeholder={"Trending\nRanging\nVolatile"} className="w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/40"/><p className="text-[11px] text-zinc-500">{t("One option per line, or separate with commas.")}</p></div>}
       {error&&<p role="alert" className="text-xs text-red-400">{t(error)}</p>}
