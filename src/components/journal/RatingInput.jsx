@@ -94,8 +94,9 @@ export default function RatingInput({ value, onChange, onBlur, onClear, clearLab
     <div ref={area} {...pointer} className="group relative h-8 min-w-0 flex-1 cursor-pointer touch-none select-none">
       <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 gap-1" aria-hidden="true">
         {Array.from({ length: 10 }, (_, index) => {
-          const fill = clamp(current - index, 1);
-          const ghost = preview != null ? clamp(preview - index, 1) : 0;
+          // With a hover preview, solid green runs to the lower of the two values and faint green to the higher.
+          const fill = clamp((preview != null ? Math.min(preview, saved) : current) - index, 1);
+          const ghost = preview != null ? clamp(Math.max(preview, saved) - index, 1) : 0;
           return <span key={index} className="relative h-2 flex-1 overflow-hidden rounded-full bg-zinc-800">
             {ghost > 0 && <span className="absolute inset-y-0 left-0 bg-primary/30" style={{ width: `${ghost * 100}%` }} />}
             <span className={`absolute inset-y-0 left-0 bg-primary ${drag == null ? "transition-[width] duration-200 ease-out" : ""}`} style={{ width: `${fill * 100}%` }} />
