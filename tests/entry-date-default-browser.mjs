@@ -42,5 +42,25 @@ try{
   assert.ok(Date.parse(saved.exit_datetime)>Date.parse(saved.entry_datetime));assert.equal(saved.exit_datetime.slice(0,10),saved.entry_datetime.slice(0,10));
   await page.close();
  }
- console.log('PASS: new trades start with the current entry date, the exit is never filled in, trades without one save as open, and same-day trades save when only dates are kept, at 390/1280px.');
+ // One shared date field: the End date switch adds the exit beside the entry without filling it in,
+ // and a same-day trade saves there too when only dates are kept.
+ for(const width of [390,1280]){
+  const page=await browser.newPage({viewport:{width,height:844}});page.setDefaultTimeout(8000);
+  await page.goto('http://127.0.0.1:4297/tests/trade-form.html');
+  const field=page.locator('#trade-entry_datetime');
+  await field.click();await page.getByText('End date',{exact:true}).click();
+  await page.getByText('Include time',{exact:true}).click();await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#trade-exit_datetime').count(),0,'One field holds both dates');
+  assert.match(await field.innerText(),/Add end/);
+  await page.getByRole('combobox',{name:'Asset',exact:true}).click();await page.getByRole('option',{name:'EURUSD',exact:true}).click();
+  await page.getByRole('combobox',{name:'Side',exact:true}).click();await page.getByRole('option',{name:'BUY',exact:true}).click();
+  await field.click();await page.getByRole('button',{name:'Exit date/time: choose day',exact:true}).click();
+  await page.locator('.trade-date-popover .rdp-today button').click();await page.keyboard.press('Escape');
+  assert.doesNotMatch(await field.innerText(),/Add end/);
+  await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});
+  const saved=JSON.parse(await page.getByTestId('saved-trade').innerText());
+  assert.ok(Date.parse(saved.exit_datetime)>Date.parse(saved.entry_datetime));assert.equal(saved.exit_datetime.slice(0,10),saved.entry_datetime.slice(0,10));
+  await page.evaluate(()=>localStorage.clear());await page.close();
+ }
+ console.log('PASS: new trades start with the current entry date, the exit is never filled in, trades without one save as open, and same-day trades save when only dates are kept, in separate fields or one shared field, at 390/1280px.');
 }finally{await browser?.close();await server.close();}
