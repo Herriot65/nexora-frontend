@@ -114,8 +114,9 @@
 }
 .trade-panel-flat .trade-field-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .trade-field-slot .trade-custom-fields-grid { grid-template-columns: minmax(0, 1fr); }
-.trade-panel-flat .trade-property:has([data-multiple]) { align-items: start; }
-.trade-panel-flat .trade-property:has([data-multiple]) > .trade-property-heading { min-height: 44px; }
+/* Tags and notes can make a value taller; the field name stays level with its first line. */
+.trade-panel-flat .trade-property:has([data-multiple], [data-value-note]) { align-items: start; }
+.trade-panel-flat .trade-property:has([data-multiple], [data-value-note]) > .trade-property-heading { min-height: 44px; }
 
 /* Use the same compact property presentation at every screen size. */
 .trade-panel-body.trade-panel-flat .trade-property-heading { flex-wrap: nowrap; gap: 4px; }

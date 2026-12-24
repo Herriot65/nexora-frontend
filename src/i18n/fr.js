@@ -1512,4 +1512,6 @@ export default {
   "Change type and clear": "Changer le type et effacer",
   "Remove this field's images from your trades before changing its type.": "Retirez les images de ce champ de vos trades avant de changer son type.",
   "Edit property": "Modifier la propriété",
+  "Add an exit date to count this trade in your analytics.": "Ajoutez une date de sortie pour compter ce trade dans vos analyses.",
+  "Closed now": "Clôturé maintenant",
 };

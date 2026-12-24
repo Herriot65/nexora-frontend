@@ -46,6 +46,7 @@ import DateTimePicker from "@/components/ui/date-time-picker";
 import {
   toTradeDateTimeInput as toInputDt,
   fromTradeDateTimeInput as fromInputDt,
+  newTradeEntry,
 } from "@/lib/tradeDateTime";
 import {
   Sheet,
@@ -80,12 +81,12 @@ import { uploadScreenshot, updateScreenshotWidth, deleteScreenshot, fetchTrade }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function tradeToDefaults(trade, timezone = "UTC") {
+function tradeToDefaults(trade, timezone = "UTC", withTime = true) {
   if (!trade) {
     return {
       asset: "",
       side: "",
-      entry_datetime: "",
+      entry_datetime: newTradeEntry(timezone, withTime),
       exit_datetime: "",
       risk_percent: "",
       pnl_r: "",
@@ -340,7 +341,12 @@ export default function TradePanel({
   const notesDirty = useRef(false);
   const [draftContentChanged,setDraftContentChanged]=useState(false);
   const hydratedDraft = useRef(null);
-  const formBaseline=useRef(tradeToDefaults(trade,timezone));
+  // Include time: on by default; a journal can switch the trade's clock off and keep dates only.
+  const {metadata:propertyMeta,setOption:setPropertyOption}=useOptionAppearance('__properties__');
+  const tradeTime=!propertyMeta.entry_datetime?.noTime;
+  const tradeTimeRef=useRef(tradeTime);
+  useLayoutEffect(()=>{tradeTimeRef.current=tradeTime;},[tradeTime]);
+  const formBaseline=useRef(tradeToDefaults(trade,timezone,tradeTime));
   const [draftSource, setDraftSource] = useState({ open, tradeId: trade?.id, mode });
   // A new draft must not retain the previous trade's attachments.
   if (draftSource.open !== open || draftSource.tradeId !== trade?.id || draftSource.mode !== mode) {
@@ -430,7 +436,7 @@ export default function TradePanel({
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(tradeSchema),
-    defaultValues: tradeToDefaults(trade, timezone),
+    defaultValues: tradeToDefaults(trade, timezone, tradeTime),
   });
 
   useEffect(() => {
@@ -444,7 +450,7 @@ export default function TradePanel({
     setRemovedImageIds([]);
     notesDirty.current = false;
     setDraftContentChanged(false);
-    formBaseline.current=tradeToDefaults(trade,timezone);
+    formBaseline.current=tradeToDefaults(trade,timezone,tradeTimeRef.current);
     reset(formBaseline.current);
     if (mode === "edit" && trade?.id && journalId) {
       // The list endpoint doesn't include screenshots; fetch the detail to populate them.
@@ -469,13 +475,12 @@ export default function TradePanel({
 
   const allValues=useWatch({control});
   // Entry and exit can be set together in the entry picker; the choice is remembered in this browser.
-  // Include time: on by default; a journal can switch the trade's clock off and keep dates only.
-  const {metadata:propertyMeta,setOption:setPropertyOption}=useOptionAppearance('__properties__');
-  const tradeTime=!propertyMeta.entry_datetime?.noTime;
   const tradeTimeSwitch={value:tradeTime,onChange:on=>setPropertyOption('entry_datetime',{noTime:!on})};
   const [combinedDates,setCombinedDates]=useState(()=>{try{return localStorage.getItem('nexora_trade_combined_dates')==='1';}catch{return false;}});
   function changeCombinedDates(next){setCombinedDates(next);try{localStorage.setItem('nexora_trade_combined_dates',next?'1':'0');}catch{/* storage unavailable */}}
   const [hiddenFieldsSlot,setHiddenFieldsSlot]=useState(null);
+  // A result without an exit date leaves the trade open, so analytics would not count it.
+  const needsExitDate=allValues.pnl_r!=null&&allValues.pnl_r!==""&&!allValues.exit_datetime;
   const mandatoryFieldsReady=Boolean(allValues.asset?.trim()&&fromInputDt(allValues.entry_datetime,timezone));
   const hasTradeChanges=isDirty||draftContentChanged||pnlUnit!==unitDefaults.pnl||riskUnit!==unitDefaults.risk||removedImageIds.length>0;
   useLayoutEffect(()=>{tradeChanges.current=hasTradeChanges;},[hasTradeChanges]);
@@ -489,7 +494,7 @@ export default function TradePanel({
     snapshot:{timezone,values:allValues,sections:notesSections,generalDocument,pnlUnit,riskUnit,removedImageIds,draftInstance:isEdit?String(trade?.id):newDraftInstance},
     getSavedTradeId:()=>savedDraftId.current,
     getHasChanges:()=>tradeChanges.current,
-    onRestore:stored=>{if(!stored||(!isEdit&&stored.draftInstance!==newDraftInstance&&!stored.cloudRevision)){notesDirty.current=false;setDraftContentChanged(false);reset(tradeToDefaults(trade,timezone));setNotesSections(buildSections(trade?.screenshots,trade?.notes_document));setGeneralDocument(trade?.notes_document?.general??documentFromText(trade?.notes));setRemovedImageIds([]);savedDraftId.current=null;return;}notesDirty.current=true;setDraftContentChanged(true);const values={...stored.values};if(stored.timezone&&stored.timezone!==timezone)for(const field of ['entry_datetime','exit_datetime']){const instant=fromInputDt(values[field],stored.timezone);if(instant)values[field]=toInputDt(instant,timezone);}reset(values);setNotesSections(restoreDraftImages(stored.sections));setGeneralDocument(stored.generalDocument);setPnlUnit(stored.pnlUnit);setRiskUnit(stored.riskUnit);setRemovedImageIds(stored.removedImageIds??[]);savedDraftId.current=stored.savedTradeId??null;},
+    onRestore:stored=>{if(!stored||(!isEdit&&stored.draftInstance!==newDraftInstance&&!stored.cloudRevision)){notesDirty.current=false;setDraftContentChanged(false);reset(tradeToDefaults(trade,timezone,tradeTimeRef.current));setNotesSections(buildSections(trade?.screenshots,trade?.notes_document));setGeneralDocument(trade?.notes_document?.general??documentFromText(trade?.notes));setRemovedImageIds([]);savedDraftId.current=null;return;}notesDirty.current=true;setDraftContentChanged(true);const values={...stored.values};if(stored.timezone&&stored.timezone!==timezone)for(const field of ['entry_datetime','exit_datetime']){const instant=fromInputDt(values[field],stored.timezone);if(instant)values[field]=toInputDt(instant,timezone);}reset(values);setNotesSections(restoreDraftImages(stored.sections));setGeneralDocument(stored.generalDocument);setPnlUnit(stored.pnlUnit);setRiskUnit(stored.riskUnit);setRemovedImageIds(stored.removedImageIds??[]);savedDraftId.current=stored.savedTradeId??null;},
   });
   useLayoutEffect(()=>{draftFlush.current=draft.flush;});
 
@@ -695,7 +700,7 @@ export default function TradePanel({
     await draft.clear();
     notesDirty.current=false;
     setDraftContentChanged(false);
-    reset(tradeToDefaults(trade,timezone));
+    reset(tradeToDefaults(trade,timezone,tradeTimeRef.current));
     setNotesSections(buildSections(trade?.screenshots,trade?.notes_document));
     setGeneralDocument(trade?.notes_document?.general??documentFromText(trade?.notes));
     setRemovedImageIds([]);
@@ -976,6 +981,11 @@ export default function TradePanel({
                           />
                         )}
                       />
+                      {needsExitDate && <div role="status" data-value-note className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pb-2 text-xs text-muted-foreground">
+                        <span>{t("Add an exit date to count this trade in your analytics.")}</span>
+                        <button type="button" className="min-h-8 rounded-md border border-border px-2.5 font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={() => setValue("exit_datetime", toInputDt(new Date().toISOString(), timezone), {shouldValidate:true,shouldDirty:true})}>{t("Closed now")}</button>
+                      </div>}
                     </F>
 
                     <F label={exitReasonField?.role ? exitReasonField.label : t("Exit reason")} id="trade-exit-reason"
