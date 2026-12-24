@@ -40,15 +40,6 @@ export function newTradeEntry(timezone = "UTC", withTime = true, now = new Date(
   return withTime ? `${value.slice(0,16)}:00` : `${value.slice(0,10)}T00:00:00`;
 }
 
-// The first day picked for an exit: at the current time, so an exit today lands after its entry.
-// `start` is the entry when both dates share one picker; its time is kept unless that would tie with it.
-export function firstExitDay(date, start = "", timezone = "UTC", now = new Date().toISOString()) {
-  const atNow = changeTradeDate(toTradeDateTimeInput(now, timezone), date);
-  if (!start) return atNow;
-  const atStart = changeTradeDate(start, date);
-  return atStart === start && atNow > start ? atNow : atStart;
-}
-
 // Without clocks, both dates are midnight. An exit on the entry's day means "by the end of that day".
 export function sameDayExit(values, withTime = true) {
   const { entry_datetime: entry, exit_datetime: exit } = values;

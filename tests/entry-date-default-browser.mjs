@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {chromium} from './support/browser.mjs';
-// A new trade starts with the current entry date; an exit picked today lands after it, and stays optional.
+// A new trade starts with the current entry date; the exit stays empty until the trader sets it.
 const server=await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('true')},server:{host:'127.0.0.1',port:4297,strictPort:true}});await server.listen();let browser;
 try{
  browser=await chromium.launch({headless:true});
@@ -14,11 +14,15 @@ try{
   await page.getByRole('combobox',{name:'Side',exact:true}).click();await page.getByRole('option',{name:'BUY',exact:true}).click();
   await page.getByRole('spinbutton',{name:'Risk (%)',exact:true}).fill('1');
   await page.getByRole('spinbutton',{name:/^PnL/}).fill('2');
-  if(close){await exit.click();await page.locator('.trade-date-popover .rdp-today button').click();await page.keyboard.press('Escape');assert.match(await exit.innerText(),/\d{4}/);}
+  if(close){// Only the day is taken from the pick: no clock is filled in, and the form asks for a later exit until the trader sets one.
+   await exit.click();await page.locator('.trade-date-popover .rdp-today button').click();await page.keyboard.press('Escape');
+   assert.match(await exit.innerText(),/\d{4}\s*(00:00|12:00\sAM)/);
+   await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.getByText('Exit date/time must be after entry date/time').first().waitFor();}
+  if(close){assert.deepEqual(errors,[]);await page.close();continue;}
   await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});
   const saved=JSON.parse(await page.getByTestId('saved-trade').innerText());
   assert.ok(Math.abs(Date.now()-Date.parse(saved.entry_datetime))<120000);
-  if(close)assert.ok(Date.parse(saved.exit_datetime)>Date.parse(saved.entry_datetime));else assert.equal(saved.exit_datetime,null);
+  assert.equal(saved.exit_datetime,null);
   assert.deepEqual(errors,[]);await page.close();
  }
  // Dates only: a trade entered and exited on the same day saves, whichever way the exit is picked.
@@ -38,5 +42,5 @@ try{
   assert.ok(Date.parse(saved.exit_datetime)>Date.parse(saved.entry_datetime));assert.equal(saved.exit_datetime.slice(0,10),saved.entry_datetime.slice(0,10));
   await page.close();
  }
- console.log('PASS: new trades start with the current entry date, an exit picked today saves, trades without an exit save as open, and same-day trades save when only dates are kept, at 390/1280px.');
+ console.log('PASS: new trades start with the current entry date, the exit is never filled in, trades without one save as open, and same-day trades save when only dates are kept, at 390/1280px.');
 }finally{await browser?.close();await server.close();}

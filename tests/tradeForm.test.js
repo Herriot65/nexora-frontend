@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { customFieldOptions } from "../src/lib/tradeCustomFields.js";
 import { tradeSchema } from "../src/schemas/tradeSchema.js";
-import { parseTradeDateTime, toTradeDateTimeInput, fromTradeDateTimeInput, changeTradeDate, changeTradeTime, changeTradeClock, newTradeEntry, firstExitDay, sameDayExit } from "../src/lib/tradeDateTime.js";
+import { parseTradeDateTime, toTradeDateTimeInput, fromTradeDateTimeInput, changeTradeDate, changeTradeTime, changeTradeClock, newTradeEntry, sameDayExit } from "../src/lib/tradeDateTime.js";
 const valid = {asset:"EURUSD",side:"BUY",entry_datetime:"2026-11-03T10:00:00.123",exit_datetime:"",emotions:["Calm"],mistakes:[],reference_timeframe:"H4"};
 
 test("timezone conversion preserves instants across midnight, fractional offsets and DST",()=>{
@@ -79,11 +79,7 @@ test("a new trade starts at this minute in the trader's timezone, or today when 
  assert.equal(newTradeEntry("America/New_York",false,now),"2026-11-03T00:00:00");
 });
 
-test("an exit picked on the entry's day lands after the entry",()=>{
- const now="2026-11-03T15:20:32.123Z",day=new Date("2026-11-03T00:00:00Z");
- assert.equal(firstExitDay(day,"","UTC",now),"2026-11-03T15:20:32.123");
- assert.equal(firstExitDay(day,"2026-11-03T10:00:00","UTC",now),"2026-11-03T15:20:32.123");
- assert.equal(firstExitDay(day,"2026-11-02T10:00:00","UTC",now),"2026-11-03T10:00:00");
+test("without clocks, an exit on the entry's day counts as the end of that day",()=>{
  const dates={entry_datetime:"2026-11-03T00:00:00",exit_datetime:"2026-11-03T00:00:00"};
  assert.equal(sameDayExit(dates,false).exit_datetime,"2026-11-03T23:59:59");
  assert.equal(sameDayExit(dates,true),dates);

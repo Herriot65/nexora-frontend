@@ -862,7 +862,6 @@ export default function TradePanel({
                         control={control}
                         render={({ field }) => (
                           <DateTimePicker
-                            isExit
                             id="trade-exit_datetime"
                             label={entryFields.label("exit_datetime", t("Exit date/time"))}
                             value={field.value}
