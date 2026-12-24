@@ -2,7 +2,7 @@ import { useLanguage } from "@/i18n/useLanguage";
 import { translate as t } from "@/i18n/language";
 import { removableFields } from '@/hooks/useEntryFieldPreferences';
 import { useContext, useState } from 'react';
-import { Copy, EyeOff, Pencil, Trash2 } from 'lucide-react';
+import { Copy, EyeOff, Pencil, Trash2, Shapes } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -54,6 +54,8 @@ export default function EntryFieldActions({id,label,settings,onEditOptions,child
    <DropdownMenuContent align="start" className="z-[100] max-h-[min(420px,70dvh)] max-w-[calc(100vw-24px)] overflow-y-auto w-56">
     <DropdownMenuLabel className="break-words">{current}</DropdownMenuLabel><DropdownMenuSeparator/>
     <DropdownMenuItem disabled={!canRename} onSelect={()=>open('rename')}><Pencil/>{t('Rename')}</DropdownMenuItem>
+    {/* Your own fields can still change type; built-in fields have none to change. */}
+    {editable&&<DropdownMenuItem onSelect={()=>open('property')}><Shapes/>{t('Change type')}</DropdownMenuItem>}
     {children&&<div className="px-2 py-1.5"><p className="mb-1.5 text-[11px] font-medium text-zinc-400">{t('Display')}</p>{children}</div>}
     <DropdownMenuSeparator/>
     <DropdownMenuItem disabled={!property?.canHide} title={!property?.canHide?'Required for trade records or calculations.':undefined} onSelect={()=>property.setHidden(!property.hidden)}><EyeOff/>Property visibility: {property?.hidden?'Show':'Hide'}</DropdownMenuItem>
@@ -62,7 +64,7 @@ export default function EntryFieldActions({id,label,settings,onEditOptions,child
    </DropdownMenuContent>
   </DropdownMenu>
   <Dialog open={mode!==null} onOpenChange={value=>!value&&close()}><DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-sm" onOpenAutoFocus={event=>{if(mode==='property'){event.preventDefault();event.currentTarget.focus({preventScroll:true});}}}>
-   <DialogHeader><DialogTitle>{mode==='remove'?`Remove ${current}?`:mode==='comment'?`Comment on ${current}`:mode==='property'?t('Edit property'):mode==='error'?'Property settings':'Rename property'}</DialogTitle>
+   <DialogHeader><DialogTitle>{mode==='remove'?`Remove ${current}?`:mode==='comment'?`Comment on ${current}`:mode==='property'?t('Change type'):mode==='error'?'Property settings':'Rename property'}</DialogTitle>
     <DialogDescription>{mode==='remove'?'Remove this field from entry? Saved trade values are kept. Restore it from Customize fields.':mode==='comment'?'Add a personal note about this property. It is saved in this browser.':mode==='property'?t(editable?'Change the name, type and settings of this property.':'Manage this property and its dropdown options. Saved trade values are kept.'):'Update this property without changing its saved trade values.'}</DialogDescription></DialogHeader>
    {['rename','property'].includes(mode)&&<div className="space-y-3"><label htmlFor={`field-name-${id}`} className="text-xs text-muted-foreground">{t('Field name')}</label><Input id={`field-name-${id}`} value={name} readOnly={!canRename} maxLength={maxNameLength} onChange={event=>setName(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();save();}}}/>
     {mode==='property'&&<>{editable&&<FieldTypeEditor definition={definition} value={kind} lost={lost} onChange={next=>{setKind(next);setLost(0);setError('');}}/>}{children&&<div className="space-y-2"><p className="text-xs font-medium text-zinc-400">Display / Units</p>{children}</div>}{config&&!typeChanged&&(!editable||OPTION_FIELD_TYPES.has(definition.field_type))?<PropertyOptionsEditor config={config}/>:editable?null:onEditOptions?<Button type="button" variant="outline" onClick={()=>{close();onEditOptions();}}>Manage options</Button>:<p className="text-xs text-muted-foreground">{t("This is a built-in property, so its type can't be changed.")}</p>}</>}

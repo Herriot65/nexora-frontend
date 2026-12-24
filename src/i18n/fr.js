@@ -1115,6 +1115,7 @@ export default {
   "Remember me on this device": "Se souvenir de moi sur cet appareil",
   "Add more": "Ajouter",
   "Hours": "Heures",
+  "Change type": "Changer le type",
   "Display": "Affichage",
   "{count} hidden fields": "{count} champs masqués",
   "Hidden fields": "Champs masqués",
