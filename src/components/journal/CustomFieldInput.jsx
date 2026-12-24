@@ -1,4 +1,5 @@
-import { ExternalLink, Star } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import RatingInput from "./RatingInput";
 import RichNotesEditor from "@/components/notes/RichNotesInput";
 import CustomImagesField from "./CustomImagesField";
 import { translate as t } from "@/i18n/language";
@@ -15,15 +16,6 @@ import { CustomFieldContext } from "./customFieldContext";
 // Picker values are "YYYY-MM-DDTHH:MM:SS"; a Date field stores "YYYY-MM-DD", or "YYYY-MM-DDTHH:MM" with a time.
 const toPicker = value => !value ? "" : value.length === 10 ? `${value}T00:00:00` : `${value.slice(0, 16)}:00`;
 const fromPicker = (value, withTime) => !value ? null : withTime ? value.slice(0, 16) : value.slice(0, 10);
-
-function StarRating({ value, onChange, label }) {
-  return <div role="radiogroup" aria-label={label} className="flex h-10 items-center gap-0.5">
-    {[1, 2, 3, 4, 5].map(star => <button key={star} type="button" role="radio" aria-checked={value === star} aria-label={`${star} / 5`}
-      onClick={() => onChange(value === star ? null : star)} className="rounded p-1 text-zinc-600 transition-colors hover:text-amber-300">
-      <Star className={`size-5 ${value >= star ? "fill-amber-400 text-amber-400" : ""}`} />
-    </button>)}
-  </div>;
-}
 
 // A formula reads the form as it is now, so its result follows each edit.
 function FormulaValue({ definition, control, label }) {
@@ -61,10 +53,8 @@ export default function CustomFieldInput({ definition, field: formField, props, 
       return <div className="flex h-10 items-center"><Checkbox {...props} checked={field.value === true}
         onChange={event => field.onChange(event.target.checked)} /></div>;
     case "rating":
-      if (config.style === "stars") return <StarRating label={definition.label} value={Number(field.value) || 0} onChange={value => field.onChange(value)} />;
-      return <div className="relative"><Input {...props} type="number" inputMode="decimal" min={0} max={10} step={0.5} placeholder="EMPTY" value={field.value ?? ""}
-        onChange={event => field.onChange(event.target.value === "" ? null : Number(event.target.value))} className={`${input} pr-12`} />
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">/ 10</span></div>;
+      return <RatingInput id={props.id} label={definition.label} stars={config.style === "stars"} halfStars={false} value={field.value ?? null}
+        onChange={value => field.onChange(value)} onBlur={field.onBlur} />;
     case "date":
       return <DateTimePicker {...props} label={definition.label} value={toPicker(field.value)} withTime={config.time}
         onChange={value => field.onChange(fromPicker(value, config.time))}

@@ -1116,6 +1116,8 @@ export default {
   "Add more": "Ajouter",
   "Hours": "Heures",
   "Show": "Afficher",
+  "Clear rating": "Effacer la note",
+  "Clear {label}": "Effacer {label}",
   "hidden": "masqués",
   "1 hidden field": "1 champ masqué",
   "Change type": "Changer le type",
