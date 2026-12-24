@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import AnalyticsTab from "../src/components/analytics/AnalyticsTab";
+import OverviewTab from "../src/components/journal/OverviewTab";
 import BreakdownTab from "../src/components/journal/BreakdownTab";
 import { JournalContext } from "../src/journals/JournalContext";
 import api from "../src/api/axios";
@@ -75,6 +76,8 @@ createRoot(document.getElementById("root")).render(
     <main style={{ maxWidth: 1280, margin: "0 auto", padding: 16 }}>
       {new URLSearchParams(location.search).has("breakdown")
         ? <BreakdownTab journal={journal} active syntheticEnabled={false} />
+        : new URLSearchParams(location.search).has("overview")
+        ? <OverviewTab journal={journal} onNavigate={() => {}} />
         : <AnalyticsTab journal={journal} syntheticEnabled={true} onToggleSynthetic={() => {}} />}
     </main>
   </JournalContext.Provider>,

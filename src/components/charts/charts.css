@@ -23,6 +23,7 @@
   --bar-gain-base: #1e392b;
   --bar-loss-tip: #93404e;
   --bar-loss-base: #3a1d23;
+  --bar-open: #96733c;
 }
 :root.light {
   --equity-profit: #2f7d52;
@@ -43,4 +44,5 @@
   --bar-gain-base: #c2dfcb;
   --bar-loss-tip: #db8f9d;
   --bar-loss-base: #f3d6dc;
+  --bar-open: #d0a866;
 }

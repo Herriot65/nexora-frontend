@@ -37,8 +37,8 @@ function clampMonth(year, month, bounds) {
 }
 
 function dayTone(net) {
-  if (net > 0) return "var(--profit-tint)";
-  if (net < 0) return "var(--loss-tint)";
+  if (net > 0) return "color-mix(in srgb, var(--bar-gain-tip) 30%, var(--surface-card))";
+  if (net < 0) return "color-mix(in srgb, var(--bar-loss-tip) 30%, var(--surface-card))";
   return "var(--surface-raised)";
 }
 

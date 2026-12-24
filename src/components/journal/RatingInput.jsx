@@ -68,13 +68,13 @@ export default function RatingInput({ value, onChange, onBlur, onClear, clearLab
 
   if (stars) {
     // Tap or slide across the stars; with half stars the left half of a star gives a half.
-    return <div className="flex min-h-10 items-center justify-between gap-3" onBlur={onBlur}>
+    return <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-2" onBlur={onBlur}>
       <div ref={area} id={id} {...pointer} className="flex touch-none select-none items-center" role="group" aria-label={t("Star rating")}>
         {[1, 2, 3, 4, 5].map(star => {
           const fill = clamp(current - star + 1, 1);
           return <button key={star} type="button" aria-label={`${star} / 5`} aria-pressed={rated && current >= star}
             onClick={event => { if (event.detail === 0) onChange(star); }}
-            className="group flex size-9 items-center justify-center rounded-md focus-visible:ring-1 focus-visible:ring-zinc-400">
+            className="group flex h-9 w-7 items-center sm:w-9 justify-center rounded-md focus-visible:ring-1 focus-visible:ring-zinc-400">
             <span className={`relative block size-5 transition-transform duration-150 ${drag != null && Math.ceil(current) === star ? "scale-125" : "group-hover:scale-110"}`} data-rating-star>
               <Star className={`absolute inset-0 size-5 ${preview != null && preview >= star - 0.5 ? "fill-amber-400/25 text-amber-400/60" : "text-zinc-700"}`} strokeWidth={1.5} />
               <span className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden text-amber-400 transition-[width] duration-150 ease-out" data-rating-fill style={{ width: `${fill * 100}%` }}>

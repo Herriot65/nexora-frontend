@@ -34,6 +34,10 @@ try{
   await page.getByRole('button',{name:'Property settings for Review',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:`artifacts/trade-form/field-icons-lower-${width}.png`});
   for(const [label,icon] of Object.entries(icons))assert.match(shown[label]??'',new RegExp(`lucide-${icon}(\\s|$)`),`${width}px: ${label}`);
   for(const [label,icon] of Object.entries(shown))assert.ok(icon,`${width}px: ${label} has no icon`);
+  // Every value sits level with its field name, and the rating's total stays inside the form.
+  const offsets=await page.evaluate(()=>['Side','Session','Commission'].map(name=>{const label=document.querySelector(`[aria-label="Property settings for ${name}"]`).getBoundingClientRect(),row=document.querySelector(`[aria-label="Property settings for ${name}"]`).closest('.trade-property'),value=row.querySelector('.trade-property-value input,.trade-property-value button').getBoundingClientRect();return Math.abs(label.top+label.height/2-value.top-value.height/2);}));
+  assert.ok(offsets.every(offset=>offset<=1.5),`${width}px: values out of line ${offsets}`);
+  assert.ok(await page.locator('.trade-property-value output').last().evaluate(output=>output.getBoundingClientRect().right<=innerWidth),`${width}px: rating cut off`);
   // The unfilled Remark is edited so the form has something to save beside the list and document values.
   await page.getByRole('textbox',{name:'Remark',exact:true}).fill('ok');
   await page.getByRole('button',{name:/^(Save|Update)/}).first().click();

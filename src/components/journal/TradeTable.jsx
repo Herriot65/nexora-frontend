@@ -144,7 +144,7 @@ function ColPicker({ columns, visibleCols, onToggle, onOpen }) {
         <Columns3 className="size-3.5" />{t("Columns")}
       </button>
     </PopoverTrigger>
-    <PopoverContent align="end" collisionPadding={12} className="w-64 max-w-[calc(100vw-24px)] rounded-xl border-border bg-background p-1.5 text-foreground shadow-xl" aria-label={t("Visible columns")}>
+    <PopoverContent align="end" collisionPadding={12} className="w-64 max-w-[calc(100vw-24px)] rounded-xl border-border bg-popover p-1.5 text-foreground shadow-xl" aria-label={t("Visible columns")}>
       <div className="flex items-center gap-2 border-b border-border px-2.5 pb-3 pt-2 text-xs font-medium text-muted-foreground">
         <Columns3 className="size-3.5" />{t("Visible columns")}
       </div>
@@ -152,7 +152,7 @@ function ColPicker({ columns, visibleCols, onToggle, onOpen }) {
         {columns.map((col,index) => <div key={col.id}>
           {col.id.startsWith('custom:') && !columns[index-1]?.id.startsWith('custom:') && <p className="px-2.5 pb-1 pt-3 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{t("Custom fields")}</p>}
           <button type="button" role="checkbox" aria-checked={visibleCols[col.id] ?? false} onClick={() => onToggle(col.id)}
-            className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left text-[12px] transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${visibleCols[col.id] ? "bg-primary/5" : "text-muted-foreground"}`}>
+            className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left text-[12px] transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${visibleCols[col.id] ? "text-foreground" : "text-muted-foreground"}`}>
             <span className="min-w-0 flex-1 break-words">{col.label}</span>
             <span aria-hidden="true" className={`flex size-4 shrink-0 items-center justify-center rounded border ${visibleCols[col.id] ? "border-primary/30 bg-primary/15 text-primary" : "border-border"}`}>
               {visibleCols[col.id] && <Check className="size-3" />}
@@ -220,7 +220,6 @@ export default memo(function TradeTable({
   const allColumns = [
     ...Object.values(ENTRY_FIELDS).flat().map(([field,label])=>({id:COLUMN_IDS[field]??field,propertyId:field,field,label:preferences.label(field,t(label)),sortKey:SORT_KEYS[field]})),
     {id:"exitReason",propertyId:"trade-exit-reason",label:exitReasonDefinition?.role?exitReasonDefinition.label:t("Exit reason"),definition:exitReasonDefinition},
-    {id:"screenshots",propertyId:"screenshots",label:t("Trade Screenshots")},
     ...definitions.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field)).map(field=>({id:`custom:${field.id}`,propertyId:`custom-${field.id}`,label:field.label,definition:field})),
   ];
   const columns = allColumns.filter(col=>!properties[col.propertyId]?.hidden&&(!col.field||preferences.visible(col.field)))

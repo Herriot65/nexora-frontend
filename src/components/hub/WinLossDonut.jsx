@@ -5,9 +5,9 @@ import { Cell, Label, Pie, PieChart, ResponsiveContainer, Tooltip } from "rechar
 import ChartTooltip from "@/components/charts/ChartTooltip";
 import InfoTip from "@/components/ui/InfoTip";
 
-const WIN_COLOR  = "var(--gain)";
-const LOSS_COLOR = "var(--loss)";
-const BE_COLOR   = "var(--chart-neutral)";
+const WIN_COLOR  = "var(--bar-gain-tip)";
+const LOSS_COLOR = "var(--bar-loss-tip)";
+const BE_COLOR   = "var(--bar-neutral)";
 
 function DonutTooltip({ active, payload }) {
   useLanguage();
@@ -69,16 +69,16 @@ export default function WinLossDonut({ wins = 0, losses = 0, breakEven = 0 }) {
       </ResponsiveContainer>
       <div className="flex items-center gap-3 text-xs">
         <span className="flex items-center gap-1">
-          <span className="inline-block size-2 rounded-full bg-profit" />
+          <span className="inline-block size-2 rounded-full" style={{ background: WIN_COLOR }} />
           <span className="text-ink-muted">{wins}W</span>
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block size-2 rounded-full bg-loss" />
+          <span className="inline-block size-2 rounded-full" style={{ background: LOSS_COLOR }} />
           <span className="text-ink-muted">{losses}L</span>
         </span>
         {breakEven > 0 && (
           <span className="flex items-center gap-1">
-            <span className="inline-block size-2 rounded-full bg-zinc-500" />
+            <span className="inline-block size-2 rounded-full" style={{ background: BE_COLOR }} />
             <span className="text-ink-muted">{breakEven}BE</span>
           </span>
         )}

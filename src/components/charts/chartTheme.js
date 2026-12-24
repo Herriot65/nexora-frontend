@@ -4,6 +4,8 @@ export const chartTheme = Object.freeze({
   grid: 'var(--hairline)', baseline: 'var(--hairline-strong)',
   line: 1.5, drawdownLine: 1.1, drawdownOpacity: 0.065,
   equityProfit: 'var(--equity-profit)', equityLoss: 'var(--equity-loss)',
+  // Outcome marks (rings, status bars, legends) share the result bars' green and red.
+  win: 'var(--bar-gain-tip)', lose: 'var(--bar-loss-tip)', even: 'var(--bar-neutral)', open: 'var(--bar-open)',
   areaTop: 'var(--equity-fill-top)', areaMid: 'var(--equity-fill-mid)', areaBottom: 'var(--equity-fill-bottom)',
   lossAreaTop: 'var(--equity-loss-fill-top)', lossAreaBottom: 'var(--equity-loss-fill-bottom)',
   outlineOpacity: 0.48, edge: 1, baselineWidth: 1.5, equityEdge: 'var(--equity-edge)', equityLossEdge: 'var(--equity-loss-edge)', equityBaseline: 'var(--equity-baseline)',
@@ -14,5 +16,8 @@ export const chartTheme = Object.freeze({
 export function chartHeatmapTone(tone, token) {
   if (tone.intensity === 0) return tone;
   if (tone.background.includes("--ink-muted")) token = "ink-muted";
-  return {background:`color-mix(in srgb, var(--${token}) ${8 + tone.intensity * 20}%, var(--surface-card))`,color:'var(--ink)'};
+  // Wins and losses use the result bars' green and red, like every other chart.
+  const paint = token === "profit" ? "bar-gain-tip" : token === "loss" ? "bar-loss-tip" : null;
+  const share = paint ? 14 + tone.intensity * 46 : 8 + tone.intensity * 20;
+  return {background:`color-mix(in srgb, var(--${paint ?? token}) ${share}%, var(--surface-card))`,color:'var(--ink)'};
 }

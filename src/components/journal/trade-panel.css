@@ -127,6 +127,8 @@
 .trade-panel-flat .trade-property-value > button,
 .trade-panel-flat .trade-property-value [role="combobox"] { padding-inline: 4px; font-size: 14px; }
 .trade-panel-flat .trade-property-value [data-option-picker] > button { min-height: 44px; border-color: transparent; background: transparent; box-shadow: none; padding-inline: 4px; font-size: 14px; }
+/* The hidden label before the button must not push the value below its field name. */
+.trade-panel-flat .trade-property-value [data-option-picker] > button { margin-top: 0; }
 .trade-panel-flat .trade-property-value [data-option-picker] > button:hover { background: hsl(var(--muted) / 0.35); }
 .trade-panel-flat .trade-property-value [data-option-picker] > button > svg { display: none; }
 /* With tags picked, the picker button shrinks to a small + after the tags so more can still be added. */

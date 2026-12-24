@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ArrowRight, BarChart3 } from 'lucide-react';
+import { chartTheme } from '@/components/charts/chartTheme';
 import { translate as t } from '@/i18n/language';
 import { useLanguage } from '@/i18n/useLanguage';
 import { useJournalAnalytics } from '@/hooks/useJournalAnalytics';
@@ -53,16 +54,16 @@ export default function OverviewTab({
   });
   const summary = analytics.summary;
   const statusSegments = [
-    { tone: 'win', count: summary.wins, color: 'var(--gain)' },
-    { tone: 'loss', count: summary.losses, color: 'var(--loss)' },
-    { tone: 'neutral', count: summary.breakEven, color: 'var(--neutral)' },
-    { tone: 'open', count: summary.openPositions, color: 'var(--open)' },
+    { tone: 'win', count: summary.wins, color: chartTheme.win },
+    { tone: 'loss', count: summary.losses, color: chartTheme.lose },
+    { tone: 'neutral', count: summary.breakEven, color: chartTheme.even },
+    { tone: 'open', count: summary.openPositions, color: chartTheme.open },
   ].filter(segment => segment.count > 0);
   const statusRows = [
-    { label: t('Open positions'), count: summary.openPositions, color: 'var(--open)' },
-    { label: t('Winning trades'), count: summary.wins, color: 'var(--gain)' },
-    { label: t('Losing trades'), count: summary.losses, color: 'var(--loss)' },
-    { label: t('Break-even trades'), count: summary.breakEven, color: 'var(--neutral)' },
+    { label: t('Open positions'), count: summary.openPositions, color: chartTheme.open },
+    { label: t('Winning trades'), count: summary.wins, color: chartTheme.win },
+    { label: t('Losing trades'), count: summary.losses, color: chartTheme.lose },
+    { label: t('Break-even trades'), count: summary.breakEven, color: chartTheme.even },
   ];
   const recentTrades = useMemo(() => [...filteredTrades]
     .sort((a,b) => Date.parse(b.entry_datetime) - Date.parse(a.entry_datetime) || Number(b.id) - Number(a.id))
