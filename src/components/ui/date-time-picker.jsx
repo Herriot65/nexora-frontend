@@ -22,7 +22,7 @@ export function CalendarDropdown({ options, value, onChange, "aria-label": label
 
 const dayStart = date => date ? Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) : null;
 const formatDate = (date, options) => date ? new Intl.DateTimeFormat(getLanguage(), {timeZone:"UTC", ...options}).format(date) : null;
-const FULL = {month:"short", day:"numeric", year:"numeric"}, SHORT = {month:"short", day:"numeric"};
+const FULL = {month:"short", day:"numeric", year:"numeric"}, SHORT = {month:"short", day:"numeric"}, NUMERIC = {day:"2-digit", month:"2-digit", year:"numeric"};
 function clockOf(value) {
   const [hour="00", minute="00"] = (value?.split("T")[1] || "00:00:00").split(":");
   return `${hour}:${minute}`;
@@ -35,7 +35,7 @@ function parseClock(text) {
   return Number(hour) <= 23 && Number(minute) <= 59 ? `${hour.padStart(2, "0")}:${minute.padStart(2, "0")}` : null;
 }
 
-function ClockInput({ value, onCommit, onFocus, label }) {
+function ClockInput({ value, onCommit, onFocus, label, placeholder, className = "w-11 shrink-0 text-right" }) {
   const [draft, setDraft] = useState(null);
   function commit() {
     if (draft === null) return;
@@ -43,7 +43,7 @@ function ClockInput({ value, onCommit, onFocus, label }) {
     setDraft(null);
     if (clock && clock !== value) onCommit(clock);
   }
-  return <input type="text" name="clock" aria-label={label} inputMode="decimal" value={draft ?? value}
+  return <input type="text" name="clock" aria-label={label} inputMode="numeric" placeholder={placeholder} value={draft ?? value}
     onFocus={event => { event.target.select(); onFocus?.(); }} onChange={event => setDraft(event.target.value)} onBlur={commit}
     onKeyDown={event => {
       if (event.key !== "Enter") return;
@@ -52,7 +52,7 @@ function ClockInput({ value, onCommit, onFocus, label }) {
       // Focus stays in the picker, so Escape closes the picker and not the trade around it.
       event.currentTarget.closest('[role="dialog"]')?.focus({ preventScroll: true });
     }}
-    className="trade-date-clock-input h-full w-11 shrink-0 bg-transparent text-right tabular-nums outline-none" />;
+    className={`trade-date-clock-input h-full bg-transparent tabular-nums outline-none placeholder:text-zinc-500 ${className}`} />;
 }
 
 const pad = number => String(number).padStart(2, "0");
@@ -200,6 +200,37 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
       </button>
     </Trigger>
     <Content ref={panelRef} {...(mobile?{title:t(label),sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),hideTitle:true,role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(256px,calc(100vw-24px))] overflow-y-auto rounded-xl p-2'})}>
+      {mobile ? <>
+      <div data-sheet-scroll className='min-h-0 space-y-2 overflow-y-auto overscroll-contain'>
+      <div className="trade-date-group space-y-1 rounded-xl p-1.5">
+        {rows.map(row => {const date=parseTradeDateTime(row.value);return <div key={row.key} data-active={row.key===editing.key||undefined} className="trade-date-row flex h-9 items-center rounded-lg border px-2.5 text-[13px] sm:h-8 sm:text-[12.5px]">
+          <button type="button" aria-label={`${row.label}: ${t("choose day")}`} aria-pressed={row.key===editing.key} onClick={()=>focusRow(row)} className="min-w-0 flex-1 truncate text-left tabular-nums">
+            {date ? formatDate(date,NUMERIC) : <span className="text-zinc-500">{formatDate(today,NUMERIC)}</span>}
+          </button>
+          {withTime && <><span aria-hidden="true" className="trade-date-divider h-4 w-px shrink-0"/>
+            <ClockInput className="min-w-0 flex-1 pl-3" label={`${row.label} – ${t("Time")}`} value={row.value ? clockOf(row.value) : ""} placeholder={clockOf(toTradeDateTimeInput(now,timezone))} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
+        </div>;})}
+      </div>
+      <div className="trade-date-group rounded-xl px-1.5 pb-1 pt-0.5">
+      <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} today={today} month={month} onMonthChange={setMonth} onSelect={setDay} modifiers={modifiers} modifiersClassNames={both?{rangeStart:'trade-range-start',rangeEnd:'trade-range-end',rangeMiddle:'trade-range-middle',otherEnd:'trade-other-end'}:undefined}
+        formatters={{formatCaption:date=>formatDate(date,{month:"short",year:"numeric"}),formatWeekdayName:date=>formatDate(date,{weekday:"short"}).slice(0,2)}}
+        timeZone="UTC" showOutsideDays weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} />
+      </div>
+      <div className="trade-date-group divide-y divide-white/5 overflow-hidden rounded-xl">
+        {pair && <label htmlFor={switchId} className="trade-date-setting relative flex cursor-pointer items-center justify-between gap-3 px-3 text-zinc-200">
+          <span>{t("End date")}</span>
+          <input id={switchId} type="checkbox" role="switch" aria-checked={both} checked={both} onChange={event=>toggleEnd(event.target.checked)} className="peer sr-only"/>
+          <span aria-hidden="true" className="trade-switch relative shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
+        </label>}
+        {includeTime && <label htmlFor={timeSwitchId} className="trade-date-setting relative flex cursor-pointer items-center justify-between gap-3 px-3 text-zinc-200">
+          <span>{t("Include time")}</span>
+          <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
+          <span aria-hidden="true" className="trade-switch relative shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
+        </label>}
+        <button type="button" className="trade-date-setting flex w-full items-center px-3 text-left text-zinc-400 hover:text-zinc-100" onClick={()=>{editing.onChange("");if(!both){setOpen(false);onBlur?.();}}}>{t("Clear")}</button>
+      </div>
+      </div>
+      </> : <>
       <div data-sheet-scroll className={mobile?'min-h-0 overflow-y-auto overscroll-contain':'contents'}>
       <div className="trade-date-card space-y-1">
         {rows.map(row => {const date=parseTradeDateTime(row.value);return <div key={row.key} data-active={row.key===editing.key||undefined} className="trade-date-row flex h-8 items-center rounded-md border px-2 text-[12.5px]">
@@ -231,6 +262,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
         <button type="button" className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10" onClick={selectNow}>{t("Now")}</button>
         <div className="flex items-center gap-2"><button type="button" className="rounded-md px-2 py-1 text-xs text-zinc-500 hover:text-zinc-100" onClick={()=>{editing.onChange("");if(!both){setOpen(false);onBlur?.();}}}>{t("Clear")}</button><Button type="button" size="sm" className="h-7 rounded-md px-3 text-xs" onClick={()=>{setOpen(false);onBlur?.();}}>{t("Done")}</Button></div>
       </div>
+      </>}
     </Content>
   </Surface>;
 }

@@ -62,3 +62,16 @@
 }
 /* Time stepper under the calendar: big − / + targets for hours and minutes. */
 .trade-date-popover .trade-time-stepper { background: var(--surface-raised); }
+/* Phone sheet, after Notion: three soft cards (date rows, calendar, settings) with airy rows. */
+.trade-date-popover .trade-date-group { background: var(--surface-raised); }
+.trade-date-popover .trade-date-group .trade-date-row { background: hsl(var(--background) / .5); }
+.trade-date-popover .trade-date-setting { min-height: 44px; font-size: 14px; }
+.trade-date-popover .trade-date-group .trade-switch { width: 40px; height: 24px; }
+.trade-date-popover .trade-date-group .trade-switch::after { width: 20px; height: 20px; }
+.trade-date-popover .trade-date-group input:checked + .trade-switch::after { transform: translateX(16px); }
+@media (max-width: 639px) {
+ .trade-date-popover .trade-date-group .rdp-root { --rdp-day-height: 38px; --rdp-day_button-height: 34px; --rdp-day_button-width: 36px; --rdp-day_button-border-radius: 9px; --rdp-nav-height: 40px; font-size: 15px; }
+ .trade-date-popover .trade-date-group .rdp-caption_label { font-size: 14px; padding-inline: 8px; }
+ .trade-date-popover .trade-date-group .rdp-weekday { font-size: 12px; text-transform: none; letter-spacing: 0; padding-block: 6px; }
+ .trade-date-popover .trade-date-group .rdp-today:not(.rdp-selected) .rdp-day_button { color: inherit; }
+}
