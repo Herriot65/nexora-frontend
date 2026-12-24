@@ -335,7 +335,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
             {date ? day(date) : <span className="text-zinc-500">{row.key==='end'?t("End"):t("Date")}</span>}
           </button>
           {withTime && <><span aria-hidden="true" className="trade-date-divider mx-1.5 h-3.5 w-px shrink-0"/>
-            <ClockInput className={display.time==="12"?"w-16 shrink-0 text-right":undefined} label={`${row.label} – ${t("Time")}`} value={clock(row.value)} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
+            <ClockInput className={display.time==="12"?"w-16 shrink-0 text-right":undefined} label={`${row.label} – ${t("Time")}`} value={row.value ? clock(row.value) : ""} placeholder={clock(toTradeDateTimeInput(now,timezone))} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
         </div>;})}
       </div>
       <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} today={today} month={month} onMonthChange={setMonth} onSelect={setDay} modifiers={modifiers} modifiersClassNames={both?{rangeStart:'trade-range-start',rangeEnd:'trade-range-end',rangeMiddle:'trade-range-middle',otherEnd:'trade-other-end'}:undefined}
