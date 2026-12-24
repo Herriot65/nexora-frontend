@@ -21,7 +21,7 @@ import { useJournal } from "@/journals/useJournal";
 import { getUserTimezone } from "@/lib/timezone";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Trash2, Star, Hash } from "lucide-react";
+import { Trash2, Star, Hash, Images, NotebookPen } from "lucide-react";
 import FieldModeToggle from "./FieldModeToggle";
 import { UNIT_OPTIONS, riskAmount, tradeAmount } from "@/lib/analytics";
 
@@ -774,7 +774,10 @@ export default function TradePanel({
                   <Button type="button" variant="outline" size="sm" onClick={customFields.refetch}>{t("Retry")}</Button>
                 </div>
               )}
-              <TradeFieldList hiddenFieldsSlot={hiddenFieldsSlot} propertyType={F} active={customizingSection !== null} customFields={customFields} entryFields={entryFields} errorFields={[...(!allValues.asset?.trim()?['asset']:[]),...(!fromInputDt(allValues.entry_datetime,timezone)?['entry_datetime']:[]),...(!allValues.side?['side']:[]),...Object.keys(errors).flatMap(key=>key==='custom_fields'?Object.keys(errors.custom_fields??{}).map(id=>`custom-${id}`):key==='asset_id'?['asset']:key==='exit_datetime'?['entry_datetime','exit_datetime']:[key])]} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization(customizingSection !== null ? null : "all")} onPendingChange={setPropertySaving} beforeNotes={<div className="trade-field-slot trade-field-wide flex min-w-0 justify-start"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error}/></div>}>
+              <TradeFieldList hiddenFieldsSlot={hiddenFieldsSlot} propertyType={F} active={customizingSection !== null} customFields={customFields} entryFields={entryFields} errorFields={[...(!allValues.asset?.trim()?['asset']:[]),...(!fromInputDt(allValues.entry_datetime,timezone)?['entry_datetime']:[]),...(!allValues.side?['side']:[]),...Object.keys(errors).flatMap(key=>key==='custom_fields'?Object.keys(errors.custom_fields??{}).map(id=>`custom-${id}`):key==='asset_id'?['asset']:key==='exit_datetime'?['entry_datetime','exit_datetime']:[key])]} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization(customizingSection !== null ? null : "all")} onPendingChange={setPropertySaving} beforeNotes={<div className="trade-field-slot trade-field-wide flex min-w-0 justify-start"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error} builtIns={[
+                {value:"builtin-screenshots",label:"Trade Screenshots",icon:Images,removed:!entryFields.visible("screenshots"),onAdd:async name=>{if(name!==t("Trade Screenshots"))entryFields.change("screenshots",{label:name});const ok=await entryFields.restore("screenshots");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
+                {value:"builtin-notes",label:"General trade notes",icon:NotebookPen,removed:!entryFields.visible("notes"),onAdd:async name=>{if(name!==t("General trade notes"))entryFields.change("notes",{label:name});const ok=await entryFields.restore("notes");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
+              ]}/></div>}>
                 {/* ── Execution ── */}
                 <section>
                   {!flatEntry && <EntrySectionHeader section="execution" title={t("Execution")} active={customizingSection !== null} onToggle={toggleCustomization} />}
@@ -1240,9 +1243,9 @@ export default function TradePanel({
                 </div>}
                 <section>
                   {!flatEntry && <EntrySectionHeader section="notes" title={t("Notes")} active={customizingSection !== null} onToggle={toggleCustomization} />}
-                  <F fullWidth label={entryFields.label("notes", t("General trade notes"))} action={<EntryFieldActions active={customizingSection !== null} id="notes" label={t("General trade notes")} settings={entryFields} />}>
+                  {entryFields.visible("notes") && <F fullWidth label={entryFields.label("notes", t("General trade notes"))} action={<EntryFieldActions active={customizingSection !== null} id="notes" label={t("General trade notes")} settings={entryFields} />}>
                   <RichNotesEditor stickyToolbar={false} readOnly={isSubmitting || draft.status==="loading"} label={entryFields.label("notes", t("General trade notes"))} value={generalDocument} onChange={(content,text) => {notesDirty.current=true;setDraftContentChanged(true);setGeneralDocument(content);setValue("notes",text,{shouldDirty:true});}} />
-                  </F>
+                  </F>}
                   <TradeCustomFields
                     section="notes"
                     active={customizingSection !== null}
@@ -1258,12 +1261,12 @@ export default function TradePanel({
                   />
                 </section>
 
-                {/* Screenshot evidence remains separate from the general Notes field. */}
-                <section>
+                {/* Screenshot evidence remains separate from the general Notes field. Deleting it only hides it: its notes and images stay on the trade. */}
+                {entryFields.visible("screenshots") && <section>
                   <div className="trade-screenshots-heading">
                     <TradeFieldDragHandle />
                     <h3 className="min-w-0 flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.12em] text-zinc-200">
-                      <EntryFieldActions id="screenshots" label={t("Trade Screenshots")} triggerLabel={<PropertyLabel>{t("Trade Screenshots")}</PropertyLabel>} />
+                      <EntryFieldActions id="screenshots" label={t("Trade Screenshots")} settings={entryFields} triggerLabel={<PropertyLabel>{entryFields.label("screenshots", t("Trade Screenshots"))}</PropertyLabel>} />
                       <PropertyComment />
                     </h3>
                     <Button type="button" variant="outline" size="sm" className="hidden h-8 shrink-0 md:flex" aria-pressed={panelWidth>760} onClick={()=>setPanelWidth(width=>width>760?560:Math.min(window.innerWidth,1100))}>{panelWidth>760?t("Standard width"):t("Wide review")}</Button>
@@ -1276,7 +1279,7 @@ export default function TradePanel({
                     onChange={sections=>{notesDirty.current=true;setDraftContentChanged(true);setNotesSections(sections);}}
                     onDeleteImage={handleDeleteBackendImage}
                   />
-                </section>
+                </section>}
 
               </TradeFieldList>
                           </fieldset>

@@ -3,11 +3,12 @@ import { useAuth } from "@/auth/useAuth";
 export const fields = {
  execution: [["asset","Asset"],["side","Side"],["entry_datetime","Entry date/time"],["exit_datetime","Exit date/time"],["risk_percent","Risk"]],
  performance: [["pnl_r","PnL"],["status","Status"],["commission","Commission"],["swap","Swap"]],
- notes: [["notes","General trade notes"]],
+ notes: [["notes","General trade notes"],["screenshots","Trade Screenshots"]],
  setup: [['reference_timeframe','Reference TF'],['trade_score','Trade score'],['opportunity_timeframe','Opportunity TF'],['entry_timeframe','Entry TF'],['trend_direction','Trend'],['session','Session'],['setup','Setup']],
  psychology: [['emotions','Emotion'],['mistakes','Mistake']],
 };
-export const removableFields = new Set([...fields.setup, ...fields.psychology, ["commission"], ["swap"]].map(([id]) => id));
+// Notes and screenshots can go too: their saved text and images stay on each trade and come back with the field.
+export const removableFields = new Set([...fields.setup, ...fields.psychology, ...fields.notes, ["commission"], ["swap"]].map(([id]) => id));
 export function useEntryFieldPreferences(journalId) {
  const auth = useAuth();
  const owner = auth?.user?.id ?? auth?.user?.email ?? 'browser';

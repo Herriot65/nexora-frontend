@@ -379,6 +379,8 @@ export default {
   "Choose the timezone used to enter and display your trades.": "Choisissez le fuseau horaire utilisé pour saisir et afficher vos trades.",
   "Timezone": "Fuseau horaire",
   "Browser": "Navigateur",
+  "Brings back this field with everything already saved on your trades.": "Remet ce champ avec tout ce qui est déjà enregistré dans vos trades.",
+  "Your trades already have this field.": "Vos trades ont déjà ce champ.",
   "Automatic": "Automatique",
   "Date format": "Format de date",
   "Time format": "Format d’heure",

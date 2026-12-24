@@ -106,7 +106,10 @@ export default function TradeFieldList({children,propertyType,active,customField
   onKeyDown:event=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();event.stopPropagation();const index=fields.findIndex(item=>item.id===field.id),next=fields[index+(['ArrowDown','ArrowRight'].includes(event.key)?1:-1)];if(next)move(field.id,next.id);}},
  };}
  return <><span className="sr-only" role="status" aria-live="polite">{announcement}</span><div ref={listRef} className="trade-field-list">
-  {fields.filter(field=>active||!metadata[field.id]?.hidden||errorFields.includes(field.id)).map(field=><Fragment key={field.id}>{field.id==='notes'&&beforeNotes}<FieldReorderContext.Provider value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider></Fragment>)}
+  {(()=>{const shown=fields.filter(field=>active||!metadata[field.id]?.hidden||errorFields.includes(field.id));
+   // The Add custom field button sits before the notes, or the screenshots when notes are deleted, or last.
+   const anchor=['notes','screenshots'].find(id=>shown.some(field=>field.id===id));
+   return <>{shown.map(field=><Fragment key={field.id}>{field.id===anchor&&beforeNotes}<FieldReorderContext.Provider value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider></Fragment>)}{!anchor&&beforeNotes}</>;})()}
  </div>{active&&restore.length>0&&<div className="mt-4 space-y-2">{restore.map((node,index)=><div key={node.props.section??index}>{node}</div>)}</div>}
   {/* Hidden and removed fields come back from a small button in the form header, always in reach. */}
   {(()=>{
