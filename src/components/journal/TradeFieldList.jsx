@@ -59,7 +59,11 @@ export default function TradeFieldList({children,propertyType,active,customField
   if(typeof node.type==='string')walk(node.props.children);
  });}
  walk(children);
- fields.sort((a,b)=>{const ai=order.indexOf(a.id),bi=order.indexOf(b.id);return (ai<0?Infinity:ai)-(bi<0?Infinity:bi);});
+ // A custom field that isn't in the saved order yet (just added) goes right above the
+ // Add custom field button, which sits just before the notes; anything else unknown goes last.
+ const notesAt=order.indexOf('notes');
+ const rank=id=>{const at=order.indexOf(id);if(at>=0)return at;return id.startsWith('custom-')&&notesAt>=0?notesAt-0.5:Infinity;};
+ fields.sort((a,b)=>rank(a.id)-rank(b.id));
  function move(from,to){if(from===to)return;const ids=fields.map(field=>field.id),a=ids.indexOf(from),b=ids.indexOf(to);if(a<0||b<0)return;ids.splice(a,1);ids.splice(b,0,from);saveOrder([...ids,...order.filter(id=>!ids.includes(id))]);setAnnouncement(`${fields.find(field=>field.id===from).label} moved to position ${b+1}`);}
  useLayoutEffect(()=>{moveRef.current=move;});
  async function duplicate(field){
