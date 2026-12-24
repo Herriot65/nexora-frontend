@@ -53,7 +53,7 @@ export default function CustomFieldInput({ definition, field: formField, props, 
       return <div className="flex h-10 items-center"><Checkbox {...props} checked={field.value === true}
         onChange={event => field.onChange(event.target.checked)} /></div>;
     case "rating":
-      return <RatingInput id={props.id} label={definition.label} stars={config.style === "stars"} halfStars={false} value={field.value ?? null}
+      return <RatingInput id={props.id} label={definition.label} stars={config.style === "stars"} halfStars={false} step={0.5} value={field.value ?? null}
         onChange={value => field.onChange(value)} onBlur={field.onBlur} />;
     case "date":
       return <DateTimePicker {...props} label={definition.label} value={toPicker(field.value)} withTime={config.time}

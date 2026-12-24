@@ -1,9 +1,11 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { Star, X } from "lucide-react";
+import { useRef, useState } from "react";
 
 const clamp = (value, max) => Math.max(0, Math.min(max, value));
 const round = value => Number(value.toFixed(2));
+const snap = (value, step) => round(Math.round(value / step) * step);
 
 /**
  * One rating control in two looks: five stars (half steps) or a 10-step score bar.
@@ -11,12 +13,40 @@ const round = value => Number(value.toFixed(2));
  * Custom star fields keep whole stars (halfStars false), because the server stores 1 to 5.
  * Only the chosen look is drawn, so stars never show a bar under them.
  */
-export default function RatingInput({ value, onChange, onBlur, onClear, clearLabel, id, label, stars = false, halfStars = true }) {
+export default function RatingInput({ value, onChange, onBlur, onClear, clearLabel, id, label, stars = false, halfStars = true, step = 0.1 }) {
   useLanguage();
   const max = stars ? 5 : 10;
   const rated = value !== "" && value != null;
-  const current = rated ? clamp(Number(value), max) : 0;
-  const shown = rated ? `${Number.isInteger(current) ? current : current.toFixed(1).replace(/\.0$/, "")}` : "—";
+  // While a finger or the mouse drags, the fill follows it exactly; the saved value is rounded.
+  const [drag, setDrag] = useState(null);
+  const area = useRef(null);
+  const saved = rated ? clamp(Number(value), max) : 0;
+  const current = drag ?? saved;
+  const unit = stars ? (halfStars ? 0.5 : 1) : step;
+  const at = event => {
+    const box = area.current.getBoundingClientRect();
+    return clamp(((event.clientX - box.left) / box.width) * max, max);
+  };
+  const pointer = {
+    onPointerDown: event => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      const raw = at(event), next = Math.max(stars ? unit : 0, snap(stars ? Math.ceil(raw / unit) * unit : raw, unit));
+      setDrag(stars ? next : raw);
+      onChange(next);
+    },
+    onPointerMove: event => {
+      if (drag == null) return;
+      const raw = at(event), next = Math.max(stars ? unit : 0, snap(stars ? Math.ceil(raw / unit) * unit : raw, unit));
+      setDrag(stars ? next : raw);
+      if (next !== saved) onChange(next);
+    },
+    onPointerUp: () => setDrag(null),
+    onPointerCancel: () => setDrag(null),
+  };
+  const shownValue = drag != null && !stars ? snap(drag, unit) : saved;
+  const shown = rated || drag != null ? `${Number.isInteger(shownValue) ? shownValue : shownValue.toFixed(1).replace(/\.0$/, "")}` : "—";
   const clear = onClear ?? (() => onChange(null));
 
   const readout = <div className="flex shrink-0 items-center gap-1.5">
@@ -31,22 +61,17 @@ export default function RatingInput({ value, onChange, onBlur, onClear, clearLab
   </div>;
 
   if (stars) {
-    // Tapping the left half of a star sets a half star.
-    const pick = (event, star) => {
-      const box = event.currentTarget.getBoundingClientRect();
-      const half = halfStars && event.clientX && event.clientX - box.left < box.width / 2;
-      onChange(round(half ? star - 0.5 : star));
-    };
+    // Tap or slide across the stars; with half stars the left half of a star gives a half.
     return <div className="flex min-h-10 items-center justify-between gap-3" onBlur={onBlur}>
-      <div id={id} className="flex items-center gap-0.5" role="group" aria-label={t("Star rating")}>
+      <div ref={area} id={id} {...pointer} className="flex touch-none select-none items-center" role="group" aria-label={t("Star rating")}>
         {[1, 2, 3, 4, 5].map(star => {
           const fill = clamp(current - star + 1, 1);
           return <button key={star} type="button" aria-label={`${star} / 5`} aria-pressed={rated && current >= star}
-            onClick={event => pick(event, star)}
-            className="group flex size-9 items-center justify-center rounded-md transition-transform hover:scale-110 focus-visible:ring-1 focus-visible:ring-zinc-400">
-            <span className="relative block size-5" data-rating-star>
+            onClick={event => { if (event.detail === 0) onChange(star); }}
+            className="group flex size-9 items-center justify-center rounded-md focus-visible:ring-1 focus-visible:ring-zinc-400">
+            <span className={`relative block size-5 transition-transform duration-150 ${drag != null && Math.ceil(current) === star ? "scale-125" : "group-hover:scale-110"}`} data-rating-star>
               <Star className="absolute inset-0 size-5 text-zinc-700 group-hover:text-zinc-500" strokeWidth={1.5} />
-              <span className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden text-amber-400" data-rating-fill style={{ width: `${fill * 100}%` }}>
+              <span className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden text-amber-400 transition-[width] duration-150 ease-out" data-rating-fill style={{ width: `${fill * 100}%` }}>
                 <Star className="absolute left-0 top-0 size-5 fill-current" strokeWidth={1.5} />
               </span>
             </span>
@@ -57,20 +82,24 @@ export default function RatingInput({ value, onChange, onBlur, onClear, clearLab
     </div>;
   }
 
-  // Ten segments with an invisible range input on top, so a tap, a drag or the arrow keys all work.
+  // Ten segments; dragging moves the fill and the knob with the pointer, the hidden range keeps the arrow keys.
+  const percent = (current / 10) * 100;
   return <div className="flex min-h-10 items-center gap-3">
-    <div className="relative h-6 min-w-0 flex-1">
+    <div ref={area} {...pointer} className="group relative h-8 min-w-0 flex-1 cursor-pointer touch-none select-none">
       <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 gap-1" aria-hidden="true">
         {Array.from({ length: 10 }, (_, index) => {
           const fill = clamp(current - index, 1);
           return <span key={index} className="relative h-2 flex-1 overflow-hidden rounded-full bg-zinc-800">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-150" style={{ width: `${fill * 100}%` }} />
+            <span className={`absolute inset-y-0 left-0 bg-primary ${drag == null ? "transition-[width] duration-200 ease-out" : ""}`} style={{ width: `${fill * 100}%` }} />
           </span>;
         })}
       </div>
-      <input id={id} type="range" aria-label={label ?? t("Score")} min="0" max="10" step="0.5" value={current}
-        onChange={event => onChange(round(Number(event.target.value)))} onBlur={onBlur}
-        className="rating-range absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+      {(rated || drag != null) && <span aria-hidden="true"
+        className={`pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-zinc-950 shadow-[0_0_0_3px_rgba(0,0,0,0.35)] ${drag == null ? "transition-[left,transform] duration-200 ease-out group-hover:scale-110" : "scale-125"}`}
+        style={{ left: `${percent}%` }} />}
+      <input id={id} type="range" aria-label={label ?? t("Score")} min="0" max="10" step={step} value={saved}
+        onChange={event => onChange(snap(Number(event.target.value), step))} onBlur={onBlur}
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-0" />
     </div>
     {readout}
   </div>;
