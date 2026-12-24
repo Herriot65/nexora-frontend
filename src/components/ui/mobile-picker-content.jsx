@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { DialogContent, DialogTitle } from './dialog';
 
 // Shared mobile surface: the grab area always drags; lists drag down only at the top.
-export default function MobilePickerContent({ref, title, sheetOpen, onDismiss, dismissDisabled=false, allowDrag=true, desktop=false, children, className='', ...props}) {
+export default function MobilePickerContent({ref, title, titleClassName='uppercase', sheetOpen, onDismiss, dismissDisabled=false, allowDrag=true, desktop=false, children, className='', ...props}) {
  const [panelNode,setPanelNode]=useState(null),panelRef=useRef(null),dismissRef=useRef(onDismiss);
  const attach=useCallback(element=>{panelRef.current=element;setPanelNode(element);if(typeof ref==='function')ref(element);else if(ref)ref.current=element;},[ref]);
  useLayoutEffect(()=>{dismissRef.current=onDismiss;});
@@ -37,7 +37,7 @@ export default function MobilePickerContent({ref, title, sheetOpen, onDismiss, d
   className={`${surfaceClass} ${className}`} {...props}>
   <div data-sheet-grabber className="shrink-0 touch-none select-none pt-1" style={{touchAction:'none'}}>
    <div aria-hidden="true" className="mx-auto h-1 w-9 rounded-full bg-zinc-600"/>
-   <DialogTitle className="py-4 text-center text-sm uppercase">{title}</DialogTitle>
+   <DialogTitle className={`py-4 text-center text-sm ${titleClassName}`}>{title}</DialogTitle>
   </div>
   {children}
  </DialogContent>;

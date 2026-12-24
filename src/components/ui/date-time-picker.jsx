@@ -116,6 +116,50 @@ function TimeStepper({ value, onChange, label }) {
   </div>;
 }
 
+// One scrolling column of a time wheel; the row in the middle band is the chosen one.
+const WHEEL_ROW = 40;
+function Wheel({ items, value, onChange, label }) {
+  const ref = useRef(null), settle = useRef(null), scrolling = useRef(false);
+  const index = Math.max(0, items.findIndex(item => item.value === value));
+  useEffect(() => { if (ref.current && !scrolling.current) ref.current.scrollTop = index * WHEEL_ROW; }, [index]);
+  useEffect(() => () => clearTimeout(settle.current), []);
+  function onScroll() {
+    scrolling.current = true;
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => {
+      scrolling.current = false;
+      const node = ref.current; if (!node) return;
+      const picked = items[Math.min(items.length - 1, Math.max(0, Math.round(node.scrollTop / WHEEL_ROW)))];
+      if (picked && picked.value !== value) onChange(picked.value);
+    }, 110);
+  }
+  return <div ref={ref} role="listbox" aria-label={label} onScroll={onScroll} data-sheet-no-drag
+    className="trade-time-wheel relative h-[200px] flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain py-[80px] text-center tabular-nums [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    {items.map((item, at) => <button key={item.value} type="button" role="option" aria-selected={at === index}
+      onClick={() => { ref.current?.scrollTo({ top: at * WHEEL_ROW, behavior: "smooth" }); onChange(item.value); }}
+      className={`block h-10 w-full snap-center text-[20px] transition-colors ${at === index ? "font-semibold text-zinc-50" : "text-zinc-500"}`}>{item.label}</button>)}
+  </div>;
+}
+
+const pad2 = number => String(number).padStart(2, "0");
+// Hour and minute wheels (plus AM/PM on a 12-hour clock). Minutes move in fives, keeping an odd saved minute.
+function TimeWheels({ value, onChange, twelveHour, label }) {
+  const [hour, minute] = value.split(":").map(Number);
+  const minutes = [...new Set([...Array.from({ length: 12 }, (_, at) => at * 5), minute])].sort((a, b) => a - b);
+  const set = (h, m) => onChange(`${pad2(h)}:${pad2(m)}`);
+  const hours = twelveHour ? Array.from({ length: 12 }, (_, at) => ({ value: at + 1, label: String(at + 1) })) : Array.from({ length: 24 }, (_, at) => ({ value: at, label: pad2(at) }));
+  const pm = hour >= 12;
+  return <div className="trade-time-wheels relative flex items-stretch gap-1 overflow-hidden rounded-xl px-2">
+    <div aria-hidden="true" className="trade-time-band pointer-events-none absolute inset-x-2 top-1/2 h-10 -translate-y-1/2 rounded-lg" />
+    <Wheel label={`${label} – ${t("Hour")}`} items={hours} value={twelveHour ? (hour % 12 || 12) : hour}
+      onChange={h => set(twelveHour ? (h % 12) + (pm ? 12 : 0) : h, minute)} />
+    <div aria-hidden="true" className="flex items-center text-[20px] font-semibold text-zinc-400">:</div>
+    <Wheel label={`${label} – ${t("Minute")}`} items={minutes.map(m => ({ value: m, label: pad2(m) }))} value={minute} onChange={m => set(hour, m)} />
+    {twelveHour && <Wheel label={`${label} – AM/PM`} items={[{ value: "AM", label: "AM" }, { value: "PM", label: "PM" }]} value={pm ? "PM" : "AM"}
+      onChange={half => set((hour % 12) + (half === "PM" ? 12 : 0), minute)} />}
+  </div>;
+}
+
 /**
  * Date picker laid out like Notion's: date rows on top (day on the left, time on the right), a
  * compact month calendar, then settings. With `pair` (the trade's exit), the End date switch adds a
@@ -128,6 +172,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   const timezone = getUserTimezone();
   const [open,setOpen]=useState(false),[mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 639px)').matches);
   const [active,setActive]=useState('start');
+  const [timeOpen,setTimeOpen]=useState(false);
   const panelRef=useRef(null);
   const switchId=useId(), timeSwitchId=useId();
   const [now,setNow]=useState(()=>new Date().toISOString());
@@ -145,6 +190,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   },[open]);
   function changeOpen(next){
     lastClock.current=null;
+    setTimeOpen(false);
     if(next){
       const instant=new Date().toISOString();
       setNow(instant);
@@ -214,7 +260,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const formatControls = compact => {
     const zoneDisplay = timeZoneOptions().find(zone => zone.value === (zoneValue === "browser" ? browserZone : zoneValue))?.offset || zoneValue;
-    const zoneOptionsList = [{ value: "browser", label: `${t("Browser")} (${browserZone.replaceAll("_", " ")})` }, ...timeZoneOptions()];
+    const zoneOptionsList = [{ value: "browser", label: `${t("Automatic")} (${browserZone.replaceAll("_", " ")})` }, ...timeZoneOptions()];
     const changeZone = zone => auth.updatePreferences({ timezone: zone === "browser" ? "" : zone }).catch(() => {});
     if (compact) {
       // Desktop keeps its height: the three formats share one quiet row.
@@ -239,23 +285,33 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
         {both && <><ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-zinc-500"/><span className="min-w-0 truncate text-zinc-200">{shown(end, pair.value) || <span className="text-zinc-500">{t("Add end")}</span>}</span></>}
       </button>
     </Trigger>
-    <Content ref={panelRef} {...(mobile?{title:t(label),sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),hideTitle:true,role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(256px,calc(100vw-24px))] overflow-y-auto rounded-xl p-2'})}>
+    <Content ref={panelRef} {...(mobile?{title:t(label),titleClassName:'font-semibold text-[15px]',sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),hideTitle:true,role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(256px,calc(100vw-24px))] overflow-y-auto rounded-xl p-2'})}>
       {mobile ? <>
-      <div data-sheet-scroll className='min-h-0 space-y-2 overflow-y-auto overscroll-contain'>
-      <div className="trade-date-group space-y-1 rounded-xl p-1.5">
-        {rows.map(row => {const date=parseTradeDateTime(row.value);return <div key={row.key} data-active={row.key===editing.key||undefined} className="trade-date-row flex h-9 items-center rounded-lg border px-2.5 text-[13px] sm:h-8 sm:text-[12.5px]">
-          <button type="button" aria-label={`${row.label}: ${t("choose day")}`} aria-pressed={row.key===editing.key} onClick={()=>focusRow(row)} className="min-w-0 flex-1 truncate text-left tabular-nums">
-            {date ? day(date) : <span className="text-zinc-500">{day(today)}</span>}
+      <div data-sheet-scroll className='min-h-0 space-y-3 overflow-y-auto overscroll-contain'>
+      <div className="space-y-2">
+        {rows.map(row => {const date=parseTradeDateTime(row.value);const on=row.key===editing.key;return <div key={row.key} data-active={on||undefined} className="trade-date-row-mobile flex h-11 items-center rounded-lg border text-[16px] tabular-nums">
+          <button type="button" aria-label={`${row.label}: ${t("choose day")}`} aria-pressed={on && !timeOpen} onClick={()=>{focusRow(row);setTimeOpen(false);}} className={`h-full min-w-0 flex-1 truncate px-3 text-left ${date?'text-zinc-50':'text-zinc-400'}`}>
+            {day(date || today)}
           </button>
-          {withTime && <><span aria-hidden="true" className="trade-date-divider h-4 w-px shrink-0"/>
-            <ClockInput className="min-w-0 flex-1 pl-3" label={`${row.label} – ${t("Time")}`} value={row.value ? clock(row.value) : ""} placeholder={clock(toTradeDateTimeInput(now,timezone))} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
+          {withTime && <><span aria-hidden="true" className="trade-date-divider h-5 w-px shrink-0"/>
+            <button type="button" aria-label={`${row.label} – ${t("Time")}`} aria-pressed={on && timeOpen} onClick={()=>{focusRow(row);setTimeOpen(open=>!(open&&on));}} className={`h-full min-w-0 flex-1 px-3 text-left ${row.value?'text-zinc-50':'text-zinc-400'} ${on&&timeOpen?'text-primary':''}`}>
+              {clock(row.value || toTradeDateTimeInput(now,timezone))}
+            </button></>}
         </div>;})}
       </div>
+      {withTime && timeOpen ? <div className="space-y-2">
+        <TimeWheels label={editing.label} twelveHour={display.time==="12"} value={clockOf(baseOf(editing)||toTradeDateTimeInput(now,timezone))} onChange={value=>setClock(editing,value)} />
+        <div className="flex items-center justify-between gap-3 px-1 text-[14px] text-zinc-400">
+          <label className="flex min-w-0 items-center gap-2">{t("Type")}<ClockInput className="trade-time-typed h-9 w-24 rounded-lg px-2 text-zinc-100" label={`${editing.label} – ${t("Time")}`} value={editing.value ? clock(editing.value) : ""} placeholder={clock(toTradeDateTimeInput(now,timezone))} onCommit={value=>setClock(editing,value)}/></label>
+          <button type="button" className="rounded-lg px-3 py-2 font-medium text-primary" onClick={()=>setTimeOpen(false)}>{t("Done")}</button>
+        </div>
+      </div> : <>
       <div className="trade-date-group rounded-xl px-1.5 pb-1 pt-0.5">
       <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} today={today} month={month} onMonthChange={setMonth} onSelect={setDay} modifiers={modifiers} modifiersClassNames={both?{rangeStart:'trade-range-start',rangeEnd:'trade-range-end',rangeMiddle:'trade-range-middle',otherEnd:'trade-other-end'}:undefined}
         formatters={{formatCaption:date=>formatDate(date,{month:"short",year:"numeric"}),formatWeekdayName:date=>formatDate(date,{weekday:"short"}).slice(0,2)}}
         timeZone="UTC" showOutsideDays weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} />
       </div>
+      </>}
       <div className="trade-date-group divide-y divide-white/5 overflow-hidden rounded-xl">
         {pair && <label htmlFor={switchId} className="trade-date-setting relative flex cursor-pointer items-center justify-between gap-3 px-3 text-zinc-200">
           <span>{t("End date")}</span>

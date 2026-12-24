@@ -75,3 +75,15 @@
  .trade-date-popover .trade-date-group .rdp-weekday { font-size: 12px; text-transform: none; letter-spacing: 0; padding-block: 6px; }
  .trade-date-popover .trade-date-group .rdp-today:not(.rdp-selected) .rdp-day_button { color: inherit; }
 }
+/* Phone rows: bright values, a quiet outline, no box inside a box. */
+.trade-date-popover .trade-date-row-mobile { border-color: var(--hairline, rgb(255 255 255 / .1)); background: transparent; }
+.trade-date-popover .trade-date-row-mobile[data-active] { border-color: hsl(var(--primary) / .55); background: hsl(var(--primary) / .06); }
+.trade-date-popover .trade-time-wheels { background: var(--surface-raised); }
+.trade-date-popover .trade-time-band { background: rgb(255 255 255 / .06); }
+.trade-date-popover .trade-time-typed { background: hsl(var(--background) / .6); border: 1px solid var(--hairline, rgb(255 255 255 / .1)); }
+@media (max-width: 639px) {
+ .trade-date-popover .trade-date-setting { min-height: 50px; font-size: 15px; }
+ .trade-date-popover .trade-date-group.divide-y > * + * { border-color: rgb(255 255 255 / .04); }
+ .trade-date-popover .trade-date-group .rdp-day_button { border-radius: 10px; }
+ .trade-date-popover .trade-date-group .rdp-root { --rdp-day-height: 42px; }
+}
