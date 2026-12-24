@@ -642,7 +642,7 @@ export function computeAnalytics(
       unit,
       closedCount,
       totalTrades: trades.length,
-      openPositions: trades.filter((trade) => trade?.pnl_r === null || trade?.pnl_r === undefined).length,
+      openPositions: trades.filter((trade) => trade?.pnl_r == null || effectiveStatus(trade, breakEvenThreshold) === "OPEN").length,
       wins: wins.length,
       losses: losses.length,
       breakEven: breakEven.length,

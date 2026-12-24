@@ -1,4 +1,4 @@
-import { setClock, readClock } from './support/time.mjs';
+import { setClock, goToMonth } from './support/time.mjs';
 import assert from "node:assert/strict";
 import {createServer} from "vite";
 import {mkdir} from "node:fs/promises";
@@ -25,8 +25,7 @@ try {
  await setClock(page, 'Entry date/time', '09:45');
  await page.getByRole("button",{name:"Done",exact:true}).click();
  await page.getByRole("button",{name:"Exit date/time",exact:true}).click();
- await page.getByRole("combobox",{name:"Choose the Month",exact:true}).click();
- await page.getByRole("option",{name:"December",exact:true}).click();
+ await goToMonth(page.locator(".trade-date-popover"),"Dec 2026");
  await page.getByRole("button",{name:/December 5th, 2026/}).click();
  await page.getByRole("button",{name:"Done",exact:true}).click();
  await page.getByRole("button",{name:"Save Trade",exact:true}).click();

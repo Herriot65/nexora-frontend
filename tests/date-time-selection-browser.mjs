@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { setClock, readClock } from './support/time.mjs';
+import { setClock, readClock, goToMonth } from './support/time.mjs';
 import { createServer } from 'vite';
 import { chromium } from './support/browser.mjs';
 const server = await createServer({ server: { host: '127.0.0.1', port: 4255, strictPort: true } });
@@ -20,10 +20,7 @@ try {
       await calendar.getByRole('button', { name: 'Clear', exact: true }).click();
       assert.equal((await page.getByRole('button', { name: label, exact: true }).innerText()).trim(), 'EMPTY');
       await page.getByRole('button', { name: label, exact: true }).click();
-      await calendar.getByRole('combobox', { name: 'Choose the Year', exact: true }).click();
-      await page.getByRole('option', { name: '2026', exact: true }).click();
-      await calendar.getByRole('combobox', { name: 'Choose the Month', exact: true }).click();
-      await page.getByRole('option', { name: 'December', exact: true }).click();
+      await goToMonth(calendar, 'Dec 2026');
       await calendar.getByRole('button', { name: label.startsWith('Exit') ? /December 6th, 2026/ : /December 5th, 2026/ }).click();
       await setClock(calendar, label, '14:27');
       await setClock(calendar, label, '15:27');

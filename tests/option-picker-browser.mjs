@@ -23,7 +23,8 @@ try{
   await trigger.click();
   await panel.getByRole('combobox',{name:'Search Side',exact:true}).fill('New side');
   await page.keyboard.press('Enter');assert.equal(await page.getByLabel('Selected value').innerText(),'New side');
-  assert.equal(await trigger.getAttribute('aria-expanded'),'true','Creating an option must keep the dropdown open');
+  await panel.waitFor({state:'hidden'});assert.equal(await trigger.getAttribute('aria-expanded'),'false','Creating an option picks it and closes the dropdown');
+  await trigger.click();
   await panel.getByRole('button',{name:'Actions for New side',exact:true}).click();
   await panel.getByRole('radio',{name:'Blue',exact:true}).click();
   await panel.getByRole('textbox',{name:'Option name',exact:true}).fill('Renamed side');

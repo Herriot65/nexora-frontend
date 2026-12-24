@@ -5,6 +5,7 @@ import TradeDetailPanel from "../src/components/journal/TradeDetailPanel";
 import TradePanel from "../src/components/journal/TradePanel";
 import { createTrade, updateTrade } from "../src/api/trades.api";
 import api from "../src/api/axios";
+import { journalOptions } from "./support/journal-options.js";
 import "../src/index.css";
 import { JournalContext } from "../src/journals/JournalContext";
 import { setUserTimezone } from "../src/lib/timezone";
@@ -62,6 +63,8 @@ window.__uploadedImages = [];
 window.__definitionWrites = 0;
 api.defaults.adapter = async (config) => {
   const reply = (data) => ({ data, status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config });
+  const options = journalOptions(config);
+  if (options !== undefined) return reply(options);
   if(config.url.includes('/drafts/')) {
     if(!new URLSearchParams(location.search).has('cloud')){const error=new Error('Cloud offline in this fixture');error.response={status:503};throw error;}
     const response=await fetch('/__cloud'+config.url,{method:config.method.toUpperCase(),body:config.method==='get'?undefined:config.data,headers:config.data instanceof FormData?undefined:{'Content-Type':'application/json'}});
@@ -82,9 +85,12 @@ api.defaults.adapter = async (config) => {
     if(changes.label && (window.__failFieldRename || definitions.some(other=>other.id!==id && other.section===field.section && other.label.toLowerCase()===changes.label.trim().toLowerCase()))) {
       window.__failFieldRename=false;const error=new Error('Unable to rename field.');error.response={data:{label:['A field with this name already exists in this section.']}};throw error;
     }
-    Object.assign(field,changes);
+    const {value,clear_values,...rest}=changes;window.__fieldPatches=[...(window.__fieldPatches??[]),changes];
+    if(rest.field_type&&window.__typeChangeLost&&!clear_values){const error=new Error('Conflict');error.response={status:409,data:{detail:"Some saved values don't fit the new type.",lost:window.__typeChangeLost}};throw error;}
+    if(rest.field_type&&rest.field_type!=='select'&&rest.field_type!=='multiselect')rest.options=[];
+    Object.assign(field,rest);
     localStorage.setItem('fixture-custom-definitions',JSON.stringify(definitions));
-    return reply(field);
+    return reply(rest.field_type?{...field,value:Object.hasOwn(window,'__convertedValue')?window.__convertedValue:value}:field);
   }
   if (config.url.endsWith("/custom-fields/")) {
     if (config.url.includes('/screenshots/')) {

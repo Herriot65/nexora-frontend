@@ -3,6 +3,7 @@ import { useLanguage } from "@/i18n/useLanguage";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+import { isTouchLayout } from "@/lib/touchLayout";
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
 
@@ -40,13 +41,21 @@ function DialogOverlay({ className, ...props }) {
   );
 }
 
-function DialogContent({ className, children, showCloseButton = true, overlayClassName, ...props }) {
+function DialogContent({ className, children, showCloseButton = true, overlayClassName, onOpenAutoFocus, ...props }) {
   useLanguage();
+  // On touch screens focus the dialog itself, not its first text box: the trader taps the box they want.
+  function openFocus(event) {
+    onOpenAutoFocus?.(event);
+    if (event.defaultPrevented || !isTouchLayout()) return;
+    event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
+  }
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onOpenAutoFocus={openFocus}
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-32px)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-2xl border border-border bg-popover p-5 text-[13px] text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className,

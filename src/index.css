@@ -199,6 +199,14 @@
     background: transparent;
   }
 }
+/* Radix hides this scrollbar with an injected style; it is the list's only scroll cue. */
+.select-field-viewport[data-radix-select-viewport] {
+  scrollbar-width: thin !important;
+  scrollbar-color: hsl(var(--neutral-700)) transparent;
+}
+.select-field-viewport[data-radix-select-viewport]::-webkit-scrollbar {
+  display: block !important;
+}
 @layer components {
   .nx-eyebrow {
     @apply text-[10px] font-semibold uppercase tracking-[0.18em] text-primary;

@@ -12,13 +12,13 @@ try {
  await page.evaluate(()=>{
   localStorage.setItem('fixture-custom-definitions',JSON.stringify([
    {id:1,section:'psychology',label:'Psychology dropdown',field_type:'select',options:Array.from({length:35},(_,i)=>`Choice ${i+1}`)},
-   {id:2,section:'psychology',label:'Followed plan',field_type:'boolean',options:[]},
+   {id:2,section:'psychology',label:'Confluences',field_type:'multiselect',options:['Trend','Level','News']},
   ]));
   localStorage.setItem('fixture-option-lists',JSON.stringify({assets:['EURUSD','GBPUSD'],setups:['Breakout','Pullback'],emotionTags:Array.from({length:30},(_,i)=>`Emotion ${i+1}`),mistakeTags:Array.from({length:30},(_,i)=>`Mistake ${i+1}`)}));
  });
  await page.goto('http://127.0.0.1:4219/tests/trade-form.html?edit=1&options=1&custom=1');
  await page.locator('.rich-notes-editor').first().waitFor();
- const labels=['Asset','Reference TF','Opportunity TF','Entry TF','Trend','Session','Setup','Emotion','Mistake','Psychology dropdown','Followed plan'];
+ const labels=['Asset','Reference TF','Opportunity TF','Entry TF','Trend','Session','Setup','Emotion','Mistake','Psychology dropdown','Confluences'];
  async function open(label){return openTradePicker(page,label);}
  async function checkLayout(label) {
   const panel=page.getByRole('dialog',{name:label+' options',exact:true});

@@ -9,7 +9,7 @@ import DateTimePicker from "@/components/ui/date-time-picker";
 import OptionCombobox from "./OptionCombobox";
 import { useContext } from "react";
 import { useWatch } from "react-hook-form";
-import { archivedChoices, computeFormula, fieldConfig, formatCustomValue, optionId, optionLabel } from "@/lib/tradeCustomFields";
+import { archivedChoices, computeFormula, fitsFieldType, fieldConfig, formatCustomValue, optionId, optionLabel } from "@/lib/tradeCustomFields";
 import { CustomFieldContext } from "./customFieldContext";
 
 // Picker values are "YYYY-MM-DDTHH:MM:SS"; a Date field stores "YYYY-MM-DD", or "YYYY-MM-DDTHH:MM" with a time.
@@ -36,8 +36,9 @@ function FormulaValue({ definition, control, label }) {
 }
 
 /** One custom field's control in the trade form, drawn for its type. */
-export default function CustomFieldInput({ definition, field, props, onUpdateOptions, onUpdateConfig, control }) {
+export default function CustomFieldInput({ definition, field: formField, props, onUpdateOptions, onUpdateConfig, control }) {
   useLanguage();
+  const field = fitsFieldType(definition.field_type, formField.value) ? formField : { ...formField, value: undefined };
   const config = fieldConfig(definition);
   const options = definition.options ?? [];
   const optionHandlers = onUpdateOptions ? {

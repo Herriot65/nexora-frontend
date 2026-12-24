@@ -47,6 +47,10 @@ try {
     return reply(200, []);
   });
   const open = async () => {
+    // On phones the account menu sits in the navigation drawer.
+    const drawer = page.locator("#mobile-navigation-trigger");
+    await page.locator("#main-content").waitFor();
+    if (await drawer.isVisible()) await drawer.click();
     await page.getByRole("button", { name: "Account menu", exact: true }).click();
     await page.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
     const dialog = page.locator("#main-content");

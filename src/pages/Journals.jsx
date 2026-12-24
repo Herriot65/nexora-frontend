@@ -20,6 +20,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import JournalSettingsDialog from "@/components/journal/JournalSettingsDialog";
 import { scopeHref } from "@/journals/journalScope";
+import JournalWelcome from "@/components/dashboard/JournalWelcome";
 import JournalFormDialog from "@/components/dashboard/JournalFormDialog";
 import AppShell from "@/components/layout/AppShell";
 
@@ -79,59 +80,6 @@ function JournalCard({ journal, onDelete, onOpen, onRename, onSettings, onArchiv
       </div>
       {design !== "classic" && <button type="button" onClick={onOpen} className="nx-open-account"><span>{t("Open journal")}</span><ArrowUpRight className="size-4" /></button>}
     </article>
-  );
-}
-
-function OnboardingHero({ userName, onCreateClick }) {
-  useLanguage();
-  const [design] = useDesign();
-  return (
-    <div className="nx-onboarding flex flex-col items-center justify-center py-20 text-center">
-      {design !== "classic" && <div className="nx-onboarding-depth"><DepthScene /></div>}
-      {/* Icon */}
-      <div className="mb-6 flex size-16 items-center justify-center rounded-2xl bg-emerald-500/10 ring-1 ring-emerald-500/20">
-        <BookOpen className="size-7 text-emerald-400" />
-      </div>
-
-      {/* Heading */}
-      <h2 className="text-2xl font-semibold tracking-tight text-zinc-100">
-        {userName ? t("Welcome, {name}!", { name: userName }) : t("Welcome to Nexora!")}
-      </h2>
-      <p className="mt-2 max-w-sm text-sm text-zinc-400">{t("A journal is your personal trading environment — it holds your trades, analytics, and settings all in one place.")}</p>
-
-      {/* Steps */}
-      <div className="mt-8 grid w-full max-w-lg gap-3 text-left sm:grid-cols-3">
-        {[
-          {
-            step: "1",
-            title: "Create a journal",
-            desc: "Set your starting capital, currency, and break-even method.",
-          },
-          {
-            step: "2",
-            title: "Log your trades",
-            desc: "Record entries, exits, emotions, and setups as you trade.",
-          },
-          {
-            step: "3",
-            title: "Track your edge",
-            desc: "See your equity curve, win rate, and performance heatmap.",
-          },
-        ].map(({ step, title, desc }) => (
-          <div key={step} className="rounded-lg border border-zinc-800/60 bg-zinc-900/40 p-4">
-            <div className="mb-2 flex size-6 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] font-bold text-emerald-400 ring-1 ring-emerald-500/20">
-              {step}
-            </div>
-            <p className="text-xs font-semibold text-zinc-200">{t(title)}</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">{t(desc)}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* CTA */}
-      <Button className="mt-8" onClick={onCreateClick}>
-        <Plus className="size-4" />{t("Create your first journal")}</Button>
-    </div>
   );
 }
 
@@ -214,7 +162,7 @@ export default function Journals() {
 
         {/* Onboarding — shown only on first visit with no journals */}
         {!loading && journals.length === 0 && (
-          <OnboardingHero userName={user?.first_name} onCreateClick={() => setCreateOpen(true)} />
+          <JournalWelcome />
         )}
 
         {/* Journal grid — shown only when journals exist */}

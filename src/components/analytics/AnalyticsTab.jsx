@@ -8,7 +8,7 @@ import { BarChart3, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useJournalAnalytics } from "@/hooks/useJournalAnalytics";
-import { setAnalyticsCustomRange, setAnalyticsRange, useAnalyticsView } from "@/hooks/useAnalyticsView";
+import { setAnalyticsCustomRange, setAnalyticsRange, setAnalyticsUnit, useAnalyticsView } from "@/hooks/useAnalyticsView";
 import { breakEvenThresholdR, tradesToCsv } from "@/lib/analytics";
 
 import TradeDetailPanel from "@/components/journal/TradeDetailPanel";
@@ -87,10 +87,9 @@ function AnalyticsTab({
 }) {
   useLanguage();
   const [selectedTrade, setSelectedTrade] = useState(null);
-  const { range, customRange } = useAnalyticsView();
+  const { range, customRange, unit } = useAnalyticsView();
   const setRange = setAnalyticsRange;
   const setCustomRange = setAnalyticsCustomRange;
-  const [unit, setUnit] = useState("R");
   const [filters, setFilters] = useState({ assets: [], setups: [], sessions: [] });
   const [calendarMonth, setCalendarMonth] = useState(null);
   const calendarRef = useRef(null);
@@ -190,7 +189,7 @@ function AnalyticsTab({
       onRangeChange={handleRangeChange}
       unit={analytics.unit}
       unitOptions={unitOptions}
-      onUnitChange={setUnit}
+      onUnitChange={setAnalyticsUnit}
       customRange={customRange}
       onCustomRangeChange={(value) => {
         setCustomRange(value);

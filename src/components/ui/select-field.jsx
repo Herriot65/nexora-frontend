@@ -1,7 +1,7 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { Select as SelectPrimitive } from "radix-ui";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const EMPTY = "__not_set__";
@@ -55,10 +55,9 @@ export default function SelectField({
           collisionPadding={12}
           className="z-[110] max-h-[min(280px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-1 text-[13px] text-zinc-200 shadow-xl"
         >
-          <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-zinc-500">
-            <ChevronUp className="size-4" />
-          </SelectPrimitive.ScrollUpButton>
-          <SelectPrimitive.Viewport>
+          {/* No Radix scroll arrows: they mount mid-scroll, which shifts the rows
+              and snaps the list back to the highlighted option. */}
+          <SelectPrimitive.Viewport className="select-field-viewport overscroll-contain">
             {(allowClear ? [{ value: EMPTY, label: t(clearLabel) }, ...options] : options).map(
               (option) => {
                 const item = typeof option === "object" ? option : { value: option, label: option };
@@ -78,9 +77,6 @@ export default function SelectField({
               },
             )}
           </SelectPrimitive.Viewport>
-          <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center text-zinc-500">
-            <ChevronDown className="size-4" />
-          </SelectPrimitive.ScrollDownButton>
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>

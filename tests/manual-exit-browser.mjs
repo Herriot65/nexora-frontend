@@ -28,7 +28,7 @@ try{
   await status.click();await page.getByRole('option',{name:'Auto',exact:true}).click();
   await reason.click();await page.getByRole('combobox',{name:'Search Exit reason',exact:true}).fill('Trailing stop');await page.keyboard.press('Enter');
   await page.waitForFunction(()=>document.querySelector('#trade-exit-reason')?.textContent.includes('Trailing stop'));
-  assert.equal(await page.locator('#trade-exit-reason').getAttribute('aria-expanded'),'true','Creating an exit reason must leave its dropdown open');await page.getByRole('dialog',{name:'Exit reason options',exact:true}).getByRole('button',{name:'Actions for Trailing stop',exact:true}).waitFor();await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#trade-exit-reason').getAttribute('aria-expanded'),'false','Creating an exit reason picks it and closes the dropdown');await reason.click();await page.getByRole('dialog',{name:'Exit reason options',exact:true}).getByRole('button',{name:'Actions for Trailing stop',exact:true}).waitFor();await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});
   saved=JSON.parse(await page.getByTestId('saved-trade').innerText());assert.equal(saved.status,null);assert.equal(saved.custom_fields[id],'Trailing stop');
   await page.getByRole('button',{name:'Edit saved trade',exact:true}).click();await reason.waitFor();assert.match(await reason.innerText(),/Trailing stop/);assert.match(await status.innerText(),/EMPTY/);

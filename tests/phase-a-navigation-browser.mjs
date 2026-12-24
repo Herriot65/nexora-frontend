@@ -53,11 +53,11 @@ try {
  async function nav(name){await page.getByRole('navigation',{name:'Main sections',exact:true}).getByRole('link',{name,exact:true}).click();await heading(name);}
  await mkdir('artifacts/checkpoint-2',{recursive:true});
  await page.goto('http://127.0.0.1:4219/dashboard?journal=all');await heading('Dashboard');
- await main.getByText('No realized R data',{exact:true}).waitFor();
- assert.equal(requests.filter(p=>p.includes('/trades/')).length,0,'All does not load a hidden journal');
+ await main.getByText('No data yet',{exact:true}).waitFor();
+ assert.equal(requests.filter(p=>/\/journals\/\d+\/trades\//.test(p)).length,0,'All does not load a hidden journal');
  await selector().click();
  assert.deepEqual(await page.getByRole('menuitem').allTextContents(),['All journals','Live Journal','Research','New journal','Manage journals']);
- await page.getByRole('menuitem',{name:'Live Journal',exact:true}).click();await main.getByText('No data yet',{exact:true}).waitFor();
+ await page.getByRole('menuitem',{name:'Live Journal',exact:true}).click();await page.waitForURL(/\/dashboard\?journal=1/);await main.getByText('No data yet',{exact:true}).waitFor();
  assert.ok(page.url().includes('/dashboard?journal=1'));assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);
  await nav('Analytics');assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);
  await nav('Trades');assert.ok(page.url().includes('journal=1'));assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
@@ -65,8 +65,8 @@ try {
  await page.reload();await heading('Trades');assert.ok((await selector().innerText()).includes('Research'));
  await page.goBack();await heading('Trades');assert.equal(await main.locator('.nx-page-header .nx-subtitle').count(),0);assert.ok(page.url().includes('journal=1'));
  await page.goForward();await heading('Trades');assert.ok(page.url().includes('journal=2'));
- await choose('All journals');await main.getByText('No trades match your filters',{exact:true}).waitFor();assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
- await nav('Analytics');await main.getByText('No realized R data',{exact:true}).waitFor();
+ await choose('All journals');await page.waitForURL(/journal=all/);await main.getByText('No trades yet',{exact:true}).waitFor();assert.equal(await main.getByRole('button',{name:'Import MT5 Report',exact:true}).count(),0);
+ await nav('Analytics');await main.getByText('No data yet',{exact:true}).waitFor();
  await nav('AI Coach');await main.getByText('Select an individual journal to work with your coach.',{exact:true}).waitFor();
  const beforeCoach=requests.filter(p=>p.includes('/coach/chat/')).length;
  assert.equal(beforeCoach,0,'Coach never loads a hidden journal while showing All');
@@ -147,7 +147,7 @@ try {
  assert.equal(await page.getByRole('navigation',{name:'Main sections',exact:true}).getByRole('link').count(),4);
  await page.getByRole('link',{name:'Trades',exact:true}).click();await heading('Trades');
  assert.equal(await page.getByRole('button',{name:'Open navigation',exact:true}).getAttribute('aria-expanded'),'false');
- await main.getByText('No trades match your filters',{exact:true}).waitFor();
+ await main.getByText('No trades yet',{exact:true}).waitFor();
  await capture({path:'artifacts/checkpoint-2/trades-all-mobile.png',fullPage:true});
  await page.goto('http://127.0.0.1:4219/settings?journal=all');await heading('Personal settings');
  await capture({path:'artifacts/checkpoint-2/personal-settings-mobile.png',fullPage:true});
