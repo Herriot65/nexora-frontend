@@ -468,6 +468,7 @@ export default function TradePanel({
   // Entry and exit can be set together in the entry picker; the choice is remembered in this browser.
   const [combinedDates,setCombinedDates]=useState(()=>{try{return localStorage.getItem('nexora_trade_combined_dates')==='1';}catch{return false;}});
   function changeCombinedDates(next){setCombinedDates(next);try{localStorage.setItem('nexora_trade_combined_dates',next?'1':'0');}catch{/* storage unavailable */}}
+  const [hiddenFieldsSlot,setHiddenFieldsSlot]=useState(null);
   const mandatoryFieldsReady=Boolean(allValues.asset?.trim()&&fromInputDt(allValues.entry_datetime,timezone));
   const hasTradeChanges=isDirty||draftContentChanged||pnlUnit!==unitDefaults.pnl||riskUnit!==unitDefaults.risk||removedImageIds.length>0;
   useLayoutEffect(()=>{tradeChanges.current=hasTradeChanges;},[hasTradeChanges]);
@@ -735,9 +736,12 @@ export default function TradePanel({
                   ? (trade?.asset ? <AssetLabel asset={trade.asset} /> : t("Edit Trade"))
                   : t("New Trade")}
               </SheetTitle>
-              <span role="status" aria-live="polite" className="max-w-1/2 shrink-0 truncate text-right text-xs text-muted-foreground">
-                {['saved','restored'].includes(draft.status) ? t('Draft saved') : ''}
-              </span>
+              <div className="flex min-w-0 shrink-0 items-center gap-2">
+                <span role="status" aria-live="polite" className="max-w-40 truncate text-right text-xs text-muted-foreground">
+                  {['saved','restored'].includes(draft.status) ? t('Draft saved') : ''}
+                </span>
+                <div ref={setHiddenFieldsSlot} className="empty:hidden" />
+              </div>
             </div>
             <SheetDescription className="sr-only">
               {isEdit ? t("Edit trade details") : t("Log a new trade")}
@@ -765,7 +769,7 @@ export default function TradePanel({
                   <Button type="button" variant="outline" size="sm" onClick={customFields.refetch}>{t("Retry")}</Button>
                 </div>
               )}
-              <TradeFieldList propertyType={F} active={customizingSection !== null} customFields={customFields} entryFields={entryFields} errorFields={[...(!allValues.asset?.trim()?['asset']:[]),...(!fromInputDt(allValues.entry_datetime,timezone)?['entry_datetime']:[]),...(!allValues.side?['side']:[]),...Object.keys(errors).flatMap(key=>key==='custom_fields'?Object.keys(errors.custom_fields??{}).map(id=>`custom-${id}`):key==='asset_id'?['asset']:key==='exit_datetime'?['entry_datetime','exit_datetime']:[key])]} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization(customizingSection !== null ? null : "all")} onPendingChange={setPropertySaving} beforeNotes={<div className="trade-field-slot trade-field-wide flex min-w-0 justify-start"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error}/></div>}>
+              <TradeFieldList hiddenFieldsSlot={hiddenFieldsSlot} propertyType={F} active={customizingSection !== null} customFields={customFields} entryFields={entryFields} errorFields={[...(!allValues.asset?.trim()?['asset']:[]),...(!fromInputDt(allValues.entry_datetime,timezone)?['entry_datetime']:[]),...(!allValues.side?['side']:[]),...Object.keys(errors).flatMap(key=>key==='custom_fields'?Object.keys(errors.custom_fields??{}).map(id=>`custom-${id}`):key==='asset_id'?['asset']:key==='exit_datetime'?['entry_datetime','exit_datetime']:[key])]} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization(customizingSection !== null ? null : "all")} onPendingChange={setPropertySaving} beforeNotes={<div className="trade-field-slot trade-field-wide flex min-w-0 justify-start"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error}/></div>}>
                 {/* ── Execution ── */}
                 <section>
                   {!flatEntry && <EntrySectionHeader section="execution" title={t("Execution")} active={customizingSection !== null} onToggle={toggleCustomization} />}
