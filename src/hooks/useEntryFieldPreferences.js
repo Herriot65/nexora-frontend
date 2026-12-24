@@ -69,6 +69,8 @@ export function useEntryFieldPreferences(journalId) {
   change: (id, patch) => update({...preferences, [id]: {...preferences[id], ...patch, ...(!removableFields.has(id) ? {visible:true} : {})}}),
   // Bring a removed field back and save that at once, for the Hidden fields list under the form.
   restore: async id => { const next = {...preferences, [id]: {...preferences[id], visible: true}}; update(next); return save('journal', next); },
+  // Take a field off the form and save that at once, as after its type changed.
+  hide: async id => { const next = {...preferences, [id]: {...preferences[id], visible: false}}; update(next); return save('journal', next); },
   reset: section => update(Object.fromEntries(Object.entries(preferences).filter(([id]) => !fields[section].some(([field]) => field === id)))),
  };
 }

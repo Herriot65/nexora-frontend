@@ -332,7 +332,8 @@ export default function TradePanel({
   useLayoutEffect(()=>{notesLatest.current=notesSections;generalLatest.current=generalDocument;});
   const savedDraftId = useRef(null);
   const updateFieldRef = useRef(null);
-  const customFieldContext = useMemo(() => ({ journalId, getTradeId: () => savedDraftId.current ?? trade?.id ?? null, fields: customFields.fields, updateField: (id, changes) => updateFieldRef.current(id, changes) }), [journalId, trade?.id, customFields.fields]);
+  const convertRef = useRef(null);
+  const customFieldContext = useMemo(() => ({ journalId, getTradeId: () => savedDraftId.current ?? trade?.id ?? null, fields: customFields.fields, updateField: (id, changes) => updateFieldRef.current(id, changes), convertBuiltIn: (id, changes) => convertRef.current(id, changes) }), [journalId, trade?.id, customFields.fields]);
 
   const [removedImageIds,setRemovedImageIds]=useState([]);
   const notesDirty = useRef(false);
@@ -516,7 +517,15 @@ export default function TradePanel({
     if (JSON.stringify(before) !== JSON.stringify(value)) setValue(key, value ?? "", { shouldDirty: before !== null && before !== "", shouldValidate: true });
     onFieldsChanged?.();
   }
-  useLayoutEffect(() => { updateFieldRef.current = updateCustomField; });
+  // A built-in field's new type lives in a new custom field; the built-in one leaves the form, its values kept.
+  async function convertBuiltIn(fieldId, changes) {
+    const { field, value } = await customFields.convert({ ...changes, field: fieldId, ...(trade?.id ? { trade: Number(trade.id) } : {}) });
+    if (value !== null && value !== undefined) setValue(`custom_fields.${field.id}`, value, { shouldDirty: false });
+    await entryFields.hide(fieldId);
+    onFieldsChanged?.();
+    return field;
+  }
+  useLayoutEffect(() => { updateFieldRef.current = updateCustomField; convertRef.current = convertBuiltIn; });
 
   function imageState(id,patch){setUploadStates(states=>({...states,[id]:{...states[id],...patch}}));}
   async function saveImage(section,image,tradeId) {
@@ -734,9 +743,9 @@ export default function TradePanel({
           >
             <span className="absolute inset-y-0 left-0.5 w-px bg-zinc-800 transition-colors group-hover:bg-zinc-500" />
           </div>
-          <SheetHeader className="[&>div]:min-w-0">
+          <SheetHeader className="trade-panel-header [&>div]:min-w-0">
             <div className="flex items-center justify-between gap-3">
-              <SheetTitle className="min-w-0 truncate">
+              <SheetTitle className="min-w-0 truncate text-lg font-semibold tracking-tight">
                 {isEdit
                   ? (trade?.asset ? <AssetLabel asset={trade.asset} /> : t("Edit Trade"))
                   : t("New Trade")}
@@ -1265,7 +1274,7 @@ export default function TradePanel({
                 {entryFields.visible("screenshots") && <section>
                   <div className="trade-screenshots-heading">
                     <TradeFieldDragHandle />
-                    <h3 className="min-w-0 flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.12em] text-zinc-200">
+                    <h3 className="min-w-0 flex items-center gap-2 text-[13px] font-medium text-zinc-200">
                       <EntryFieldActions id="screenshots" label={t("Trade Screenshots")} settings={entryFields} triggerLabel={<PropertyLabel>{entryFields.label("screenshots", t("Trade Screenshots"))}</PropertyLabel>} />
                       <PropertyComment />
                     </h3>
@@ -1287,7 +1296,7 @@ export default function TradePanel({
             </CustomFieldContext.Provider>
           </SheetBody>
 
-          <SheetFooter>
+          <SheetFooter className="trade-panel-footer">
             {isEdit && (
               <Button
                 type="button"
@@ -1299,12 +1308,12 @@ export default function TradePanel({
                 <Trash2 className="size-3.5" />{t("Delete")}</Button>
             )}
             <div className="ml-auto flex gap-2">
-              <Button type="button" variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={()=>requestExit()}>{t("Cancel")}</Button>
+              <Button type="button" variant="ghost" size="sm" className="h-9 px-4 text-sm text-zinc-300" onClick={()=>requestExit()}>{t("Cancel")}</Button>
               <Button
                 type="submit"
                 form="trade-form"
                 size="sm"
-                className="h-7 px-2.5 text-xs"
+                className="h-9 px-5 text-sm font-medium"
                 disabled={!mandatoryFieldsReady || exitReasonSaving || propertySaving || isSubmitting || catalog.loading || draft.status === "loading" || Object.values(uploadStates).some(state=>["uploading","optimizing"].includes(state.phase))}
               >
                 {isSubmitting ? t("Saving…") : t("Save Trade")}

@@ -108,7 +108,6 @@
 .trade-field-slot > .trade-custom-fields,
 .trade-field-slot .trade-custom-fields-grid { margin: 0; }
 .trade-field-slot[data-field-drop-target="true"] { outline: 1px dashed hsl(var(--primary)); outline-offset: 4px; border-radius: 6px; }
-.trade-panel-body .trade-property-heading > label { text-transform: uppercase; }
 .trade-panel-body .trade-property-heading { flex-wrap: wrap; justify-content: flex-start; }
 @container (min-width: 460px) {
   .trade-field-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -164,3 +163,28 @@
 /* The control provides row height; an EMPTY span must not add another row of padding. */
 .trade-panel-flat .trade-property-value button span[data-empty] { min-height: 0; }
 .trade-panel-flat .trade-property-value [data-option-picker][data-multiple] > [data-selected-tags] > span { min-height: 44px; }
+
+/* A calmer, Notion-like property list: names in normal case with their type icon, soft row hover,
+   one label column width, and a header and footer that frame the form without boxing it in. */
+.trade-panel-header { padding-block: 14px; border-color: rgb(255 255 255 / .06); }
+.trade-panel-footer { padding-block: 12px; border-color: rgb(255 255 255 / .06); background: hsl(var(--background) / .85); backdrop-filter: blur(8px); }
+.trade-panel-flat .trade-property:not(.trade-property-document) {
+  grid-template-columns: minmax(132px, 34%) minmax(0, 1fr);
+  min-height: 40px;
+  border-radius: 8px;
+  padding-inline: 2px 4px;
+  transition: background-color .12s ease;
+}
+@media (hover: hover) {
+  .trade-panel-flat .trade-property:not(.trade-property-document):hover { background: rgb(255 255 255 / .025); }
+}
+.trade-panel-flat .trade-property-trigger { letter-spacing: 0; color: hsl(var(--muted-foreground)); }
+.trade-panel-flat .trade-property-trigger:hover { color: hsl(var(--foreground)); }
+.trade-panel-flat .trade-property-document { margin-top: 20px; }
+.trade-panel-flat .trade-property-document > .trade-property-heading { margin-bottom: 6px; }
+.trade-panel-body .trade-property-value :is(span[data-empty],button[data-empty],output[data-empty]),
+.trade-panel-body .trade-property-value [data-empty] { color: rgb(161 161 170 / .55); letter-spacing: .02em; }
+@media (max-width: 639px) {
+  .trade-panel-flat .trade-property:not(.trade-property-document) { grid-template-columns: minmax(118px, 40%) minmax(0, 1fr); min-height: 44px; }
+  .trade-panel-header, .trade-panel-footer { padding-inline: 16px; }
+}

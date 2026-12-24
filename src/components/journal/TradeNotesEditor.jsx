@@ -88,7 +88,7 @@ function NoteSection({
             autoFocus
             maxLength={100}
             defaultValue={DEFAULT_SECTIONS.some(item => item.id === section.id && item.title === section.title) ? t(section.title) : section.title}
-            className="flex-1 bg-transparent text-[11px] font-semibold uppercase tracking-wider text-zinc-200 outline-none"
+            className="flex-1 bg-transparent text-[13px] font-medium text-zinc-200 outline-none"
             onBlur={(e) => onFinishRename(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") { e.preventDefault(); onFinishRename(e.target.value); }
@@ -100,7 +100,7 @@ function NoteSection({
             type="button"
             title={t("Click to rename")}
             onClick={onStartRename}
-            className="flex-1 truncate text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 transition-colors hover:text-zinc-300"
+            className="flex-1 truncate text-left text-[13px] font-medium text-zinc-400 transition-colors hover:text-zinc-200"
           >
             {DEFAULT_SECTIONS.some(item => item.id === section.id && item.title === section.title) ? t(section.title) : section.title}
           </button>
