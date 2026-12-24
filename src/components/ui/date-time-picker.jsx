@@ -52,7 +52,7 @@ function ClockInput({ value, onCommit, onFocus, label }) {
       // Focus stays in the picker, so Escape closes the picker and not the trade around it.
       event.currentTarget.closest('[role="dialog"]')?.focus({ preventScroll: true });
     }}
-    className="trade-date-clock-input h-full w-14 shrink-0 bg-transparent text-right tabular-nums outline-none" />;
+    className="trade-date-clock-input h-full w-11 shrink-0 bg-transparent text-right tabular-nums outline-none" />;
 }
 
 /**
@@ -138,41 +138,41 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
 
   return <Surface open={open} onOpenChange={changeOpen}>
     <Trigger asChild>
-      <button ref={triggerRef} id={id} type="button" aria-label={triggerLabel} aria-invalid={invalid || (both && pair.invalid) || undefined} className="flex min-h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-left text-[13px] outline-none transition-colors hover:border-zinc-600 focus-visible:ring-2 focus-visible:ring-zinc-400/40 aria-[invalid=true]:border-red-400">
+      <button ref={triggerRef} id={id} type="button" aria-label={triggerLabel} aria-invalid={invalid || (both && pair.invalid) || undefined} className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-left text-[13px] outline-none transition-colors hover:bg-zinc-800/50 focus-visible:ring-2 focus-visible:ring-zinc-400/40 aria-[invalid=true]:border-red-400">
         <span className="min-w-0 truncate text-zinc-200">{shown(start, value) || <span data-empty className="text-zinc-500">{"EMPTY"}</span>}</span>
         {both && <><ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-zinc-500"/><span className="min-w-0 truncate text-zinc-200">{shown(end, pair.value) || <span className="text-zinc-500">{t("Add end")}</span>}</span></>}
       </button>
     </Trigger>
-    <Content ref={panelRef} {...(mobile?{title:t(label),sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),hideTitle:true,role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(300px,calc(100vw-24px))] overflow-y-auto rounded-2xl p-3'})}>
+    <Content ref={panelRef} {...(mobile?{title:t(label),sheetOpen:open,onDismiss:close,role:'dialog','aria-label':`${label} calendar`,onOpenAutoFocus:event=>{event.preventDefault();panelRef.current?.focus({preventScroll:true});},className:'trade-date-popover'}:{title:t(triggerLabel),hideTitle:true,role:'dialog','aria-label':`${label} calendar`,className:'trade-date-popover w-[min(256px,calc(100vw-24px))] overflow-y-auto rounded-xl p-2'})}>
       <div data-sheet-scroll className={mobile?'min-h-0 overflow-y-auto overscroll-contain':'contents'}>
-      <div className="trade-date-card space-y-1.5 rounded-xl p-2">
-        {rows.map(row => {const date=parseTradeDateTime(row.value);return <div key={row.key} data-active={row.key===editing.key||undefined} className="trade-date-row flex h-9 items-center rounded-lg border px-2.5 text-[13px]">
+      <div className="trade-date-card space-y-1">
+        {rows.map(row => {const date=parseTradeDateTime(row.value);return <div key={row.key} data-active={row.key===editing.key||undefined} className="trade-date-row flex h-8 items-center rounded-md border px-2 text-[12.5px]">
           <button type="button" aria-label={`${row.label}: ${t("choose day")}`} aria-pressed={row.key===editing.key} onClick={()=>focusRow(row)} className="min-w-0 flex-1 truncate text-left">
             {date ? formatDate(date,FULL) : <span className="text-zinc-500">{row.key==='end'?t("End"):t("Date")}</span>}
           </button>
-          {withTime && <><span aria-hidden="true" className="trade-date-divider mx-2 h-4 w-px shrink-0"/>
+          {withTime && <><span aria-hidden="true" className="trade-date-divider mx-1.5 h-3.5 w-px shrink-0"/>
             <ClockInput label={`${row.label} – ${t("Time")}`} value={clockOf(row.value)} onFocus={()=>focusRow(row)} onCommit={clock=>setClock(row,clock)}/></>}
         </div>;})}
       </div>
       <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} today={today} month={month} onMonthChange={setMonth} onSelect={setDay} modifiers={modifiers} modifiersClassNames={both?{rangeStart:'trade-range-start',rangeEnd:'trade-range-end',rangeMiddle:'trade-range-middle',otherEnd:'trade-other-end'}:undefined}
         formatters={{formatCaption:date=>formatDate(date,{month:"short",year:"numeric"}),formatWeekdayName:date=>formatDate(date,{weekday:"short"}).slice(0,2)}}
-        timeZone="UTC" showOutsideDays fixedWeeks weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} className="mt-1" />
-      {(pair || includeTime) && <div className="trade-date-settings mt-1 divide-y divide-white/5 overflow-hidden rounded-xl">
-        {pair && <label htmlFor={switchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
+        timeZone="UTC" showOutsideDays fixedWeeks weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} className="mt-0.5" />
+      {(pair || includeTime) && <div className="trade-date-settings mt-1 divide-y divide-white/5 overflow-hidden rounded-lg">
+        {pair && <label htmlFor={switchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-2.5 py-2 text-[12.5px] text-zinc-200">
           <span>{t("End date")}</span>
           <input id={switchId} type="checkbox" role="switch" aria-checked={both} checked={both} onChange={event=>toggleEnd(event.target.checked)} className="peer sr-only"/>
-          <span aria-hidden="true" className="trade-switch relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
+          <span aria-hidden="true" className="trade-switch relative h-4 w-7 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
         </label>}
-        {includeTime && <label htmlFor={timeSwitchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-[13px] text-zinc-200">
+        {includeTime && <label htmlFor={timeSwitchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-2.5 py-2 text-[12.5px] text-zinc-200">
           <span>{t("Include time")}</span>
           <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
-          <span aria-hidden="true" className="trade-switch relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
+          <span aria-hidden="true" className="trade-switch relative h-4 w-7 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
         </label>}
       </div>}
       </div>
-      <div className="shrink-0 mt-2 flex items-center justify-between border-t border-zinc-800 pt-2">
+      <div className="mt-1.5 flex shrink-0 items-center justify-between border-t border-zinc-800/80 pt-1.5">
         <button type="button" className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10" onClick={selectNow}>{t("Now")}</button>
-        <div className="flex items-center gap-2"><button type="button" className="rounded-md px-2 py-1 text-xs text-zinc-500 hover:text-zinc-100" onClick={()=>{editing.onChange("");if(!both){setOpen(false);onBlur?.();}}}>{t("Clear")}</button><Button type="button" size="sm" onClick={()=>{setOpen(false);onBlur?.();}}>{t("Done")}</Button></div>
+        <div className="flex items-center gap-2"><button type="button" className="rounded-md px-2 py-1 text-xs text-zinc-500 hover:text-zinc-100" onClick={()=>{editing.onChange("");if(!both){setOpen(false);onBlur?.();}}}>{t("Clear")}</button><Button type="button" size="sm" className="h-7 rounded-md px-3 text-xs" onClick={()=>{setOpen(false);onBlur?.();}}>{t("Done")}</Button></div>
       </div>
     </Content>
   </Surface>;
