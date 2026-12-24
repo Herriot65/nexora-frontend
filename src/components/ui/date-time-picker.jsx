@@ -10,7 +10,7 @@ import { Dialog, DialogTrigger } from "./dialog";
 import MobilePickerContent from "./mobile-picker-content";
 import SelectField from "./select-field";
 import { Button } from "./button";
-import { parseTradeDateTime, toTradeDateTimeInput, changeTradeDate, changeTradeClock } from "@/lib/tradeDateTime";
+import { parseTradeDateTime, toTradeDateTimeInput, changeTradeDate, firstExitDay, changeTradeClock } from "@/lib/tradeDateTime";
 import "react-day-picker/style.css";
 import "./date-time-picker.css";
 import { getUserTimezone } from "@/lib/timezone";
@@ -165,7 +165,7 @@ function TimeWheels({ value, onChange, twelveHour, label }) {
  * compact month calendar, then settings. With `pair` (the trade's exit), the End date switch adds a
  * second row so one picker sets both the entry and the exit. `withTime` false hides the clock.
  */
-export default function DateTimePicker({value, onChange, onBlur, label, id, invalid, ref: triggerRef, pair, combined = false, onCombinedChange, withTime = true, includeTime}) {
+export default function DateTimePicker({value, onChange, onBlur, label, id, invalid, ref: triggerRef, pair, combined = false, onCombinedChange, withTime = true, includeTime, isExit = false}) {
   useLanguage();
   const display = useDateDisplay();
   const auth = useAuth();
@@ -223,7 +223,8 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   }
   function setDay(date){
     if(!date)return;
-    const next=changeTradeDate(baseOf(editing),date);
+    const firstExit=!editing.value&&(isExit||editing.key==='end');
+    const next=firstExit?firstExitDay(date,editing.key==='end'?value:"",timezone):changeTradeDate(baseOf(editing),date);
     editing.onChange(withTime ? next : `${next.split("T")[0]}T00:00:00`);
   }
   function selectNow(){
