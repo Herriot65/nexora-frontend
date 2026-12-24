@@ -3,7 +3,7 @@ import { getLanguage, translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { useEffect, useId, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 import { Popover, PopoverTrigger } from "./popover";
 import AnchoredPickerContent from "./anchored-picker-content";
 import { Dialog, DialogTrigger } from "./dialog";
@@ -55,6 +55,52 @@ function ClockInput({ value, onCommit, onFocus, label }) {
     className="trade-date-clock-input h-full w-11 shrink-0 bg-transparent text-right tabular-nums outline-none" />;
 }
 
+const pad = number => String(number).padStart(2, "0");
+// Moves "HH:MM" by whole hours, or by 5 minutes snapping to the next multiple of 5; wraps around midnight.
+function stepClock(clock, unit, direction) {
+  const [hour, minute] = clock.split(":").map(Number);
+  if (unit === "hour") return `${pad((hour + direction + 24) % 24)}:${pad(minute)}`;
+  const snapped = direction > 0 ? Math.floor(minute / 5) * 5 + 5 : Math.ceil(minute / 5) * 5 - 5;
+  const total = (hour * 60 + snapped + 1440) % 1440;
+  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+}
+
+// A − / + button that keeps stepping while held, for quick changes with a finger or the mouse.
+function StepButton({ label, icon: Icon, onStep }) {
+  const timer = useRef(null);
+  const stop = () => { clearTimeout(timer.current); timer.current = null; };
+  useEffect(() => stop, []);
+  function start(event) {
+    if (event.button > 0) return;
+    event.preventDefault();
+    onStep();
+    const repeat = delay => { timer.current = setTimeout(() => { onStep(); repeat(70); }, delay); };
+    repeat(380);
+  }
+  return <button type="button" aria-label={label} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+    onClick={event => { if (event.detail === 0) onStep(); }} onContextMenu={event => event.preventDefault()}
+    className="trade-time-step flex shrink-0 touch-none select-none items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-zinc-700/60 active:bg-zinc-700 size-9 sm:size-7">
+    <Icon className="size-3.5" aria-hidden="true" />
+  </button>;
+}
+
+function TimeStepper({ value, onChange, label }) {
+  const [hour, minute] = value.split(":");
+  const part = (unit, text, name) => <div className="flex items-center gap-0.5" role="group" aria-label={`${label} – ${name}`}>
+    <StepButton label={`${name} −`} icon={Minus} onStep={() => onChange(current => stepClock(current, unit, -1))} />
+    <span className="w-7 text-center text-[15px] sm:w-6 sm:text-[13px] font-semibold tabular-nums text-zinc-100">{text}</span>
+    <StepButton label={`${name} +`} icon={Plus} onStep={() => onChange(current => stepClock(current, unit, 1))} />
+  </div>;
+  return <div className="trade-time-stepper mt-1 flex h-11 items-center justify-between rounded-lg px-1.5 sm:h-9">
+    <span className="pl-1 text-[12px] text-zinc-400">{t("Time")}</span>
+    <div className="flex items-center gap-1">
+      {part("hour", hour, t("Hour"))}
+      <span aria-hidden="true" className="text-[13px] font-semibold text-zinc-500">:</span>
+      {part("minute", minute, t("Minute"))}
+    </div>
+  </div>;
+}
+
 /**
  * Date picker laid out like Notion's: date rows on top (day on the left, time on the right), a
  * compact month calendar, then settings. With `pair` (the trade's exit), the End date switch adds a
@@ -81,6 +127,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
     return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update);};
   },[open]);
   function changeOpen(next){
+    lastClock.current=null;
     if(next){
       const instant=new Date().toISOString();
       setNow(instant);
@@ -91,6 +138,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
     if(!next)onBlur?.();
   }
   function focusRow(row){
+    lastClock.current=null;
     setActive(row.key);
     const shown = parseTradeDateTime(row.value) || parseTradeDateTime(value);
     if(shown)setMonth(shown);
@@ -101,6 +149,14 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
     const next=changeTradeClock(baseOf(row),clock,timezone);
     if(!parseTradeDateTime(row.value))setMonth(parseTradeDateTime(next));
     row.onChange(next);
+  }
+  // Held step buttons fire faster than React re-renders, so each step builds on the last clock sent.
+  const lastClock=useRef(null);
+  function stepEditing(update){
+    const base=lastClock.current?.key===editing.key?lastClock.current.clock:clockOf(baseOf(editing)||toTradeDateTimeInput(now,timezone));
+    const clock=update(base);
+    lastClock.current={key:editing.key,clock};
+    setClock(editing,clock);
   }
   function setDay(date){
     if(!date)return;
@@ -151,19 +207,20 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
             {date ? formatDate(date,FULL) : <span className="text-zinc-500">{row.key==='end'?t("End"):t("Date")}</span>}
           </button>
           {withTime && <><span aria-hidden="true" className="trade-date-divider mx-1.5 h-3.5 w-px shrink-0"/>
-            <ClockInput label={`${row.label} – ${t("Time")}`} value={clockOf(row.value)} onFocus={()=>focusRow(row)} onCommit={clock=>setClock(row,clock)}/></>}
+            <ClockInput label={`${row.label} – ${t("Time")}`} value={clockOf(row.value)} onFocus={()=>focusRow(row)} onCommit={clock=>{lastClock.current=null;setClock(row,clock);}}/></>}
         </div>;})}
       </div>
       <DayPicker locale={getLanguage() === "fr-FR" ? fr : enUS} mode="single" selected={selected || undefined} today={today} month={month} onMonthChange={setMonth} onSelect={setDay} modifiers={modifiers} modifiersClassNames={both?{rangeStart:'trade-range-start',rangeEnd:'trade-range-end',rangeMiddle:'trade-range-middle',otherEnd:'trade-other-end'}:undefined}
         formatters={{formatCaption:date=>formatDate(date,{month:"short",year:"numeric"}),formatWeekdayName:date=>formatDate(date,{weekday:"short"}).slice(0,2)}}
-        timeZone="UTC" showOutsideDays fixedWeeks weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} className="mt-0.5" />
+        timeZone="UTC" showOutsideDays weekStartsOn={1} navLayout="after" startMonth={new Date(Date.UTC(1970,0,1))} endMonth={new Date(Date.UTC(2100,11,31))} className="mt-0.5" />
+      {withTime && <TimeStepper label={editing.label} value={clockOf(baseOf(editing)||toTradeDateTimeInput(now,timezone))} onChange={stepEditing} />}
       {(pair || includeTime) && <div className="trade-date-settings mt-1 divide-y divide-white/5 overflow-hidden rounded-lg">
-        {pair && <label htmlFor={switchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-2.5 py-2 text-[12.5px] text-zinc-200">
+        {pair && <label htmlFor={switchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-2.5 py-1.5 text-[12px] text-zinc-300">
           <span>{t("End date")}</span>
           <input id={switchId} type="checkbox" role="switch" aria-checked={both} checked={both} onChange={event=>toggleEnd(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative h-4 w-7 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
         </label>}
-        {includeTime && <label htmlFor={timeSwitchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-2.5 py-2 text-[12.5px] text-zinc-200">
+        {includeTime && <label htmlFor={timeSwitchId} className="relative flex cursor-pointer items-center justify-between gap-3 px-2.5 py-1.5 text-[12px] text-zinc-300">
           <span>{t("Include time")}</span>
           <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative h-4 w-7 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>

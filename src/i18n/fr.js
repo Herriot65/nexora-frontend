@@ -1229,6 +1229,8 @@ export default {
   "Once": "Une seule fois",
   "Start date": "Date de début",
   "Time": "Heure",
+  "Hour": "Heure",
+  "Minute": "Minute",
   "Advanced options": "Options avancées",
   "Enable task": "Activer la tâche",
   "Save task": "Enregistrer la tâche",

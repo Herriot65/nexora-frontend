@@ -51,12 +51,14 @@
 .trade-date-popover .rdp-chevron { fill: var(--ink-secondary); width: 13px; }
 
 @media (max-width: 639px) {
- .trade-date-popover .rdp-root { --rdp-day-height: 36px; --rdp-day_button-height: 34px; --rdp-day_button-width: 34px; font-size: 13px; }
+ .trade-date-popover .rdp-root { --rdp-day-height: 34px; --rdp-day_button-height: 32px; --rdp-day_button-width: 32px; font-size: 13px; }
  .trade-date-popover [data-sheet-grabber] [data-slot="dialog-title"] { padding-block: 10px; }
  .trade-date-popover [data-sheet-scroll] { flex: 1 1 auto; }
  .trade-date-popover [data-slot="select-trigger"] { min-height: 36px; }
 }
 
 @media (min-width: 640px) {
- .trade-date-popover .rdp-root { --rdp-day-width: 33px; --rdp-day-height: 29px; --rdp-day_button-width: 27px; --rdp-day_button-height: 27px; }
+ .trade-date-popover .rdp-root { --rdp-day-width: 32px; --rdp-day-height: 27px; --rdp-day_button-width: 26px; --rdp-day_button-height: 26px; }
 }
+/* Time stepper under the calendar: big − / + targets for hours and minutes. */
+.trade-date-popover .trade-time-stepper { background: var(--surface-raised); }
