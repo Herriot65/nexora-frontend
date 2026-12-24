@@ -42,19 +42,19 @@ export function useEntryFieldPreferences(journalId) {
   setError('');
   try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Session preferences still work. */ }
  };
- const save = async scope => {
+ const save = async (scope, values = preferences) => {
   setSaving(true);setError('');
   try {
    if (!auth?.updatePreferences || !journalId) {
     // Isolated previews and offline drafts remain usable without an account.
-    try { localStorage.setItem(savedKey, JSON.stringify(preferences)); } catch { throw new Error('Storage unavailable'); }
+    try { localStorage.setItem(savedKey, JSON.stringify(values)); } catch { throw new Error('Storage unavailable'); }
     if (scope === 'future') {
-     try { localStorage.setItem(legacyKey, JSON.stringify(preferences)); } catch { throw new Error('Storage unavailable'); }
+     try { localStorage.setItem(legacyKey, JSON.stringify(values)); } catch { throw new Error('Storage unavailable'); }
     }
     clearDraft();
     return true;
    }
-   await auth.updatePreferences({entry_configuration_update:{scope,journal_id:Number(journalId),fields:preferences}});
+   await auth.updatePreferences({entry_configuration_update:{scope,journal_id:Number(journalId),fields:values}});
    clearDraft();
    return true;
   } catch {
@@ -66,6 +66,8 @@ export function useEntryFieldPreferences(journalId) {
   label: (id, fallback) => typeof preferences[id]?.label === 'string' && preferences[id].label.trim() || fallback,
   visible: id => !removableFields.has(id) || preferences[id]?.visible !== false,
   change: (id, patch) => update({...preferences, [id]: {...preferences[id], ...patch, ...(!removableFields.has(id) ? {visible:true} : {})}}),
+  // Bring a removed field back and save that at once, for the Hidden fields list under the form.
+  restore: async id => { const next = {...preferences, [id]: {...preferences[id], visible: true}}; update(next); return save('journal', next); },
   reset: section => update(Object.fromEntries(Object.entries(preferences).filter(([id]) => !fields[section].some(([field]) => field === id)))),
  };
 }

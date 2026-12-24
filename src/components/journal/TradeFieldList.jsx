@@ -1,4 +1,5 @@
 import { translate as t } from "@/i18n/language";
+import { fields as ENTRY_FIELDS } from "@/hooks/useEntryFieldPreferences";
 import { Children, Fragment, isValidElement, useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { useEntryFieldOrder } from '@/hooks/useEntryFieldOrder';
 import { FieldReorderContext } from './fieldReorderContext';
@@ -9,12 +10,13 @@ import { useOptionAppearance } from '@/hooks/useOptionAppearance';
 import { WIDE_FIELD_TYPES, findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
 
 // Flatten the old form groups into stable, independently reorderable React slots.
-export default function TradeFieldList({children,propertyType,active,customFields,values,onCustomValue,onCustomize,onPendingChange,beforeNotes}){
+export default function TradeFieldList({children,propertyType,active,customFields,values,onCustomValue,onCustomize,onPendingChange,beforeNotes,errorFields=[],entryFields}){
  const {order,saveOrder}=useEntryFieldOrder();
  const {metadata,setOption,copyAppearance}=useOptionAppearance('__properties__');
  const optionRegistry=useRef(new Map());
  const [,setOptionVersion]=useState(0);
- const protectedFields=new Set(['asset','side','entry_datetime','risk_percent','pnl_r','status']);
+ // Any field can be hidden. A hidden field that blocks saving (an empty Asset, say) shows again with its error.
+ const [showHiddenList,setShowHiddenList]=useState(false);
  const drag=useRef(null),[dragging,setDragging]=useState(null),[target,setTarget]=useState(null),[announcement,setAnnouncement]=useState('');
  const listRef=useRef(null),moveRef=useRef(null),suppressUntil=useRef(0);
  useEffect(()=>{
@@ -79,7 +81,7 @@ export default function TradeFieldList({children,propertyType,active,customField
  }
  function property(field){return {
   id:field.id,active,label:field.label,displayLabel:metadata[field.id]?.label,comment:metadata[field.id]?.description??'',hidden:!!metadata[field.id]?.hidden,
-  canHide:!protectedFields.has(field.id),canDuplicate:field.id!=='screenshots',
+  canHide:true,canDuplicate:field.id!=='screenshots',
   setComment:description=>setOption(field.id,{description}),setLocalLabel:label=>setOption(field.id,{label}),
   setHidden:hidden=>setOption(field.id,{hidden}),duplicate:()=>duplicate(field),customize:onCustomize,
   getOptions:()=>optionRegistry.current.get(field.id)?.config,
@@ -97,12 +99,29 @@ export default function TradeFieldList({children,propertyType,active,customField
   onPointerCancel:()=>{drag.current=null;setDragging(null);setTarget(null);},
   onKeyDown:event=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();event.stopPropagation();const index=fields.findIndex(item=>item.id===field.id),next=fields[index+(['ArrowDown','ArrowRight'].includes(event.key)?1:-1)];if(next)move(field.id,next.id);}},
  };}
- const hiddenCount=fields.filter(field=>metadata[field.id]?.hidden).length;
  return <><span className="sr-only" role="status" aria-live="polite">{announcement}</span><div ref={listRef} className="trade-field-list">
-  {fields.filter(field=>active||!metadata[field.id]?.hidden).map(field=><Fragment key={field.id}>{field.id==='notes'&&beforeNotes}<FieldReorderContext.Provider value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider></Fragment>)}
+  {fields.filter(field=>active||!metadata[field.id]?.hidden||errorFields.includes(field.id)).map(field=><Fragment key={field.id}>{field.id==='notes'&&beforeNotes}<FieldReorderContext.Provider value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider></Fragment>)}
  </div>{active&&restore.length>0&&<div className="mt-4 space-y-2">{restore.map((node,index)=><div key={node.props.section??index}>{node}</div>)}</div>}
   {/* Hidden and removed fields come back from here, now that the field menu has no layout option. */}
-  {onCustomize&&<button type="button" onClick={()=>onCustomize()} className="mt-3 text-xs text-zinc-500 underline-offset-2 hover:text-zinc-200 hover:underline">
-   {active?t('Done'):hiddenCount>0?t('{count} hidden fields',{count:hiddenCount}):t('Hidden fields')}
-  </button>}</>;
+  {(()=>{
+   const hidden=fields.filter(field=>metadata[field.id]?.hidden);
+   const removed=entryFields?Object.values(ENTRY_FIELDS).flat().filter(([id])=>!entryFields.visible(id)):[];
+   const count=hidden.length+removed.length;
+   if(!count||active)return null;
+   return <div className="mt-4 rounded-lg border border-zinc-800/70">
+    <button type="button" aria-expanded={showHiddenList} onClick={()=>setShowHiddenList(value=>!value)} className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs text-zinc-400 hover:text-zinc-200">
+     <span>{t('{count} hidden fields',{count})}</span><span aria-hidden="true">{showHiddenList?'−':'+'}</span>
+    </button>
+    {showHiddenList&&<ul className="divide-y divide-zinc-800/70 border-t border-zinc-800/70">
+     {hidden.map(field=><li key={field.id} className="flex items-center justify-between gap-3 px-3 py-2 text-[13px] text-zinc-300">
+      <span className="min-w-0 truncate">{metadata[field.id]?.label??field.label}</span>
+      <button type="button" onClick={()=>setOption(field.id,{hidden:false})} className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10">{t('Show')}</button>
+     </li>)}
+     {removed.map(([id,label])=><li key={id} className="flex items-center justify-between gap-3 px-3 py-2 text-[13px] text-zinc-300">
+      <span className="min-w-0 truncate">{entryFields.label(id,t(label))}</span>
+      <button type="button" disabled={entryFields.saving} onClick={()=>entryFields.restore(id)} className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10 disabled:opacity-40">{t('Show')}</button>
+     </li>)}
+    </ul>}
+   </div>;
+  })()}</>;
 }
