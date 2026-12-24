@@ -19,6 +19,7 @@ export default function RatingInput({ value, onChange, onBlur, onClear, clearLab
   const rated = value !== "" && value != null;
   // While a finger or the mouse drags, the fill follows it exactly; the saved value is rounded.
   const [drag, setDrag] = useState(null);
+  const [hover, setHover] = useState(null); // mouse only: where a click would land
   const area = useRef(null);
   const saved = rated ? clamp(Number(value), max) : 0;
   const current = drag ?? saved;
@@ -37,21 +38,26 @@ export default function RatingInput({ value, onChange, onBlur, onClear, clearLab
       onChange(next);
     },
     onPointerMove: event => {
-      if (drag == null) return;
+      if (drag == null) {
+        if (event.pointerType === "mouse") { const raw = at(event); setHover(Math.max(stars ? unit : 0, snap(stars ? Math.ceil(raw / unit) * unit : raw, unit))); }
+        return;
+      }
       const raw = at(event), next = Math.max(stars ? unit : 0, snap(stars ? Math.ceil(raw / unit) * unit : raw, unit));
       setDrag(stars ? next : raw);
       if (next !== saved) onChange(next);
     },
     onPointerUp: () => setDrag(null),
+    onPointerLeave: () => setHover(null),
     onPointerCancel: () => setDrag(null),
   };
-  const shownValue = drag != null && !stars ? snap(drag, unit) : saved;
-  const shown = rated || drag != null ? `${Number.isInteger(shownValue) ? shownValue : shownValue.toFixed(1).replace(/\.0$/, "")}` : "—";
+  const preview = drag == null ? hover : null;
+  const shownValue = drag != null && !stars ? snap(drag, unit) : preview ?? saved;
+  const shown = rated || drag != null || preview != null ? `${Number.isInteger(shownValue) ? shownValue : shownValue.toFixed(1).replace(/\.0$/, "")}` : "—";
   const clear = onClear ?? (() => onChange(null));
 
   const readout = <div className="flex shrink-0 items-center gap-1.5">
     <output htmlFor={id} data-empty={!rated || undefined} className="whitespace-nowrap text-sm tabular-nums">
-      <span className={rated ? "font-semibold text-zinc-100" : "text-zinc-500"}>{shown}</span>
+      <span className={preview != null ? "font-semibold text-zinc-400" : rated ? "font-semibold text-zinc-100" : "text-zinc-500"}>{shown}</span>
       <span className="text-xs text-zinc-500"> / {max}</span>
     </output>
     {rated && <button type="button" aria-label={clearLabel ?? (label ? t("Clear {label}", { label }) : t("Clear rating"))} onClick={clear}
@@ -70,7 +76,7 @@ export default function RatingInput({ value, onChange, onBlur, onClear, clearLab
             onClick={event => { if (event.detail === 0) onChange(star); }}
             className="group flex size-9 items-center justify-center rounded-md focus-visible:ring-1 focus-visible:ring-zinc-400">
             <span className={`relative block size-5 transition-transform duration-150 ${drag != null && Math.ceil(current) === star ? "scale-125" : "group-hover:scale-110"}`} data-rating-star>
-              <Star className="absolute inset-0 size-5 text-zinc-700 group-hover:text-zinc-500" strokeWidth={1.5} />
+              <Star className={`absolute inset-0 size-5 ${preview != null && preview >= star - 0.5 ? "fill-amber-400/25 text-amber-400/60" : "text-zinc-700"}`} strokeWidth={1.5} />
               <span className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden text-amber-400 transition-[width] duration-150 ease-out" data-rating-fill style={{ width: `${fill * 100}%` }}>
                 <Star className="absolute left-0 top-0 size-5 fill-current" strokeWidth={1.5} />
               </span>
@@ -89,7 +95,9 @@ export default function RatingInput({ value, onChange, onBlur, onClear, clearLab
       <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 gap-1" aria-hidden="true">
         {Array.from({ length: 10 }, (_, index) => {
           const fill = clamp(current - index, 1);
+          const ghost = preview != null ? clamp(preview - index, 1) : 0;
           return <span key={index} className="relative h-2 flex-1 overflow-hidden rounded-full bg-zinc-800">
+            {ghost > 0 && <span className="absolute inset-y-0 left-0 bg-primary/30" style={{ width: `${ghost * 100}%` }} />}
             <span className={`absolute inset-y-0 left-0 bg-primary ${drag == null ? "transition-[width] duration-200 ease-out" : ""}`} style={{ width: `${fill * 100}%` }} />
           </span>;
         })}
