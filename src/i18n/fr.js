@@ -1129,6 +1129,7 @@ export default {
   "Link": "Lien",
   "Long text": "Texte long",
   "Images": "Images",
+  "Files and images": "Fichiers et images",
   "Open link": "Ouvrir le lien",
   "Add images": "Ajouter des images",
   "Add images to": "Ajouter des images à",

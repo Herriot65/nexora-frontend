@@ -29,9 +29,9 @@ try{
   }
   if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await page.waitForFunction(()=>{const element=document.querySelector('[data-radix-select-viewport]');return element.scrollTop>=element.scrollHeight-element.clientHeight-1;});
-  const option=page.getByRole('option',{name:'Formula',exact:true});
+  const option=page.getByRole('option',{name:'Files and images',exact:true});
   if(touch)await option.tap();else await option.click();
-  assert.match(await trigger.innerText(),/Formula/);
+  assert.match(await trigger.innerText(),/Files and images/);
   await context.close();
  }
  console.log('PASS: the Field type list scrolls smoothly by wheel and touch at 320/390/1280px, and its last option can be picked.');

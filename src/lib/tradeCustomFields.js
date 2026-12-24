@@ -4,13 +4,16 @@ export const TRADE_SECTIONS = [
   {value:"setup",label:"SETUP"}, {value:"psychology",label:"PSYCHOLOGY"},
   {value:"notes",label:"NOTES"},
 ];
+// Types offered when making or changing a field. Link and Formula were taken out of the list
+// (Dec 24); no journal had used them, and the code that draws them stays for safety.
 export const CUSTOM_FIELD_TYPES = [
   {value:"text",label:"Text"}, {value:"number",label:"Number"},
   {value:"select",label:"Dropdown"}, {value:"multiselect",label:"Multi-select"},
   {value:"date",label:"Date"}, {value:"rating",label:"Rating"}, {value:"boolean",label:"Checkbox"},
-  {value:"url",label:"Link"}, {value:"longtext",label:"Long text"}, {value:"files",label:"Images"},
-  {value:"formula",label:"Formula"},
+  {value:"longtext",label:"Long text"}, {value:"files",label:"Files and images"},
 ];
+// Every type a saved field can have, for showing its name.
+export const ALL_FIELD_TYPES = [...CUSTOM_FIELD_TYPES, {value:"url",label:"Link"}, {value:"formula",label:"Formula"}];
 // Types that take the full width of the form, like the notes.
 export const WIDE_FIELD_TYPES = new Set(["longtext","files"]);
 const docText = node => !node ? "" : node.text ?? (node.content ?? []).map(docText).join(node.type === "paragraph" ? "" : " ");
