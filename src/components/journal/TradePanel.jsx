@@ -8,6 +8,7 @@ import EntryFieldActions from "./EntryFieldActions";
 import EntryFieldPreferences from "./EntryFieldPreferences";
 import { imageSectionOwners, restoreImageLayout, serializeImageLayout, serializeImageNotes, serializeImageDetails } from "@/lib/imageLayout";
 import { useEntryFieldPreferences } from "@/hooks/useEntryFieldPreferences";
+import { useOptionAppearance } from "@/hooks/useOptionAppearance";
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
 import { cloneElement, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -466,6 +467,10 @@ export default function TradePanel({
 
   const allValues=useWatch({control});
   // Entry and exit can be set together in the entry picker; the choice is remembered in this browser.
+  // Include time: on by default; a journal can switch the trade's clock off and keep dates only.
+  const {metadata:propertyMeta,setOption:setPropertyOption}=useOptionAppearance('__properties__');
+  const tradeTime=!propertyMeta.entry_datetime?.noTime;
+  const tradeTimeSwitch={value:tradeTime,onChange:on=>setPropertyOption('entry_datetime',{noTime:!on})};
   const [combinedDates,setCombinedDates]=useState(()=>{try{return localStorage.getItem('nexora_trade_combined_dates')==='1';}catch{return false;}});
   function changeCombinedDates(next){setCombinedDates(next);try{localStorage.setItem('nexora_trade_combined_dates',next?'1':'0');}catch{/* storage unavailable */}}
   const [hiddenFieldsSlot,setHiddenFieldsSlot]=useState(null);
@@ -823,6 +828,8 @@ export default function TradePanel({
                               onChange:value=>setValue("exit_datetime",value,{shouldValidate:true,shouldDirty:true})}}
                             combined={combinedDates}
                             onCombinedChange={changeCombinedDates}
+                            withTime={tradeTime}
+                            includeTime={tradeTimeSwitch}
                           />
                         )}
                       />
@@ -845,6 +852,8 @@ export default function TradePanel({
                             onBlur={field.onBlur}
                             ref={field.ref}
                             invalid={!!errors.exit_datetime}
+                            withTime={tradeTime}
+                            includeTime={tradeTimeSwitch}
                           />
                         )}
                       />
