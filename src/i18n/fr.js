@@ -1116,6 +1116,7 @@ export default {
   "Add more": "Ajouter",
   "Hours": "Heures",
   "Show": "Afficher",
+  "1 hidden field": "1 champ masqué",
   "Change type": "Changer le type",
   "Display": "Affichage",
   "{count} hidden fields": "{count} champs masqués",

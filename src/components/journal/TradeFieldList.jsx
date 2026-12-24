@@ -110,7 +110,7 @@ export default function TradeFieldList({children,propertyType,active,customField
    if(!count||active)return null;
    return <div className="mt-4 rounded-lg border border-zinc-800/70">
     <button type="button" aria-expanded={showHiddenList} onClick={()=>setShowHiddenList(value=>!value)} className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs text-zinc-400 hover:text-zinc-200">
-     <span>{t('{count} hidden fields',{count})}</span><span aria-hidden="true">{showHiddenList?'−':'+'}</span>
+     <span>{count===1?t('1 hidden field'):t('{count} hidden fields',{count})}</span><span aria-hidden="true">{showHiddenList?'−':'+'}</span>
     </button>
     {showHiddenList&&<ul className="divide-y divide-zinc-800/70 border-t border-zinc-800/70">
      {hidden.map(field=><li key={field.id} className="flex items-center justify-between gap-3 px-3 py-2 text-[13px] text-zinc-300">
