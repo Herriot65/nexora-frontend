@@ -28,12 +28,12 @@ function timeZoneOptions() {
 }
 
 // A settings row whose value opens a list, like Notion's "Date format  Full date >".
-function SettingSelect({ label, value, options, onChange, compact, display, translateOptions = true }) {
-  return <div className={compact ? "flex items-center justify-between gap-3 px-2.5 py-0.5 text-[12px] text-zinc-300" : "trade-date-setting flex items-center justify-between gap-3 pl-3 pr-1 text-zinc-200"}>
+function SettingSelect({ label, value, options, onChange, display, translateOptions = true }) {
+  return <div className="trade-date-setting flex items-center justify-between gap-3 pl-3 pr-1 text-zinc-200">
     <span className="shrink-0">{label}</span>
     <SelectField label={label} value={value} onValueChange={onChange} options={options} allowClear={false} translateOptions={translateOptions}
       valueDisplay={display}
-      className={`w-auto min-w-0 max-w-[60%] justify-end gap-1 border-0 bg-transparent px-1.5 text-zinc-400 hover:border-0 hover:text-zinc-100 focus-visible:ring-0 ${compact ? "h-7 text-[12px]" : "h-10 text-[14px]"}`} />
+      className="h-10 w-auto min-w-0 max-w-[60%] justify-end gap-1 border-0 bg-transparent px-1.5 text-[14px] text-zinc-400 hover:border-0 hover:text-zinc-100 focus-visible:ring-0" />
   </div>;
 }
 
@@ -212,14 +212,25 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
   const shown = (date, raw) => date ? <>{day(date, both ? SHORT : FULL)}{withTime && <span className="ml-1.5 text-xs tabular-nums text-zinc-400">{clock(raw)}</span>}</> : null;
   const zoneValue = auth?.user?.timezone || "browser";
   const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const settings = compact => <>
-    <SettingSelect compact={compact} label={t("Date format")} value={display.date} options={DATE_FORMATS} onChange={date => setDateDisplay({ date })} />
-    {withTime && <SettingSelect compact={compact} label={t("Time format")} value={display.time} options={TIME_FORMATS} onChange={time => setDateDisplay({ time })} />}
-    {withTime && auth?.updatePreferences && <SettingSelect compact={compact} translateOptions={false} label={t("Time zone")} value={zoneValue}
-      display={timeZoneOptions().find(zone => zone.value === (zoneValue === "browser" ? browserZone : zoneValue))?.offset || zoneValue}
-      options={[{ value: "browser", label: `${t("Browser")} (${browserZone.replaceAll("_", " ")})` }, ...timeZoneOptions()]}
-      onChange={zone => auth.updatePreferences({ timezone: zone === "browser" ? "" : zone }).catch(() => {})} />}
-  </>;
+  const formatControls = compact => {
+    const zoneDisplay = timeZoneOptions().find(zone => zone.value === (zoneValue === "browser" ? browserZone : zoneValue))?.offset || zoneValue;
+    const zoneOptionsList = [{ value: "browser", label: `${t("Browser")} (${browserZone.replaceAll("_", " ")})` }, ...timeZoneOptions()];
+    const changeZone = zone => auth.updatePreferences({ timezone: zone === "browser" ? "" : zone }).catch(() => {});
+    if (compact) {
+      // Desktop keeps its height: the three formats share one quiet row.
+      const pill = "h-7 w-auto min-w-0 gap-1 border-0 bg-transparent px-1.5 text-[12px] text-zinc-400 hover:border-0 hover:text-zinc-100 focus-visible:ring-0";
+      return <div className="flex items-center justify-between gap-1 px-1 py-0.5">
+        <SelectField label={t("Date format")} value={display.date} options={DATE_FORMATS} onValueChange={date => setDateDisplay({ date })} allowClear={false} translateOptions className={pill} />
+        {withTime && <SelectField label={t("Time format")} value={display.time} options={TIME_FORMATS} onValueChange={time => setDateDisplay({ time })} allowClear={false} translateOptions className={pill} />}
+        {withTime && auth?.updatePreferences && <SelectField label={t("Time zone")} value={zoneValue} valueDisplay={zoneDisplay} options={zoneOptionsList} onValueChange={changeZone} allowClear={false} className={pill} />}
+      </div>;
+    }
+    return <>
+      <SettingSelect label={t("Date format")} value={display.date} options={DATE_FORMATS} onChange={date => setDateDisplay({ date })} />
+      {withTime && <SettingSelect label={t("Time format")} value={display.time} options={TIME_FORMATS} onChange={time => setDateDisplay({ time })} />}
+      {withTime && auth?.updatePreferences && <SettingSelect translateOptions={false} label={t("Time zone")} value={zoneValue} display={zoneDisplay} options={zoneOptionsList} onChange={changeZone} />}
+    </>;
+  };
 
   return <Surface open={open} onOpenChange={changeOpen}>
     <Trigger asChild>
@@ -256,7 +267,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
           <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
         </label>}
-        {settings(false)}
+        {formatControls(false)}
         <button type="button" className="trade-date-setting flex w-full items-center px-3 text-left text-zinc-400 hover:text-zinc-100" onClick={()=>{editing.onChange("");if(!both){setOpen(false);onBlur?.();}}}>{t("Clear")}</button>
       </div>
       </div>
@@ -286,7 +297,7 @@ export default function DateTimePicker({value, onChange, onBlur, label, id, inva
           <input id={timeSwitchId} type="checkbox" role="switch" aria-checked={!!includeTime.value} checked={!!includeTime.value} onChange={event=>includeTime.onChange(event.target.checked)} className="peer sr-only"/>
           <span aria-hidden="true" className="trade-switch relative h-4 w-7 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"/>
         </label>}
-        {settings(true)}
+        {formatControls(true)}
       </div>
       </div>
       <div className="mt-1.5 flex shrink-0 items-center justify-between border-t border-zinc-800/80 pt-1.5">
