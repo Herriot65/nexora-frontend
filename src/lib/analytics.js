@@ -144,9 +144,13 @@ export function filterTrades(trades = [], { range = "ALL", customRange, assets =
 
 export function effectiveStatus(trade, threshold = 0) {
   if (trade?.effective_status) return trade.effective_status;
-  if (Object.hasOwn(trade ?? {}, "exit_datetime") && trade.exit_datetime == null) return "OPEN";
-  if (trade?.status) return trade.status;
-  if (trade?.pnl_r === null || trade?.pnl_r === undefined) return "OPEN";
+  // An exit date or a PnL closes a trade. Without a PnL there is no result to classify.
+  if (trade?.pnl_r == null) {
+    if (trade?.exit_datetime) return "UNKNOWN";
+    const recorded = Object.hasOwn(trade ?? {}, "pnl_r") || Object.hasOwn(trade ?? {}, "exit_datetime");
+    return (!recorded && trade?.status) || "OPEN";
+  }
+  if (trade.status) return trade.status;
   const pnl = Number(trade.pnl_r);
   if (!Number.isFinite(pnl)) return "OPEN";
   if (threshold > 0 && Math.abs(pnl) <= threshold) return "BE";
@@ -642,7 +646,8 @@ export function computeAnalytics(
       unit,
       closedCount,
       totalTrades: trades.length,
-      openPositions: trades.filter((trade) => trade?.pnl_r == null || effectiveStatus(trade, breakEvenThreshold) === "OPEN").length,
+      openPositions: trades.filter((trade) => effectiveStatus(trade, breakEvenThreshold) === "OPEN").length,
+      closedWithoutResult: trades.filter((trade) => effectiveStatus(trade, breakEvenThreshold) === "UNKNOWN").length,
       wins: wins.length,
       losses: losses.length,
       breakEven: breakEven.length,

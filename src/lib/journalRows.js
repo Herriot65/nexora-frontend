@@ -10,6 +10,7 @@ export function journalRows(trades) {
     if (!rows.has(key)) rows.set(key, { id: key, name: journal.name ?? null, currency: journal.currency || "", count: 0, open: 0, wins: 0, losses: 0, net: 0, money: 0, hasMoney: false });
     const row = rows.get(key), status = effectiveStatus(trade);
     if (status === "OPEN") { row.open += 1; continue; }
+    if (status === "UNKNOWN") continue; // Closed without a PnL: no result to count.
     const r = tradeAmount(trade, "R");
     row.count += 1;
     if (status === "WIN") row.wins += 1;

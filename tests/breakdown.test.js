@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {buildBreakdown} from '../src/lib/breakdown.js';
 const trade = (pnl_r, extra={}) => ({pnl_r, setup:{label:'Breakout'}, ...extra});
 test('category expectancy, payoff, quartiles and manual status use closed measurable trades',()=>{
- const {rows,excluded}=buildBreakdown([trade(2),trade(-1),trade(0),trade(null),trade(3,{status:'BE'}),trade(2,{exit_datetime:null,capital_basis:10000,pnl_amount:100,risk_percent:0})],'setup');
+ const {rows,excluded}=buildBreakdown([trade(2),trade(-1),trade(0),trade(null),trade(3,{status:'BE'}),trade(null,{exit_datetime:null,capital_basis:10000,pnl_amount:100,risk_percent:0})],'setup');
  assert.equal(excluded,2);const row=rows[0];
  assert.equal(row.n,4);assert.equal(row.mean,1);assert.equal(row.total,4);
  assert.equal(row.winRate,25);assert.equal(row.avgWin,2);assert.equal(row.avgLoss,-1);

@@ -989,7 +989,7 @@ export default function TradePanel({
                         onPendingChange={setExitReasonSaving}/>
                     </F>
 
-                    <F hint={t("Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date and PnL are recorded.")} label={entryFields.label("status", t("Status"))} action={<EntryFieldActions active={customizingSection !== null} id="status" label={t("Status")} settings={entryFields} />} span2>
+                    <F hint={t("Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date or a PnL is recorded.")} label={entryFields.label("status", t("Status"))} action={<EntryFieldActions active={customizingSection !== null} id="status" label={t("Status")} settings={entryFields} />} span2>
                       <OptionCombobox id="trade-status" label={entryFields.label("status", t("Status"))} value={watchedStatus ?? "__auto__"}
                         onChange={value=>setValue("status",value==="__auto__"?null:value,{shouldValidate:true,shouldDirty:true})}
                         options={[{value:"__auto__",label:t("Auto")},{value:"WIN",label:"WIN",tone:"bg-emerald-500/20 text-emerald-300"},{value:"LOSS",label:"LOSS",tone:"bg-red-500/20 text-red-300"},{value:"BE",label:"BE",tone:"bg-zinc-600/50 text-zinc-200"}]}

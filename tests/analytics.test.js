@@ -173,11 +173,12 @@ test("analytics sorts equal instants by ID across a DST overlap without mutating
  } finally { setUserTimezone(previous); }
 });
 
-test('a trade with a result but no exit yet counts as an open position', () => {
+test('an exit date or a PnL closes a trade, and only a PnL counts as a result', () => {
   const { summary } = computeAnalytics([
     { id: 1, pnl_r: 1, entry_datetime: '2026-12-01T10:00:00Z', exit_datetime: null },
     { id: 2, pnl_r: null, entry_datetime: '2026-12-02T10:00:00Z', exit_datetime: '2026-12-02T11:00:00Z' },
     { id: 3, pnl_r: 2, entry_datetime: '2026-12-03T10:00:00Z', exit_datetime: '2026-12-03T11:00:00Z' },
+    { id: 4, pnl_r: null, entry_datetime: '2026-12-04T10:00:00Z', exit_datetime: null, status: 'WIN' },
   ]);
-  assert.deepEqual([summary.openPositions, summary.closedCount, summary.totalTrades], [2, 1, 3]);
+  assert.deepEqual([summary.openPositions, summary.closedWithoutResult, summary.closedCount, summary.totalR, summary.totalTrades], [1, 1, 2, 3, 4]);
 });

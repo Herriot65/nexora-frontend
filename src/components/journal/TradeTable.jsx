@@ -79,7 +79,7 @@ function Dash() {
 function StatusBadge({ status, label: customLabel }) {
   useLanguage();
   const c = STATUS_STYLE[status] ?? STATUS_STYLE.BE;
-  const label = customLabel || status;
+  const label = customLabel || (status === "UNKNOWN" ? t("Closed") : status);
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ${c.bg} ${c.text} ${c.ring}`}
@@ -309,10 +309,10 @@ export default memo(function TradeTable({
     switch(col.id) {
       case "asset": return <AssetLabel asset={trade.asset}/>;
       case "entryDate": return <DateTimeCell iso={trade.entry_datetime}/>;
-      case "exitDate": return <DateTimeCell iso={trade.exit_datetime} openLabel={t("Open")}/>;
+      case "exitDate": return <DateTimeCell iso={trade.exit_datetime} openLabel={trade._status==="OPEN"?t("Open"):undefined}/>;
       case "side": return <SidePill side={trade.side} label={sideLabel(trade)}/>;
       case "riskPercent": return formatValue(riskDisplayAmount(trade,displayUnit),displayUnit,{signed:false});
-      case "pnl": return <PnlCell pnlR={showJournal?(trade.pnl_r==null?null:Number(trade.pnl_r)):tradeAmount(trade,displayUnit)} status={trade._status} unit={displayUnit}/>;
+      case "pnl": return <PnlCell pnlR={trade.pnl_r==null?null:showJournal?Number(trade.pnl_r):tradeAmount(trade,displayUnit)} status={trade._status} unit={displayUnit}/>;
       case "status": return <StatusBadge status={trade._status} label={statusAppearance[trade._status]?.label}/>;
       case "commission": case "swap": return showJournal?`${trade.journal?.currency} ${trade[col.id]??"—"}`:`$${trade[col.id]??"0.00"}`;
       case "screenshots": return Array.isArray(trade.screenshots)?trade.screenshots.length:<Dash/>;

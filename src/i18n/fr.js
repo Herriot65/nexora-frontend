@@ -11,7 +11,7 @@ export default {
   "Search for an option…": "Rechercher une option…",
 
   "Manual Exit": "Sortie manuelle",
-  "Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date and PnL are recorded.": "Résultat calculé selon le PnL et le seuil de break-even du journal. Ouvert tant que la date de sortie et le PnL ne sont pas renseignés.",
+  "Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date or a PnL is recorded.": "Résultat calculé selon le PnL et le seuil de break-even du journal. Ouvert tant que ni date de sortie ni PnL n’est renseigné.",
   "Start": "Départ",
   "Tap or drag to inspect a trade": "Touchez ou faites glisser pour examiner un trade",
   "Tap a cell to inspect entry times": "Touchez une case pour examiner les heures d’entrée",
@@ -531,6 +531,8 @@ export default {
   "Include BE": "Inclure BE",
   "Include break-even in win rate": "Inclure les trades à l’équilibre dans le taux de réussite",
   "Open": "Ouvert",
+  "Closed without PnL": "Clôturés sans PnL",
+  "Closed": "Clôturé",
   "Still open": "Toujours ouvert",
   "Win": "Gain",
   "Loss": "Perte",
