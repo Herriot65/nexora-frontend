@@ -7,7 +7,9 @@ try {
  browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:900}});page.setDefaultTimeout(7000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const url='http://127.0.0.1:4217/tests/trade-form.html?edit=1&account=1';await page.goto(url);
  assert.equal(await page.getByRole('button',{name:/^Customize (Execution|Setup|fields)$/}).count(),0,'Section customization controls were intentionally replaced by property menus');
- for(const name of ['Asset','Side','Risk','PnL','Status']) {const menu=await propertyMenu(page,name);assert.equal(await menu.getByRole('menuitem',{name:'Delete property',exact:true}).isEnabled(),false);await page.keyboard.press('Escape');}
+ for(const name of ['Asset','Side','Risk','PnL']) {const menu=await propertyMenu(page,name);assert.equal(await menu.getByRole('menuitem',{name:'Delete property',exact:true}).isEnabled(),false);await page.keyboard.press('Escape');}
+ // Status is optional: a removed Status is still worked out from the PnL.
+ {const menu=await propertyMenu(page,'Status');assert.equal(await menu.getByRole('menuitem',{name:'Delete property',exact:true}).isEnabled(),true);await page.keyboard.press('Escape');}
  // Layout changes are offered for saving when the trade is saved or the form is left.
  const prompt=page.getByRole('dialog',{name:'Unsaved layout changes',exact:true});
  await renameProperty(page,'Risk','My risk');await page.locator('input[name="commission"]').fill('12.5');

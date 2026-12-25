@@ -982,19 +982,19 @@ export default function TradePanel({
                       />
                     </F>
 
-                    <F label={exitReasonField?.role ? exitReasonField.label : t("Exit reason")} id="trade-exit-reason"
-                      action={exitReasonField?.role ? <EntryFieldActions id="trade-exit-reason" label={exitReasonField.label} maxNameLength={80} onRename={name=>customFields.rename(exitReasonField.id,name)} /> : undefined}>
+                    {entryFields.visible("trade-exit-reason") && (<F label={exitReasonField?.role ? exitReasonField.label : entryFields.label("trade-exit-reason", t("Exit reason"))} id="trade-exit-reason"
+                      action={<EntryFieldActions active={customizingSection !== null} id="trade-exit-reason" label={exitReasonField?.role ? exitReasonField.label : t("Exit reason")} settings={entryFields} maxNameLength={80} onRename={exitReasonField?.role ? name=>customFields.rename(exitReasonField.id,name) : undefined} />}>
                       <TradeExitReason journalId={journalId} customFields={customFields} values={allValues.custom_fields}
                         onChange={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})}
                         onPendingChange={setExitReasonSaving}/>
-                    </F>
+                    </F>)}
 
-                    <F hint={t("Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date or a PnL is recorded.")} label={entryFields.label("status", t("Status"))} action={<EntryFieldActions active={customizingSection !== null} id="status" label={t("Status")} settings={entryFields} />} span2>
+                    {entryFields.visible("status") && (<F hint={t("Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date or a PnL is recorded.")} label={entryFields.label("status", t("Status"))} action={<EntryFieldActions active={customizingSection !== null} id="status" label={t("Status")} settings={entryFields} />} span2>
                       <OptionCombobox id="trade-status" label={entryFields.label("status", t("Status"))} value={watchedStatus ?? "__auto__"}
                         onChange={value=>setValue("status",value==="__auto__"?null:value,{shouldValidate:true,shouldDirty:true})}
                         options={[{value:"__auto__",label:t("Auto")},{value:"WIN",label:"WIN",tone:"bg-emerald-500/20 text-emerald-300"},{value:"LOSS",label:"LOSS",tone:"bg-red-500/20 text-red-300"},{value:"BE",label:"BE",tone:"bg-zinc-600/50 text-zinc-200"}]}
                         placeholder="Empty" allowClear={false}/>
-                    </F>
+                    </F>)}
 
                     {entryFields.visible("commission") && (<F label={entryFields.label("commission", t("Commission"))} action={<EntryFieldActions active={customizingSection !== null} id="commission" label={t("Commission")} settings={entryFields} />} error={errors.commission?.message}>
                       <DollarInput currency={currencyLabel} placeholder="EMPTY" {...register("commission")} />
