@@ -8,7 +8,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4233/tests/trade-form.html');
   await page.getByRole('combobox',{name:'Asset',exact:true}).click();await page.getByRole('option',{name:'EURUSD',exact:true}).click();
-  await page.getByRole('button',{name:'Entry date/time',exact:true}).click();await page.getByRole('button',{name:'Now',exact:true}).click();await page.getByRole('button',{name:'Done',exact:true}).click();
+  assert.match(await page.getByRole('button',{name:'Entry date/time',exact:true}).innerText(),/\d{4}/,'New trades start with the entry date filled');
   const status=page.getByRole('combobox',{name:'Status',exact:true}),reason=page.getByRole('combobox',{name:'Exit reason',exact:true});
   assert.match(await status.innerText(),/EMPTY/);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('journal_custom_fields_1')||'[]').length),0,'Opening a new trade must not create a field');

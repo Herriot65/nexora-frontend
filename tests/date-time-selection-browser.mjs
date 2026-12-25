@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { setClock, readClock, goToMonth } from './support/time.mjs';
+import { setClock, readClock, goToMonth, closeDatePicker } from './support/time.mjs';
 import { createServer } from 'vite';
 import { chromium } from './support/browser.mjs';
 const server = await createServer({ server: { host: '127.0.0.1', port: 4255, strictPort: true } });
@@ -25,9 +25,8 @@ try {
       await setClock(calendar, label, '14:27');
       await setClock(calendar, label, '15:27');
       await calendar.getByRole('button', { name: label.startsWith('Exit') ? /December 6th, 2026/ : /December 5th, 2026/ }).click();
-      // Done must commit the active input, without requiring Tab first.
-      if (mobile) await calendar.getByRole('button', { name: 'Done', exact: true }).tap();
-      else await calendar.getByRole('button', { name: 'Done', exact: true }).click();
+      // Closing must keep the typed time: Done on desktop, Escape on the phone sheet.
+      await closeDatePicker(page);
       assert.match(await page.getByRole('button', { name: label, exact: true }).innerText(), /15:27/);
       await page.getByRole('button', { name: label, exact: true }).click();
       assert.equal(await readClock(calendar, label), '15:27');

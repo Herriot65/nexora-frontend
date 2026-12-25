@@ -35,8 +35,8 @@ try{
   dialog=await editProperty(page,'Score');await dialog.getByRole('combobox',{name:'Number format',exact:true}).click();await page.getByRole('option',{name:'Percent (%)',exact:true}).click();
   await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.waitFor({state:'hidden'});
   assert.deepEqual(await page.evaluate(()=>window.__fieldPatches.at(-1)),{config:{format:'percent',decimals:2}});
-  // A built-in property explains why it has no type picker.
-  dialog=await editProperty(page,'Commission');await dialog.getByText("so its type can't be changed").waitFor();assert.equal(await dialog.getByRole('combobox',{name:'Field type',exact:true}).count(),0);await dialog.getByRole('button',{name:'Cancel',exact:true}).click();await dialog.waitFor({state:'hidden'});
+  // Core fields feed the calculations, so their menu offers no type change.
+  {const menu=await propertyMenu(page,'Risk');await menu.getByRole('menuitem',{name:'Rename',exact:true}).waitFor();assert.equal(await menu.getByRole('menuitem',{name:'Change type',exact:true}).count(),0);await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
   await (await propertyMenu(page,'Score')).getByRole('menuitem',{name:'Rename',exact:true}).click();await page.getByRole('dialog',{name:'Rename property',exact:true}).waitFor();await page.waitForTimeout(250);
   assert.equal(await typing(),!touch,'Rename focuses its box with a mouse and keyboard, not on touch');
   await page.keyboard.press('Escape');await page.getByRole('dialog',{name:'Rename property',exact:true}).waitFor({state:'hidden'});

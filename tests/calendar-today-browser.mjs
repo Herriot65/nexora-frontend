@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { setClock, readClock, goToMonth } from './support/time.mjs';
+import { setClock, readClock, goToMonth, closeDatePicker, phonePicker } from './support/time.mjs';
 import { createServer } from 'vite';
 import { chromium } from './support/browser.mjs';
 const server = await createServer({ server: { host: '127.0.0.1', port: 4257, strictPort: true } });
@@ -30,12 +30,14 @@ try {
     }, instant);
     await page.goto(`http://127.0.0.1:4257/tests/trade-form.html?tz=${encodeURIComponent(timezone)}`);
     const trigger = page.getByRole('button', { name: 'Entry date/time', exact: true });
+    // New trades start on the current local day; that is checked below with the selected day.
+    const before = (await trigger.innerText()).trim();
     await trigger.click();
     const calendar = page.locator('.trade-date-popover');
     assert.equal((await calendar.locator('.rdp-caption_label').innerText()).trim(), month);
     assert.equal(await calendar.locator('[data-today="true"]').getAttribute('data-day'), day, 'Today follows the selected timezone, not UTC');
-    await calendar.getByRole('button', { name: 'Done', exact: true }).click();
-    assert.equal((await trigger.innerText()).trim(), 'EMPTY', 'Opening the calendar must not create a date value');
+    await closeDatePicker(page);
+    assert.equal((await trigger.innerText()).trim(), before, 'Opening the calendar must not change the date');
     // Editing time first chooses the correct local date, even across a year boundary.
     await trigger.click();
     await setClock(calendar, 'Entry date/time', '08:15');
@@ -45,11 +47,13 @@ try {
     assert.match(await trigger.innerText(), /08:15/);
     await trigger.click();
     assert.equal(await calendar.locator('[data-selected="true"]').getAttribute('data-day'), day);
-    // Now must also navigate back from an old displayed month.
-    await goToMonth(calendar, 'Mar 2025');
-    await calendar.getByRole('button', { name: 'Now', exact: true }).click();
-    assert.equal((await calendar.locator('.rdp-caption_label').innerText()).trim(), month);
-    assert.equal(await readClock(calendar, 'Entry date/time'), time);
+    // Now (desktop only; the phone picker has none) must also navigate back from an old displayed month.
+    if (!phonePicker(page)) {
+      await goToMonth(calendar, 'Mar 2025');
+      await calendar.getByRole('button', { name: 'Now', exact: true }).click();
+      assert.equal((await calendar.locator('.rdp-caption_label').innerText()).trim(), month);
+      assert.equal(await readClock(calendar, 'Entry date/time'), time);
+    }
     await calendar.getByRole('button', { name: 'Clear', exact: true }).click();
     // Reopening after midnight refreshes the current day/month without a page reload.
     await page.evaluate(next => window.__setCalendarNow(next), new Date(new Date(instant).getTime() + 86400000).toISOString());
@@ -58,7 +62,7 @@ try {
     assert.equal(await calendar.locator('[data-today="true"]').getAttribute('data-day'), nextDay);
     await page.close();
   }
-  console.log('PASS: single time control, timezone-aware today, Now navigation and midnight refresh across UTC+14/UTC−10/Tunis.');
+  console.log('PASS: single time control, timezone-aware today, desktop Now navigation and midnight refresh across UTC+14/UTC−10/Tunis.');
 } finally {
   await browser?.close();
   await server.close();

@@ -7,8 +7,9 @@ try{
  for(const width of [320,390,1280]){
   const page=await browser.newPage({viewport:{width,height:740},hasTouch:true});
   await page.goto('http://127.0.0.1:4237/tests/trade-form.html');
-  await page.getByRole('button',{name:'Property settings for Status',exact:true}).click();await page.getByRole('menuitem',{name:'Edit property',exact:true}).click();const propertyDialog=page.getByRole('dialog',{name:'Edit property',exact:true});await propertyDialog.getByRole('combobox',{name:'Dropdown options',exact:true}).click();
-  const panel=page.getByRole('dialog',{name:'Dropdown options options',exact:true});await panel.getByRole('button',{name:'Actions for BE',exact:true}).click();
+  // Option colors are edited from the field's own picker.
+  await page.getByRole('combobox',{name:'Status',exact:true}).click();
+  const panel=page.getByRole('dialog',{name:'Status options',exact:true});await panel.getByRole('button',{name:'Actions for BE',exact:true}).click();
   const scroll=panel.locator('[data-option-scroll="settings"]');
   await scroll.evaluate(element=>{element.scrollTop=0;});
   const bounds=await scroll.boundingBox();await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.wheel(0,250);
@@ -23,7 +24,7 @@ try{
    await page.waitForFunction(()=>document.querySelector('[data-option-scroll="settings"]')?.scrollTop>20,undefined,{timeout:3000});
    assert.equal(await page.locator('.trade-panel-body').evaluate(element=>element.scrollTop),before,'Swipe must scroll the menu, not the form');
   }
-  await page.keyboard.press('Escape');await propertyDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  await page.keyboard.press('Escape');await panel.waitFor({state:'hidden'});
   await page.getByRole('button',{name:'Reference TF',exact:true}).click();
   const list=page.getByRole('dialog',{name:'Reference TF options',exact:true}).locator('[data-option-scroll="options"]');
   const box=await list.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.wheel(0,400);

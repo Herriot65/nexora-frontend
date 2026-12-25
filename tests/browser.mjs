@@ -49,7 +49,7 @@ try {
  assert.equal(await page.getByText("December 2025",{exact:true}).count(),1);
  const bars=page.locator("section").filter({has:page.getByRole("heading",{name:"By asset",exact:true})});
  assert.equal(await bars.locator(".left-1\\/2").count(),4);
- assert.ok(await bars.locator(".bg-loss").count()>0);
+ assert.ok(await bars.locator('[class*="--bar-loss-tip"]').count()>0,"Losing assets use the loss bar color");
  assert.equal(await page.getByRole("button",{name:"Next month"}).isVisible(),false);
  // Focus drives the same readouts as hover.
  await page.getByRole("button",{name:"Wins: 3"}).focus();

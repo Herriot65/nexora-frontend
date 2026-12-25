@@ -1,4 +1,4 @@
-import { setClock, goToMonth } from './support/time.mjs';
+import { setClock, goToMonth, closeDatePicker } from './support/time.mjs';
 import assert from "node:assert/strict";
 import {createServer} from "vite";
 import {mkdir} from "node:fs/promises";
@@ -44,7 +44,7 @@ try {
   const popover=page.locator(".trade-date-popover");await popover.waitFor();
   const bounds=await popover.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width+1,`Calendar overflows at ${width}`);
   await page.screenshot({path:`artifacts/trade-form/calendar-${width}.png`,fullPage:true});
-  await page.getByRole("button",{name:"Done",exact:true}).click();
+  await closeDatePicker(page);
   await page.getByRole("button",{name:"Reference TF",exact:true}).scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Form overflows at ${width}`);
   await page.screenshot({path:`artifacts/trade-form/setup-${width}.png`,fullPage:true});
@@ -53,9 +53,7 @@ try {
  await page.getByRole("button",{name:"Cancel",exact:true}).click();
  await page.getByRole("button",{name:"New trade",exact:true}).click();
  await page.getByRole("combobox",{name:"Asset",exact:true}).click();await page.getByRole("option",{name:"EURUSD",exact:true}).click();await page.getByRole("combobox",{name:"Side",exact:true}).click();await page.getByRole("option",{name:"BUY",exact:true}).click();await page.getByRole("spinbutton",{name:"Risk (%)",exact:true}).fill("1");
- await page.getByRole("button",{name:"Entry date/time",exact:true}).click();
- await page.getByRole("button",{name:"Now",exact:true}).click();
- await page.getByRole("button",{name:"Done",exact:true}).click();
+ assert.match(await page.getByRole("button",{name:"Entry date/time",exact:true}).innerText(),/\d{4}/,"New trades start with the entry date filled");
  await page.getByRole("spinbutton",{name:"PnL (R)",exact:true}).fill("0");
  await page.getByRole("button",{name:"Reference TF",exact:true}).click();
  await page.getByRole("button",{name:"Select W1",exact:true}).click();
