@@ -313,7 +313,14 @@ export default memo(function TradeTable({
       case "exitDate": return <DateTimeCell iso={trade.exit_datetime} openLabel={trade._status==="OPEN"?t("Open"):undefined}/>;
       case "side": return <SidePill side={trade.side} label={sideLabel(trade)}/>;
       case "riskPercent": return formatValue(riskDisplayAmount(trade,displayUnit),displayUnit,{signed:false});
-      case "pnl": return <PnlCell pnlR={trade.pnl_r==null?null:showJournal?Number(trade.pnl_r):tradeAmount(trade,displayUnit)} status={trade._status} unit={displayUnit}/>;
+      case "pnl": {
+        // A PnL known only in money is shown in money when the chosen unit needs the risk.
+        if (trade.pnl_r == null && trade.pnl_amount != null) {
+          const value = showJournal ? null : tradeAmount(trade, displayUnit);
+          return value == null ? <PnlCell pnlR={Number(trade.pnl_amount)} status={trade._status} unit="USD"/> : <PnlCell pnlR={value} status={trade._status} unit={displayUnit}/>;
+        }
+        return <PnlCell pnlR={trade.pnl_r==null?null:showJournal?Number(trade.pnl_r):tradeAmount(trade,displayUnit)} status={trade._status} unit={displayUnit}/>;
+      }
       case "status": return <StatusBadge status={trade._status} label={statusAppearance[trade._status]?.label}/>;
       case "commission": case "swap": return showJournal?`${trade.journal?.currency} ${trade[col.id]??"—"}`:`$${trade[col.id]??"0.00"}`;
       case "screenshots": return Array.isArray(trade.screenshots)?trade.screenshots.length:<Dash/>;

@@ -138,7 +138,7 @@ export default function TradeDetailPanel({ trade: summaryTrade, open, onClose })
             <section>
               <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">{t("Performance")}</h3>
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-                <Field label={t("PnL")} value={trade.pnl_r == null ? "—" : formatValue(tradeAmount(trade,unit),unit)} />
+                <Field label={t("PnL")} value={trade.pnl_r == null ? (trade.pnl_amount == null ? "—" : formatValue(tradeAmount(trade,unit) ?? Number(trade.pnl_amount), tradeAmount(trade,unit) == null ? "USD" : unit)) : formatValue(tradeAmount(trade,unit),unit)} />
                 <Field label={t("Commission")} value={trade.commission != null ? String(trade.commission) : null} />
                 <Field label="Swap" value={trade.swap != null ? String(trade.swap) : null} />
               </div>

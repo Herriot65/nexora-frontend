@@ -146,6 +146,8 @@ export function effectiveStatus(trade, threshold = 0) {
   if (trade?.effective_status) return trade.effective_status;
   // An exit date or a PnL closes a trade. Without a PnL there is no result to classify.
   if (trade?.pnl_r == null) {
+    const money = Number(trade?.pnl_amount);
+    if (trade?.pnl_amount != null && Number.isFinite(money)) return money > 0 ? "WIN" : money < 0 ? "LOSS" : "BE";
     if (trade?.exit_datetime) return "UNKNOWN";
     const recorded = Object.hasOwn(trade ?? {}, "pnl_r") || Object.hasOwn(trade ?? {}, "exit_datetime");
     return (!recorded && trade?.status) || "OPEN";
@@ -194,6 +196,14 @@ export function availableUnits(trades, startingCapital = 0) {
 }
 
 export function tradeAmount(trade, unit = "R", startingCapital = 0) {
+  // A PnL known only in money (its risk unknown) has no R; it still has a money and % result.
+  if (trade?.pnl_r == null && trade?.pnl_amount != null && Number.isFinite(Number(trade.pnl_amount))) {
+    const money = Number(trade.pnl_amount);
+    const capital = Number(trade.capital_basis ?? startingCapital);
+    if (unit === "USD") return money;
+    if (unit === "PCT") return capital > 0 ? money / capital * 100 : null;
+    return null;
+  }
   if (Object.hasOwn(trade ?? {}, "capital_basis")) {
     const profit = trade.pnl_amount == null ? null : Number(trade.pnl_amount);
     const capital = Number(trade.capital_basis);
