@@ -8,8 +8,8 @@ try{
   const page=await browser.newPage({viewport:{width,height:740},hasTouch:true});
   await page.goto('http://127.0.0.1:4237/tests/trade-form.html');
   // Option colors are edited from the field's own picker.
-  await page.getByRole('combobox',{name:'Status',exact:true}).click();
-  const panel=page.getByRole('dialog',{name:'Status options',exact:true});await panel.getByRole('button',{name:'Actions for BE',exact:true}).click();
+  await page.getByRole('combobox',{name:'Side',exact:true}).click();
+  const panel=page.getByRole('dialog',{name:'Side options',exact:true});await panel.getByRole('button',{name:'Actions for BUY',exact:true}).click();
   const scroll=panel.locator('[data-option-scroll="settings"]');
   await scroll.evaluate(element=>{element.scrollTop=0;});
   const bounds=await scroll.boundingBox();await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.wheel(0,250);

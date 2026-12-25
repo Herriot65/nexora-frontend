@@ -22,7 +22,6 @@ export const tradeSchema = z.object({
   trend_direction:      z.string().max(20).nullable().optional(),
   setup:                z.string().nullable().optional(),
   session:              z.string().max(50).nullable().optional(),
-  status:               z.enum(["WIN", "LOSS", "BE"]).nullable().optional(),
   emotions:             z.array(z.string()),
   mistakes:             z.array(z.string()),
   notes:                z.string().nullable().optional(),

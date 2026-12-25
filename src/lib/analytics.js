@@ -150,7 +150,7 @@ export function effectiveStatus(trade, threshold = 0) {
     const recorded = Object.hasOwn(trade ?? {}, "pnl_r") || Object.hasOwn(trade ?? {}, "exit_datetime");
     return (!recorded && trade?.status) || "OPEN";
   }
-  if (trade.status) return trade.status;
+  // The result always follows the PnL; a status saved by hand on older trades is not used.
   const pnl = Number(trade.pnl_r);
   if (!Number.isFinite(pnl)) return "OPEN";
   if (threshold > 0 && Math.abs(pnl) <= threshold) return "BE";

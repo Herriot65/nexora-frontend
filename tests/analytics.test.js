@@ -55,12 +55,12 @@ test("all metric formulas, baseline, ordering and BE-ending streaks",()=>{
  assert.equal(streak.maxWinStreak,1);assert.equal(streak.maxLossStreak,1);
  assert.equal(streak.avgWinStreak,1);assert.equal(streak.avgLossStreak,1);
 });
-test("journal BE threshold and explicit overrides match backend rules",()=>{
+test("journal BE threshold matches backend rules and a stored status is not used",()=>{
  assert.equal(breakEvenThresholdR({break_even_method:"ratio",break_even_value:"0.2"}),0.2);
  assert.equal(breakEvenThresholdR({breakEvenMethod:"profit",breakEvenValue:1,startingCapital:50}),2);
  assert.equal(effectiveStatus({pnl_r:0.2},0.2),"BE");
  assert.equal(effectiveStatus({pnl_r:-0.2},0.2),"BE");
- assert.equal(effectiveStatus({pnl_r:0.2,status:"WIN"},0.2),"WIN");
+ assert.equal(effectiveStatus({pnl_r:0.2,status:"WIN"},0.2),"BE");
  assert.equal(effectiveStatus({pnl_r:null}),"OPEN");
  assert.equal(computeAnalytics([trade(0.1,0),trade(2,1)],{breakEvenThreshold:0.2}).summary.grossProfit,2);
 });

@@ -7,7 +7,8 @@ try{
  for(const width of [320,390,1280]){
   const page=await browser.newPage({viewport:{width,height:844}}),errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto('http://127.0.0.1:4244/tests/trade-form.html?custom=1');
   await page.getByRole('combobox',{name:'Side',exact:true}).waitFor();
-  for(const name of ['Asset','Side','Status','Exit reason','Trend','Session','Setup','Emotion','Mistake'])assert.equal((await page.getByRole('combobox',{name,exact:true}).innerText()).trim(),'EMPTY',name);
+  assert.equal(await page.getByRole('combobox',{name:'Status',exact:true}).count(),0,'Status is worked out, not entered');
+  for(const name of ['Asset','Side','Exit reason','Trend','Session','Setup','Emotion','Mistake'])assert.equal((await page.getByRole('combobox',{name,exact:true}).innerText()).trim(),'EMPTY',name);
   assert.notEqual((await page.getByRole('button',{name:'Entry date/time',exact:true}).innerText()).trim(),'EMPTY','A new trade starts with the current entry date');
   for(const name of ['Exit date/time','Reference TF','Opportunity TF','Entry TF'])assert.equal((await page.getByRole('button',{name,exact:true}).innerText()).trim(),'EMPTY',name);
   for(const name of ['Risk (%)','PnL (R)']){const input=page.getByRole('spinbutton',{name,exact:true});assert.equal(await input.inputValue(),'');assert.equal(await input.getAttribute('placeholder'),'EMPTY');}

@@ -15,7 +15,7 @@ const definitions=[
  {id:8,section:'setup',label:'Slippage',field_type:'number',options:[]},
  {id:9,section:'setup',label:'Remark',field_type:'text',options:[]},
 ];
-const icons={Asset:'circle-chevron-down',Side:'circle-chevron-down',Status:'circle-chevron-down',Commission:'hash',Session:'circle-chevron-down',Setup:'circle-chevron-down',Emotion:'list-checks',Mistake:'list-checks','Entry date/time':'calendar',Risk:'hash','General trade notes':'text-align-start','Trade Screenshots':'image',
+const icons={Asset:'circle-chevron-down',Side:'circle-chevron-down',Commission:'hash',Session:'circle-chevron-down',Setup:'circle-chevron-down',Emotion:'list-checks',Mistake:'list-checks','Entry date/time':'calendar',Risk:'hash','General trade notes':'text-align-start','Trade Screenshots':'image',
  Tags:'list-checks',Review:'text-align-start',Charts:'image',Grade:'star','Reviewed on':'calendar','Plan followed':'square-check',Regime:'circle-chevron-down',Slippage:'hash',Remark:'type'};
 const server=await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('false')},server:{host:'127.0.0.1',port:4291,strictPort:true}});await server.listen();let browser;
 try{

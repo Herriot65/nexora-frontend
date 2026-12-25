@@ -219,6 +219,7 @@ export default memo(function TradeTable({
   const exitReasonDefinition = findRoleField(definitions.fields,'exit_reason');
   const allColumns = [
     ...Object.values(ENTRY_FIELDS).flat().filter(([field])=>field!=="trade-exit-reason").map(([field,label])=>({id:COLUMN_IDS[field]??field,propertyId:field,field,label:preferences.label(field,t(label)),sortKey:SORT_KEYS[field]})),
+    {id:"status",propertyId:"status",label:t("Status")},
     {id:"exitReason",propertyId:"trade-exit-reason",field:"trade-exit-reason",label:exitReasonDefinition?.role?exitReasonDefinition.label:t("Exit reason"),definition:exitReasonDefinition},
     ...definitions.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field)).map(field=>({id:`custom:${field.id}`,propertyId:`custom-${field.id}`,label:field.label,definition:field})),
   ];

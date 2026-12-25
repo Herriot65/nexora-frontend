@@ -100,7 +100,6 @@ function tradeToDefaults(trade, timezone = "UTC", withTime = true) {
       trend_direction: "",
       setup: "",
       session: "",
-      status: null,
       emotions: [],
       mistakes: [],
       notes: "",
@@ -139,7 +138,6 @@ function tradeToDefaults(trade, timezone = "UTC", withTime = true) {
     trend_direction: trade.trend_direction ?? "",
     setup,
     session: trade.session ?? "",
-    status: trade.status === "OPEN" ? null : (trade.status ?? null),
     emotions,
     mistakes,
     notes: trade.notes_document?.version === 1 ? documentText(trade.notes_document.general) : trade.notes ?? "",
@@ -500,7 +498,6 @@ export default function TradePanel({
   const watchedEmotions = useWatch({ control, name: "emotions" }) ?? [];
   const watchedMistakes = useWatch({ control, name: "mistakes" }) ?? [];
   const watchedSide = useWatch({ control, name: "side" });
-  const watchedStatus = useWatch({ control, name: "status" });
   const watchedRisk = useWatch({ control, name: "risk_percent" });
   const canConvertPnl = riskAmount({ risk_percent: watchedRisk }, capital) !== null;
   const unresolvedProfit =
@@ -621,7 +618,6 @@ export default function TradePanel({
       entry_timeframe: values.entry_timeframe || null,
       trend_direction: values.trend_direction || null,
       session: values.session || null,
-      status: values.status,
       notes: [values.notes, ...notesSections.flatMap(section => [section.text,...section.images.map(image=>documentText(image.afterContent))])].filter(Boolean).join("\n\n") || null,
       notes_document: { version: 1, general: generalDocument, sections: notesSections.map(section => ({id:String(section.id).slice(0,100),title:section.title.slice(0,100),content:section.content ?? documentFromText(section.text),image_layout:serializeImageLayout(section.images),image_notes:serializeImageNotes(section.images),image_details:serializeImageDetails(section.images)})) },
       custom_fields: values.custom_fields ?? {},
@@ -989,12 +985,7 @@ export default function TradePanel({
                         onPendingChange={setExitReasonSaving}/>
                     </F>)}
 
-                    {entryFields.visible("status") && (<F hint={t("Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date or a PnL is recorded.")} label={entryFields.label("status", t("Status"))} action={<EntryFieldActions active={customizingSection !== null} id="status" label={t("Status")} settings={entryFields} />} span2>
-                      <OptionCombobox id="trade-status" label={entryFields.label("status", t("Status"))} value={watchedStatus ?? "__auto__"}
-                        onChange={value=>setValue("status",value==="__auto__"?null:value,{shouldValidate:true,shouldDirty:true})}
-                        options={[{value:"__auto__",label:t("Auto")},{value:"WIN",label:"WIN",tone:"bg-emerald-500/20 text-emerald-300"},{value:"LOSS",label:"LOSS",tone:"bg-red-500/20 text-red-300"},{value:"BE",label:"BE",tone:"bg-zinc-600/50 text-zinc-200"}]}
-                        placeholder="Empty" allowClear={false}/>
-                    </F>)}
+                    {/* Status is not entered: it is worked out from the PnL and shown in the trades list. */}
 
                     {entryFields.visible("commission") && (<F label={entryFields.label("commission", t("Commission"))} action={<EntryFieldActions active={customizingSection !== null} id="commission" label={t("Commission")} settings={entryFields} />} error={errors.commission?.message}>
                       <DollarInput currency={currencyLabel} placeholder="EMPTY" {...register("commission")} />
