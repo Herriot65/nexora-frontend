@@ -348,10 +348,15 @@ export default function TradePanel({
   const journal = originJournal ?? journalContext?.activeJournal ?? journalContext?.activeWorkspace;
   const currencyCode = journal?.currency || "USD";
   const currencyLabel = currencyCode === "USD" ? "$" : currencyCode;
+  // A saved trade keeps the capital it was measured against. A new trade uses the journal's choice:
+  // the starting capital, or the current balance (the server works out the exact balance at its entry).
+  const balanceMode = (journal?.riskCapital ?? journal?.risk_capital) === "balance";
   const capital = Number(
     trade && Object.hasOwn(trade, "capital_basis")
       ? trade.capital_basis
-      : (journal?.startingCapital ?? journal?.starting_capital ?? 0),
+      : balanceMode && (journal?.currentBalance ?? journal?.current_balance) != null
+        ? (journal.currentBalance ?? journal.current_balance)
+        : (journal?.startingCapital ?? journal?.starting_capital ?? 0),
   );
   const customFields = useTradeCustomFields(journalId, { enabled: open });
   const extraCustomFields = customFields.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field));
@@ -691,6 +696,8 @@ export default function TradePanel({
       setRemovedImageIds([]);
       await draft.clear();
       if(!isEdit)rotateNewDraft();
+      // In balance mode this trade moved the journal's balance: reload it for the next trade.
+      if((journal?.riskCapital ?? journal?.risk_capital)==="balance")journalContext?.refetchJournals?.();
       onClose();
     } catch (err) {
       const fieldErrors = err?.response?.data?.custom_fields;

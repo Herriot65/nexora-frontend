@@ -78,14 +78,10 @@ export function breakEvenThresholdR(journal) {
   const value = Number(journal?.breakEvenValue ?? journal?.break_even_value ?? 0);
   if (!Number.isFinite(value) || value <= 0) return 0;
 
+  // Only a threshold in R applies to R. A threshold in money or % of capital is applied by the server,
+  // which sends each trade's effective_status; without it, a trade is classified by its sign.
   const method = journal?.breakEvenMethod ?? journal?.break_even_method ?? "ratio";
-  if (method !== "profit") return value;
-
-  const capital = Number(
-    journal?.startingCapital ?? journal?.starting_capital ?? 0,
-  );
-  if (!Number.isFinite(capital) || capital <= 0) return 0;
-  return round((value / capital) * 100, 2);
+  return method === "ratio" ? value : 0;
 }
 
 export function getRangeBounds(range, customRange = {}, now = zonedDate()) {

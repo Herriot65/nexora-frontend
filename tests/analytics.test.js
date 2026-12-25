@@ -57,7 +57,7 @@ test("all metric formulas, baseline, ordering and BE-ending streaks",()=>{
 });
 test("journal BE threshold matches backend rules and a stored status is not used",()=>{
  assert.equal(breakEvenThresholdR({break_even_method:"ratio",break_even_value:"0.2"}),0.2);
- assert.equal(breakEvenThresholdR({breakEvenMethod:"profit",breakEvenValue:1,startingCapital:50}),2);
+ assert.equal(breakEvenThresholdR({breakEvenMethod:"profit",breakEvenValue:1,startingCapital:50}),0);assert.equal(breakEvenThresholdR({breakEvenMethod:"percent",breakEvenValue:1,startingCapital:50}),0);
  assert.equal(effectiveStatus({pnl_r:0.2},0.2),"BE");
  assert.equal(effectiveStatus({pnl_r:-0.2},0.2),"BE");
  assert.equal(effectiveStatus({pnl_r:0.2,status:"WIN"},0.2),"BE");

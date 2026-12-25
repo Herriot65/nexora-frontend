@@ -43,6 +43,7 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
       currency: "USD",
       breakEvenMethod: "ratio",
       breakEvenValue: "",
+      riskCapital: "starting",
     },
   });
 
@@ -57,6 +58,7 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
         currency: "USD",
         breakEvenMethod: "ratio",
         breakEvenValue: "",
+        riskCapital: "starting",
       });
   }, [open, reset]);
 
@@ -147,6 +149,7 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
             <select id="break-even-method" className={selectClass} {...register("breakEvenMethod")}>
               <option value="ratio">{t("Ratio Based")}</option>
               <option value="profit">{t("Profit Based")}</option>
+              <option value="percent">{t("% of capital")}</option>
             </select>
             <FieldError message={errors.breakEvenMethod?.message} />
           </div>
@@ -154,18 +157,28 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
           {/* BE Threshold — label adapts to selected method */}
           <div className="space-y-1.5">
             <Label htmlFor="break-even-value">
-              {breakEvenMethod === "profit" ? t("BE Threshold (currency)") : t("BE Threshold (R)")}
+              {breakEvenMethod === "profit" ? t("BE Threshold (currency)") : breakEvenMethod === "percent" ? t("BE Threshold (%)") : t("BE Threshold (R)")}
             </Label>
             <Input
               id="break-even-value"
               type="number"
               min="0"
               step="any"
-              placeholder={breakEvenMethod === "profit" ? "10" : "0.5"}
+              placeholder={breakEvenMethod === "profit" ? "10" : breakEvenMethod === "percent" ? "0.1" : "0.5"}
               aria-invalid={!!errors.breakEvenValue}
               {...register("breakEvenValue")}
             />
             <FieldError message={errors.breakEvenValue?.message} />
+          </div>
+
+          {/* The capital that risk % and % results are measured against. */}
+          <div className="space-y-1.5">
+            <Label htmlFor="risk-capital">{t("Risk % measured against")}</Label>
+            <select id="risk-capital" className={selectClass} {...register("riskCapital")}>
+              <option value="starting">{t("Starting capital")}</option>
+              <option value="balance">{t("Current balance")}</option>
+            </select>
+            <FieldError message={errors.riskCapital?.message} />
           </div>
 
           </details>
