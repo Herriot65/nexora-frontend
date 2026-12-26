@@ -1,11 +1,31 @@
-// The trade date picker types the time in each date row, in a field named "<label> – Time".
+// The trade date picker types each time in a field named "<label> – Time". On desktop that field sits
+// in the date row. On phones (under 640px) the row shows a "<label> – Time" button instead, which opens
+// hour and minute wheels with the typed field under them; tapping the button again goes back to the days.
+const typedTime = (scope, label) => scope.locator(`input[aria-label="${label} – Time"]`);
+const timeButton = (scope, label) => scope.locator(`button[aria-label="${label} – Time"]`);
+const pageOf = scope => typeof scope.page === 'function' ? scope.page() : scope;
+export const phonePicker = scope => pageOf(scope).viewportSize().width < 640;
+
 export async function setClock(scope, label, clock) {
-  const input = scope.getByLabel(`${label} – Time`, { exact: true });
+  const input = typedTime(scope, label);
+  const wheels = !(await input.count());
+  if (wheels) await timeButton(scope, label).click();
   await input.fill(clock);
   await input.press('Enter');
+  // Leave the days showing, as on desktop, so the next step can pick a day.
+  if (wheels) await timeButton(scope, label).click();
 }
 export async function readClock(scope, label) {
-  return scope.getByLabel(`${label} – Time`, { exact: true }).inputValue();
+  const input = typedTime(scope, label);
+  if (await input.count()) return input.inputValue();
+  return (await timeButton(scope, label).innerText()).trim();
+}
+// Desktop confirms with Done; the phone sheet has no Done for the dates and closes with Escape.
+export async function closeDatePicker(scope) {
+  const page = pageOf(scope), picker = page.locator('.trade-date-popover');
+  if (phonePicker(page)) await page.keyboard.press('Escape');
+  else await picker.getByRole('button', { name: 'Done', exact: true }).click();
+  await picker.waitFor({ state: 'hidden' });
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // Moves the trade calendar to a month ("Dec 2026") with its previous and next arrows.

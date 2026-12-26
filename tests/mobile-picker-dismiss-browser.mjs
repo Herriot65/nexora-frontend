@@ -28,7 +28,9 @@ try{
    assert.equal(columns.length,7);assert.ok(Math.max(...columns)-Math.min(...columns)<2,'Calendar columns must have equal widths');
    assert.equal(await page.getByText('Optional screenshots and commentary for before, during, and after your trade.',{exact:true}).count(),0);
    if(width===390)await page.screenshot({path:'artifacts/trade-form/full-width-calendar.png'});
-   assert.equal(await calendar.locator('.rdp-month_grid').count(),1);await calendar.getByRole('button',{name:'Now',exact:true}).click();
+   assert.equal(await calendar.locator('.rdp-month_grid').count(),1);
+   // Desktop fills the day with Now; the phone sheet has no Now, so pick today on the calendar.
+   if(width<640)await calendar.locator('.rdp-today button').click();else await calendar.getByRole('button',{name:'Now',exact:true}).click();
    // Keep the clock input focused while dismissing the sheet.
    await setClock(calendar, label, '12:30');
    if(width<640){await pull(calendar.locator('[data-sheet-grabber]'),110);await calendar.waitFor({state:'hidden'});}else await calendar.getByRole('button',{name:'Done',exact:true}).click();

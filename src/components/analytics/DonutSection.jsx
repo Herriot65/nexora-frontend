@@ -1,9 +1,11 @@
 import { translate as t } from "@/i18n/language";
 import { useLanguage } from "@/i18n/useLanguage";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { buildDonutSegments, formatPercent, formatRatio, formatValue } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import RingFills from "@/components/charts/RingFills";
+import { chartTheme as theme } from "@/components/charts/chartTheme";
 import InfoTip from "@/components/ui/InfoTip";
 
 import AnalyticsCard, { CardHeading } from "./AnalyticsCard";
@@ -11,12 +13,13 @@ import BreakEvenSwitch from "./BreakEvenSwitch";
 import { setIncludeBreakEven, useAnalyticsView } from "@/hooks/useAnalyticsView";
 
 const RING_RADIUS = 50;
-const RING_STROKE = 6;
+const RING_STROKE = 8;
 
 function Donut({ values, colors, centerValue, centerLabel, labels, valueLabels = values, hovered, onHover }) {
   useLanguage();
   const circumference = 2 * Math.PI * RING_RADIUS;
   const segments = buildDonutSegments(values);
+  const id = useId().replaceAll(":", "");
 
   return (
     <div className="analytics-donut relative size-[124px] shrink-0">
@@ -26,6 +29,7 @@ function Donut({ values, colors, centerValue, centerLabel, labels, valueLabels =
         viewBox="0 0 124 124"
         className="size-full -rotate-90"
       >
+        <RingFills id={id} colors={colors}/>
         <circle
           cx="62"
           cy="62"
@@ -41,7 +45,8 @@ function Donut({ values, colors, centerValue, centerLabel, labels, valueLabels =
             cy="62"
             r={RING_RADIUS}
             fill="none"
-            stroke={colors[index]}
+            data-donut-segment
+            stroke={`url(#${id}-${index})`}
             strokeWidth={RING_STROKE}
             strokeDasharray={`${segment.length * circumference} ${circumference}`}
             strokeDashoffset={-segment.start * circumference}
@@ -129,7 +134,7 @@ export default function DonutSection({ analytics }) {
         <Donut
           values={[summary.wins, summary.losses, includeBreakEven ? summary.breakEven : 0]}
           valueLabels={[summary.wins, summary.losses, summary.breakEven]}
-          colors={["var(--profit)", "var(--loss)", "var(--chart-neutral)"]}
+          colors={[theme.win, theme.lose, theme.even]}
           centerValue={winRate}
           labels={[t("Wins"), t("Losses"), t("Break-even")]}
           centerLabel={t("Win rate")}
@@ -138,7 +143,7 @@ export default function DonutSection({ analytics }) {
         />
         <div className="w-full min-w-0 space-y-1">
           <LegendRow
-            color="var(--profit)"
+            color={theme.win}
             label={t("Wins")}
             value={summary.wins}
             hovered={outcomeHover}
@@ -146,7 +151,7 @@ export default function DonutSection({ analytics }) {
             index={0}
           />
           <LegendRow
-            color="var(--loss)"
+            color={theme.lose}
             label={t("Losses")}
             value={summary.losses}
             hovered={outcomeHover}
@@ -154,7 +159,7 @@ export default function DonutSection({ analytics }) {
             index={1}
           />
           <LegendRow
-            color="var(--chart-neutral)"
+            color={theme.even}
             label={t("Break-even")}
             value={summary.breakEven}
             hovered={outcomeHover}
@@ -169,7 +174,7 @@ export default function DonutSection({ analytics }) {
         <Donut
           values={[summary.avgWin, Math.abs(summary.avgLoss)]}
           valueLabels={[formatValue(summary.avgWin,unit),formatValue(summary.avgLoss,unit)]}
-          colors={["var(--profit)", "var(--loss)"]}
+          colors={[theme.win, theme.lose]}
           centerValue={payoff}
           labels={[t("Avg win"), t("Avg loss")]}
           centerLabel={t("Payoff ratio")}
@@ -179,7 +184,7 @@ export default function DonutSection({ analytics }) {
         <div className="w-full min-w-0">
           <div className="space-y-1">
             <LegendRow
-              color="var(--profit)"
+              color={theme.win}
               label={t("Avg win")}
               value={formatValue(summary.avgWin, unit)}
               hovered={profitHover}
@@ -187,7 +192,7 @@ export default function DonutSection({ analytics }) {
               index={0}
             />
             <LegendRow
-              color="var(--loss)"
+              color={theme.lose}
               label={t("Avg loss")}
               value={formatValue(summary.avgLoss, unit)}
               hovered={profitHover}

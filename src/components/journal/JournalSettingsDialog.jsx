@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/i18n/useLanguage";
 import { translate as t } from "@/i18n/language";
 import { useJournal } from "@/journals/useJournal";
+import { breakEvenSummary } from "@/lib/breakEven";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 export default function JournalSettingsDialog({ open, onClose, journal }) {
@@ -17,6 +18,7 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
   const [journalType, setJournalType] = useState("trading");
   const [breakEvenMethod, setBreakEvenMethod] = useState("ratio");
   const [breakEvenValue, setBreakEvenValue] = useState("");
+  const [riskCapital, setRiskCapital] = useState("starting");
   const [entryRiskUnit, setEntryRiskUnit] = useState("PCT");
   const [entryPnlUnit, setEntryPnlUnit] = useState("R");
   const [ratingStyle, setRatingStyle] = useState("score");
@@ -34,6 +36,7 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
     setJournalType(journal.journalType ?? "trading");
     setBreakEvenMethod(journal.breakEvenMethod ?? "ratio");
     setBreakEvenValue(journal.breakEvenValue != null ? String(journal.breakEvenValue) : "");
+    setRiskCapital(journal.riskCapital ?? journal.risk_capital ?? "starting");
     setEntryRiskUnit(journal.entry_risk_unit ?? "PCT");
     setEntryPnlUnit(journal.entry_pnl_unit ?? "R");
     setRatingStyle(journal.rating_style ?? "score");
@@ -50,12 +53,14 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
         currency: currency.trim() || undefined,
         startingCapital: startingCapital !== "" ? Number(startingCapital) : undefined,
         journalType: journalType || undefined,
-        breakEvenMethod: breakEvenMethod || undefined,
+        // A threshold in % and risk measured against the balance need a capital; without one they fall back.
+        breakEvenMethod: breakEvenMethod === "percent" && !hasCapital ? "ratio" : breakEvenMethod || undefined,
         breakEvenValue: breakEvenValue !== "" ? Number(breakEvenValue) : undefined,
+        ...(journal.risk_capital !== undefined ? { riskCapital: hasCapital ? riskCapital : "starting" } : {}),
         ...(hasEntryDefaults ? {
-          // Money units need a starting capital, so they fall back to % and R without one.
-          entryRiskUnit: hasCapital ? entryRiskUnit : "PCT",
-          entryPnlUnit: hasCapital ? entryPnlUnit : "R",
+          // Results in % need a starting capital, so they fall back to R without one. Money needs none.
+          entryRiskUnit,
+          entryPnlUnit: hasCapital || entryPnlUnit !== "PCT" ? entryPnlUnit : "R",
           ratingStyle,
         } : {}),
       });
@@ -134,34 +139,47 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
             </div>
           </div>
 
-          {/* Break-Even Method + Threshold */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="journal-settings-be-method" className={labelClass}>{t("Break-Even Method")}</label>
-              <select
-                className={selectClass}
-                id="journal-settings-be-method"
-              value={breakEvenMethod}
-                onChange={(e) => setBreakEvenMethod(e.target.value)}
-              >
-                <option value="ratio">{t("Ratio Based")}</option>
-                <option value="profit">{t("Profit Based")}</option>
-              </select>
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="journal-settings-be-value" className={labelClass}>{t("BE Threshold") + " "}{breakEvenMethod === "profit" ? `(${currency || "currency"})` : "(R)"}
-              </label>
+          {/* Break-even zone: one value and its unit. */}
+          <div className="space-y-1.5">
+            <label htmlFor="journal-settings-be-value" className={labelClass}>{t("Break-even zone")}</label>
+            <div className="flex gap-2">
               <input
-                className={fieldClass}
+                className={`${fieldClass} min-w-0 flex-1`}
                 type="number"
-                step="0.01"
+                min="0"
+                step="any"
                 id="journal-settings-be-value"
-              value={breakEvenValue}
+                value={breakEvenValue}
                 onChange={(e) => setBreakEvenValue(e.target.value)}
                 placeholder="0"
               />
+              <select
+                className={`${selectClass.replace("w-full", "")} w-24 shrink-0`}
+                id="journal-settings-be-method"
+                aria-label={t("Break-even unit")}
+                value={breakEvenMethod === "percent" && !hasCapital ? "ratio" : breakEvenMethod}
+                onChange={(e) => setBreakEvenMethod(e.target.value)}
+              >
+                <option value="ratio">R</option>
+                <option value="profit">{currency || "USD"}</option>
+                <option value="percent" disabled={!hasCapital}>%</option>
+              </select>
             </div>
+            <p className="text-[11px] leading-4 text-zinc-500">{breakEvenSummary({ method: breakEvenMethod === "percent" && !hasCapital ? "ratio" : breakEvenMethod, value: breakEvenValue, currency: currency || "USD", capital: Number(startingCapital), riskCapital })}</p>
           </div>
+          {/* The capital that risk % and % results are measured against. */}
+          {journal?.risk_capital !== undefined && (
+            <div className="space-y-1.5">
+              <label htmlFor="journal-settings-risk-capital" className={labelClass}>{t("Risk % measured against")}</label>
+              <select className={selectClass} id="journal-settings-risk-capital" value={hasCapital ? riskCapital : "starting"} onChange={(e) => setRiskCapital(e.target.value)}>
+                <option value="starting">{t("Starting capital")}</option>
+                <option value="balance" disabled={!hasCapital}>{t("Current balance")}</option>
+              </select>
+              <p className="text-[11px] leading-4 text-zinc-500">{riskCapital === "balance" && hasCapital
+                ? t("Each trade uses the starting capital plus the results of the trades closed before it. Changing an earlier trade updates the ones after it.")
+                : t("Every trade uses the starting capital.")}</p>
+            </div>
+          )}
           {hasEntryDefaults && (
             <fieldset className="space-y-3 border-t border-zinc-800 pt-4">
               <legend className="pb-1 text-xs font-medium text-zinc-300">{t("Entry defaults")}</legend>
@@ -169,16 +187,16 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="journal-settings-risk-unit" className={labelClass}>{t("Risk entered in")}</label>
-                  <select className={selectClass} id="journal-settings-risk-unit" value={hasCapital ? entryRiskUnit : "PCT"} onChange={(e) => setEntryRiskUnit(e.target.value)}>
+                  <select className={selectClass} id="journal-settings-risk-unit" value={entryRiskUnit} onChange={(e) => setEntryRiskUnit(e.target.value)}>
                     <option value="PCT">%</option>
-                    <option value="USD" disabled={!hasCapital}>{currency || "USD"}</option>
+                    <option value="USD">{currency || "USD"}</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="journal-settings-pnl-unit" className={labelClass}>{t("PnL entered in")}</label>
-                  <select className={selectClass} id="journal-settings-pnl-unit" value={hasCapital ? entryPnlUnit : "R"} onChange={(e) => setEntryPnlUnit(e.target.value)}>
+                  <select className={selectClass} id="journal-settings-pnl-unit" value={hasCapital || entryPnlUnit !== "PCT" ? entryPnlUnit : "R"} onChange={(e) => setEntryPnlUnit(e.target.value)}>
                     <option value="R">R</option>
-                    <option value="USD" disabled={!hasCapital}>{currency || "USD"}</option>
+                    <option value="USD">{currency || "USD"}</option>
                     <option value="PCT" disabled={!hasCapital}>%</option>
                   </select>
                 </div>
@@ -190,7 +208,7 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
                   <option value="stars">{t("Stars (0 to 5)")}</option>
                 </select>
               </div>
-              {!hasCapital && <p className="text-[11px] leading-4 text-zinc-500">{t("Set a starting capital to enter risk and PnL in money.")}</p>}
+              {!hasCapital && <p className="text-[11px] leading-4 text-zinc-500">{t("Set a starting capital to enter PnL in % or measure trades against the balance.")}</p>}
             </fieldset>
           )}
         </div>

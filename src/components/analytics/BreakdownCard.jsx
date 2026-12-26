@@ -55,7 +55,7 @@ export function NetCell({ value, maxAbs, unit, diverging = false, muted = false,
       <div className="relative h-1 w-[110px] shrink-0 overflow-hidden rounded-full bg-surface-raised">
         {diverging && <span className="absolute left-1/2 top-0 h-full w-px bg-ink-muted"/>}
         <div
-          className={cn("h-full rounded-full opacity-[0.65]", value > 0 ? "bg-profit" : value < 0 ? "bg-loss" : "bg-ink-muted")}
+          className={cn("h-full rounded-full", value > 0 ? "bg-[var(--bar-gain-tip)]" : value < 0 ? "bg-[var(--bar-loss-tip)]" : "bg-[var(--bar-neutral)]")}
           style={{ position: "absolute", width: `${diverging ? width/2 : width}%`, left: diverging ? (value < 0 ? `${50-width/2}%` : "50%") : 0 }}
         />
       </div>

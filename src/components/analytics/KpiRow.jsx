@@ -117,7 +117,7 @@ export default function KpiRow({ summary, unit, summaryOnly = false, overview = 
     {...hero[0], detail: "From closed trades"},
     hero[1],
     hero[3],
-    {label: "Closed trades", value: String(summary?.closedCount ?? 0), detail: "In the selected period", tone: "text-ink"},
+    {label: "Closed trades", value: String((summary?.closedCount ?? 0) + (summary?.closedWithoutResult ?? 0)), detail: "In the selected period", tone: "text-ink"},
   ];
 
 

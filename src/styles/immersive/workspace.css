@@ -73,15 +73,15 @@
 :where(html[data-design-layout="3d"]) .nx-shell .analytics-kpi-value { font-size: clamp(25px, 3cqi, 38px); margin-top: 24px; }
 :where(html[data-design-layout="3d"]) .nx-status-distribution { display: flex; gap: 4px; height: 7px; margin: 22px 24px 0; overflow: hidden; border-radius: 3px; }
 :where(html[data-design-layout="3d"]) .nx-status-distribution > span { flex-basis: 0; border-radius: 2px; }
-:where(html[data-design-layout="3d"]) .nx-status-distribution [data-tone="win"] { background: var(--gain); }
-:where(html[data-design-layout="3d"]) .nx-status-distribution [data-tone="loss"] { background: var(--loss); }
-:where(html[data-design-layout="3d"]) .nx-status-distribution [data-tone="neutral"] { background: var(--neutral); }
-:where(html[data-design-layout="3d"]) .nx-status-distribution [data-tone="open"] { background: var(--open); }
+:where(html[data-design-layout="3d"]) .nx-status-distribution [data-tone="win"] { background: var(--bar-gain-tip); }
+:where(html[data-design-layout="3d"]) .nx-status-distribution [data-tone="loss"] { background: var(--bar-loss-tip); }
+:where(html[data-design-layout="3d"]) .nx-status-distribution [data-tone="neutral"] { background: var(--bar-neutral); }
+:where(html[data-design-layout="3d"]) .nx-status-distribution [data-tone="open"] { background: var(--bar-open); }
 :where(html[data-design-layout="3d"]) .nx-status-list > div { font-size: 12px; }
-:where(html[data-design-layout="3d"]) .nx-status-list dt::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 10px; border-radius: 50%; background: var(--open); vertical-align: 2px; }
-:where(html[data-design-layout="3d"]) .nx-status-list > div:nth-child(2) dt::before { background: var(--gain); }
-:where(html[data-design-layout="3d"]) .nx-status-list > div:nth-child(3) dt::before { background: var(--loss); }
-:where(html[data-design-layout="3d"]) .nx-status-list > div:nth-child(4) dt::before { background: var(--neutral); }
+:where(html[data-design-layout="3d"]) .nx-status-list dt::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 10px; border-radius: 50%; background: var(--bar-open); vertical-align: 2px; }
+:where(html[data-design-layout="3d"]) .nx-status-list > div:nth-child(2) dt::before { background: var(--bar-gain-tip); }
+:where(html[data-design-layout="3d"]) .nx-status-list > div:nth-child(3) dt::before { background: var(--bar-loss-tip); }
+:where(html[data-design-layout="3d"]) .nx-status-list > div:nth-child(4) dt::before { background: var(--bar-neutral); }
 :where(html[data-design-layout="3d"]) .nx-trade-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 5px; background: hsl(var(--secondary)); color: var(--text-secondary); font-size: 10px; }
 :where(html[data-design-layout="3d"]) .nx-trade-status::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 :where(html[data-design-layout="3d"]) .nx-trade-status[data-status="WIN"] { color: var(--gain); background: rgb(var(--gain-rgb) / .08); }

@@ -88,3 +88,11 @@ export async function convertBuiltInField(journalId,payload) {
   const {data:{value=null,cleared=0,...field}}=await api.post(`/journals/${journalId}/custom-fields/from-built-in/`,payload);
   return {field:normalizeField(field),value,cleared};
 }
+
+// Deletes optional built-in fields of a journal with every value saved in them. With dryRun the
+// server only counts the trades and screenshots that would lose something.
+export async function deleteBuiltInFields(journalId,fields,{dryRun=false}={}) {
+  if(USE_MOCK) return dryRun?{trades:0,screenshots:0}:{trades:0,screenshots:0,deleted_fields:fields};
+  const {data}=await api.post(`/journals/${journalId}/built-in-fields/delete/`,{fields,dry_run:dryRun});
+  return data;
+}

@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import AnalyticsTab from "../src/components/analytics/AnalyticsTab";
+import OverviewTab from "../src/components/journal/OverviewTab";
 import BreakdownTab from "../src/components/journal/BreakdownTab";
 import { JournalContext } from "../src/journals/JournalContext";
 import api from "../src/api/axios";
@@ -52,7 +53,7 @@ if (new URLSearchParams(location.search).has("calendar")) {
 }
 // Win-rate denominator and zero-data cases for the BE toggle.
 const outcomeMode=new URLSearchParams(location.search).get('outcomes');
-if(outcomeMode) rows=({mixed:[2,-1,0],be:[0,0],nobe:[2,-1],open:[3]}[outcomeMode]??[]).map((r,i)=>({id:i+1,pnl_r:r,risk_percent:1,asset:'EURUSD',entry_datetime:`2026-01-0${i+1}T10:00:00Z`,exit_datetime:outcomeMode==='open'?null:`2026-01-0${i+1}T11:00:00Z`}));
+if(outcomeMode) rows=({mixed:[2,-1,0],be:[0,0],nobe:[2,-1],open:[3]}[outcomeMode]??[]).map((r,i)=>({id:i+1,pnl_r:outcomeMode==='open'?null:r,risk_percent:1,asset:'EURUSD',entry_datetime:`2026-01-0${i+1}T10:00:00Z`,exit_datetime:outcomeMode==='open'?null:`2026-01-0${i+1}T11:00:00Z`}));
 api.defaults.adapter = async (config) => {
   const detailId = config.url.match(/\/trades\/(\d+)\/$/)?.[1];
   return {
@@ -75,6 +76,8 @@ createRoot(document.getElementById("root")).render(
     <main style={{ maxWidth: 1280, margin: "0 auto", padding: 16 }}>
       {new URLSearchParams(location.search).has("breakdown")
         ? <BreakdownTab journal={journal} active syntheticEnabled={false} />
+        : new URLSearchParams(location.search).has("overview")
+        ? <OverviewTab journal={journal} onNavigate={() => {}} />
         : <AnalyticsTab journal={journal} syntheticEnabled={true} onToggleSynthetic={() => {}} />}
     </main>
   </JournalContext.Provider>,

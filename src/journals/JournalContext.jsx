@@ -37,6 +37,10 @@ function enrichJournal(journal) {
     startingCapital: journal.starting_capital == null ? null : Number(journal.starting_capital),
     breakEvenMethod: journal.break_even_method,
     breakEvenValue: journal.break_even_value == null ? null : Number(journal.break_even_value),
+    riskCapital: journal.risk_capital ?? "starting",
+    currentBalance: journal.current_balance == null ? null : Number(journal.current_balance),
+    // Optional built-in trade fields the trader deleted with their values.
+    deletedFields: Array.isArray(journal.deleted_fields) ? journal.deleted_fields : [],
     metadataConflicts: JSON.stringify(reviewed) === JSON.stringify(local) ? [] : metadataConflicts(journal, local),
   };
 }

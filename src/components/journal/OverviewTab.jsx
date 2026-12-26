@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ArrowRight, BarChart3 } from 'lucide-react';
+import { chartTheme } from '@/components/charts/chartTheme';
 import { translate as t } from '@/i18n/language';
 import { useLanguage } from '@/i18n/useLanguage';
 import { useJournalAnalytics } from '@/hooks/useJournalAnalytics';
@@ -53,16 +54,18 @@ export default function OverviewTab({
   });
   const summary = analytics.summary;
   const statusSegments = [
-    { tone: 'win', count: summary.wins, color: 'var(--gain)' },
-    { tone: 'loss', count: summary.losses, color: 'var(--loss)' },
-    { tone: 'neutral', count: summary.breakEven, color: 'var(--neutral)' },
-    { tone: 'open', count: summary.openPositions, color: 'var(--open)' },
+    { tone: 'win', count: summary.wins, color: chartTheme.win },
+    { tone: 'loss', count: summary.losses, color: chartTheme.lose },
+    { tone: 'neutral', count: summary.breakEven, color: chartTheme.even },
+    { tone: 'closed', count: summary.closedWithoutResult, color: chartTheme.even },
+    { tone: 'open', count: summary.openPositions, color: chartTheme.open },
   ].filter(segment => segment.count > 0);
   const statusRows = [
-    { label: t('Open positions'), count: summary.openPositions, color: 'var(--open)' },
-    { label: t('Winning trades'), count: summary.wins, color: 'var(--gain)' },
-    { label: t('Losing trades'), count: summary.losses, color: 'var(--loss)' },
-    { label: t('Break-even trades'), count: summary.breakEven, color: 'var(--neutral)' },
+    { label: t('Open positions'), count: summary.openPositions, color: chartTheme.open },
+    { label: t('Winning trades'), count: summary.wins, color: chartTheme.win },
+    { label: t('Losing trades'), count: summary.losses, color: chartTheme.lose },
+    { label: t('Break-even trades'), count: summary.breakEven, color: chartTheme.even },
+    ...(summary.closedWithoutResult ? [{ label: t('Closed without PnL'), count: summary.closedWithoutResult, color: chartTheme.even }] : []),
   ];
   const recentTrades = useMemo(() => [...filteredTrades]
     .sort((a,b) => Date.parse(b.entry_datetime) - Date.parse(a.entry_datetime) || Number(b.id) - Number(a.id))
@@ -71,7 +74,7 @@ export default function OverviewTab({
       const status = effectiveStatus(trade,breakEvenThresholdR(journal));
       return {...trade, assetLabel:assetSymbol(trade.asset), sideLabel:String(trade.side ?? '').toUpperCase(), date:trade.entry_datetime, status,
         statusTone: status === 'WIN' ? 'gain' : status === 'LOSS' ? 'loss' : status === 'OPEN' ? 'open' : 'neutral',
-        value:status === 'OPEN' ? null : tradeAmount(trade,analytics.unit,Number(journal?.startingCapital ?? journal?.starting_capital ?? 0))};
+        value:trade.pnl_r == null || status === 'OPEN' ? null : tradeAmount(trade,analytics.unit,Number(journal?.startingCapital ?? journal?.starting_capital ?? 0))};
     }),
     [filteredTrades,analytics.unit,journal]);
   const recentIds=recentTrades.map(trade=>trade.id).join(',');
@@ -85,7 +88,7 @@ export default function OverviewTab({
     const value=(definition&&optionLabel(definition,(recentLabels.data?.[String(trade.id)]??trade.custom_fields)?.[String(definition.id)]))||trade.side;
     return sideAppearance[String(value)]?.label||value||t('Empty');
   };
-  const statusLabel=trade=>statusAppearance[trade.status]?.label||trade.status;
+  const statusLabel=trade=>statusAppearance[trade.status]?.label||(trade.status==='UNKNOWN'?t('Closed'):trade.status);
   // Without trades, wait for the journals too: a new account gets the welcome screen instead.
   if (loading || (jLoading && !hasData)) return <div aria-busy="true" aria-label={t('Loading overview')} className="space-y-6"><div className="grid grid-cols-2 gap-4 xl:grid-cols-4">{[0, 1, 2, 3].map(key => <Skeleton key={key} className="h-36 rounded-xl" />)}</div><Skeleton className="h-96 rounded-xl" /></div>;
   if (error) return <div role="alert" className="nx-surface p-8"><p className="text-sm">{t('Failed to load analytics')}</p><p className="mt-2 text-sm text-muted-foreground">{error}</p><Button className="mt-4" variant="outline" onClick={refetch}>{t('Retry')}</Button></div>;

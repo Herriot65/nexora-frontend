@@ -34,6 +34,19 @@ export function changeTradeTime(value, kind, next) {
   return `${value?.split("T")[0] || new Date().toISOString().slice(0,10)}T${parts.join(":")}`;
 }
 
+// The entry a new trade starts with: this minute, or just today when the journal keeps dates only.
+export function newTradeEntry(timezone = "UTC", withTime = true, now = new Date().toISOString()) {
+  const value = toTradeDateTimeInput(now, timezone);
+  return withTime ? `${value.slice(0,16)}:00` : `${value.slice(0,10)}T00:00:00`;
+}
+
+// Without clocks, both dates are midnight. An exit on the entry's day means "by the end of that day".
+export function sameDayExit(values, withTime = true) {
+  const { entry_datetime: entry, exit_datetime: exit } = values;
+  if (withTime || !entry || !exit || entry.slice(0,10) !== exit.slice(0,10) || parseTradeDateTime(exit) > parseTradeDateTime(entry)) return values;
+  return { ...values, exit_datetime: `${exit.slice(0,10)}T23:59:59` };
+}
+
 // Apply one complete clock edit without losing the stored date or sub-minute precision.
 export function changeTradeClock(value, clock, timezone = "UTC", now = new Date().toISOString()) {
   if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(clock)) return value || "";

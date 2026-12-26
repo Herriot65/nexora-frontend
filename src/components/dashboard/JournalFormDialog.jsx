@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/forms/FieldError";
 import { FormErrorBanner } from "@/components/forms/FormErrorBanner";
+import { breakEvenSummary } from "@/lib/breakEven";
 import { journalSchema } from "@/schemas/journalSchema";
 
 const CURRENCIES = ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD"];
@@ -43,10 +44,15 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
       currency: "USD",
       breakEvenMethod: "ratio",
       breakEvenValue: "",
+      riskCapital: "starting",
     },
   });
 
   const breakEvenMethod = useWatch({ control, name: "breakEvenMethod" });
+  const breakEvenValue = useWatch({ control, name: "breakEvenValue" });
+  const currencyValue = useWatch({ control, name: "currency" });
+  const startingCapitalValue = useWatch({ control, name: "startingCapital" });
+  const riskCapitalValue = useWatch({ control, name: "riskCapital" });
 
   useEffect(() => {
     if (open)
@@ -57,6 +63,7 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
         currency: "USD",
         breakEvenMethod: "ratio",
         breakEvenValue: "",
+        riskCapital: "starting",
       });
   }, [open, reset]);
 
@@ -141,31 +148,38 @@ export default function JournalFormDialog({ open, onOpenChange, onSubmit }) {
 
           <details className="space-y-3">
             <summary className="cursor-pointer text-sm text-muted-foreground">{t("Advanced settings")}</summary>
-          {/* Break-Even Method */}
+          {/* Break-even zone: one value and its unit. */}
           <div className="space-y-1.5">
-            <Label htmlFor="break-even-method">{t("Break-Even Method")}</Label>
-            <select id="break-even-method" className={selectClass} {...register("breakEvenMethod")}>
-              <option value="ratio">{t("Ratio Based")}</option>
-              <option value="profit">{t("Profit Based")}</option>
-            </select>
-            <FieldError message={errors.breakEvenMethod?.message} />
+            <Label htmlFor="break-even-value">{t("Break-even zone")}</Label>
+            <div className="flex gap-2">
+              <Input
+                className="min-w-0 flex-1"
+                id="break-even-value"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="0"
+                aria-invalid={!!errors.breakEvenValue}
+                {...register("breakEvenValue")}
+              />
+              <select id="break-even-method" aria-label={t("Break-even unit")} className={`${selectClass.replace("w-full", "").replace("h-9", "")} h-auto w-24 shrink-0 self-stretch`} {...register("breakEvenMethod")}>
+                <option value="ratio">R</option>
+                <option value="profit">{currencyValue || "USD"}</option>
+                <option value="percent">%</option>
+              </select>
+            </div>
+            <p className="text-xs text-muted-foreground">{breakEvenSummary({ method: breakEvenMethod, value: breakEvenValue, currency: currencyValue || "USD", capital: Number(startingCapitalValue), riskCapital: riskCapitalValue })}</p>
+            <FieldError message={errors.breakEvenValue?.message || errors.breakEvenMethod?.message} />
           </div>
 
-          {/* BE Threshold — label adapts to selected method */}
+          {/* The capital that risk % and % results are measured against. */}
           <div className="space-y-1.5">
-            <Label htmlFor="break-even-value">
-              {breakEvenMethod === "profit" ? t("BE Threshold (currency)") : t("BE Threshold (R)")}
-            </Label>
-            <Input
-              id="break-even-value"
-              type="number"
-              min="0"
-              step="any"
-              placeholder={breakEvenMethod === "profit" ? "10" : "0.5"}
-              aria-invalid={!!errors.breakEvenValue}
-              {...register("breakEvenValue")}
-            />
-            <FieldError message={errors.breakEvenValue?.message} />
+            <Label htmlFor="risk-capital">{t("Risk % measured against")}</Label>
+            <select id="risk-capital" className={selectClass} {...register("riskCapital")}>
+              <option value="starting">{t("Starting capital")}</option>
+              <option value="balance">{t("Current balance")}</option>
+            </select>
+            <FieldError message={errors.riskCapital?.message} />
           </div>
 
           </details>

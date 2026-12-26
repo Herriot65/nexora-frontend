@@ -21,9 +21,10 @@ import { useJournal } from "@/journals/useJournal";
 import { getUserTimezone } from "@/lib/timezone";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Trash2, Star, Hash, Images, NotebookPen } from "lucide-react";
+import { Trash2, Star, Hash } from "lucide-react";
+import { fieldIcon } from "./fieldTypeIcons";
 import FieldModeToggle from "./FieldModeToggle";
-import { UNIT_OPTIONS, riskAmount, tradeAmount } from "@/lib/analytics";
+import { UNIT_OPTIONS, tradeAmount } from "@/lib/analytics";
 
 import { tradeSchema } from "@/schemas/tradeSchema";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,8 @@ import DateTimePicker from "@/components/ui/date-time-picker";
 import {
   toTradeDateTimeInput as toInputDt,
   fromTradeDateTimeInput as fromInputDt,
+  newTradeEntry,
+  sameDayExit,
 } from "@/lib/tradeDateTime";
 import {
   Sheet,
@@ -79,15 +82,51 @@ import { uploadScreenshot, updateScreenshotWidth, deleteScreenshot, fetchTrade }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function tradeToDefaults(trade, timezone = "UTC") {
+// Each pair keeps the value that was given (typed, or sent by an integration) and leaves the other
+// empty, so the form edits what was entered and the server works out the rest.
+function moneyDefaults(trade) {
+  const riskGiven = trade.risk_input === "AMOUNT";
+  // Older imports stored the broker's profit with no risk; that money is the known result.
+  const pnlGiven = trade.pnl_input === "AMOUNT" || (trade.pnl_amount != null && trade.risk_amount == null);
+  return {
+    risk_percent: riskGiven ? "" : (trade.risk_percent ?? ""),
+    risk_amount: riskGiven ? (trade.risk_amount ?? "") : "",
+    pnl_r: pnlGiven ? "" : (tradeAmount(trade, "R") ?? ""),
+    pnl_amount: pnlGiven ? (trade.pnl_amount ?? "") : "",
+  };
+}
+
+// Risk in money, from the amount typed or from the % and the capital; null while unknown.
+function riskMoney(percent, amount, capital) {
+  if (amount !== "" && amount != null && Number(amount) > 0) return Number(amount);
+  if (percent !== "" && percent != null && Number(percent) > 0 && capital > 0) return capital * Number(percent) / 100;
+  return null;
+}
+
+const MONEY_FIELDS = ["risk_percent", "risk_amount", "pnl_r", "pnl_amount"];
+const moneyNumber = value => (value === "" || value == null ? null : Number(Number(value).toFixed(6)));
+
+// Sends one value of each pair. An edit that leaves risk and PnL alone sends neither, so saving an
+// older trade for another change does not rewrite its result.
+function moneyPayload(values, original) {
+  if (original && MONEY_FIELDS.every(key => moneyNumber(values[key]) === moneyNumber(original[key]))) return {};
+  return {
+    ...(moneyNumber(values.risk_amount) !== null ? { risk_amount: moneyNumber(values.risk_amount) } : { risk_percent: moneyNumber(values.risk_percent) }),
+    ...(moneyNumber(values.pnl_amount) !== null ? { pnl_amount: moneyNumber(values.pnl_amount) } : { pnl_r: moneyNumber(values.pnl_r) }),
+  };
+}
+
+function tradeToDefaults(trade, timezone = "UTC", withTime = true) {
   if (!trade) {
     return {
       asset: "",
       side: "",
-      entry_datetime: "",
+      entry_datetime: newTradeEntry(timezone, withTime),
       exit_datetime: "",
       risk_percent: "",
+      risk_amount: "",
       pnl_r: "",
+      pnl_amount: "",
       commission: "",
       swap: "",
       reference_timeframe: "",
@@ -97,7 +136,6 @@ function tradeToDefaults(trade, timezone = "UTC") {
       trend_direction: "",
       setup: "",
       session: "",
-      status: null,
       emotions: [],
       mistakes: [],
       notes: "",
@@ -125,8 +163,7 @@ function tradeToDefaults(trade, timezone = "UTC") {
     side: trade.side ?? "BUY",
     entry_datetime: toInputDt(trade.entry_datetime, timezone),
     exit_datetime: toInputDt(trade.exit_datetime, timezone),
-    risk_percent: trade.risk_percent ?? "",
-    pnl_r: tradeAmount(trade, "R") ?? "",
+    ...moneyDefaults(trade),
     commission: trade.commission ?? "",
     swap: trade.swap ?? "",
     reference_timeframe: trade.reference_timeframe ?? "",
@@ -136,7 +173,6 @@ function tradeToDefaults(trade, timezone = "UTC") {
     trend_direction: trade.trend_direction ?? "",
     setup,
     session: trade.session ?? "",
-    status: trade.status === "OPEN" ? null : (trade.status ?? null),
     emotions,
     mistakes,
     notes: trade.notes_document?.version === 1 ? documentText(trade.notes_document.general) : trade.notes ?? "",
@@ -312,10 +348,15 @@ export default function TradePanel({
   const journal = originJournal ?? journalContext?.activeJournal ?? journalContext?.activeWorkspace;
   const currencyCode = journal?.currency || "USD";
   const currencyLabel = currencyCode === "USD" ? "$" : currencyCode;
+  // A saved trade keeps the capital it was measured against. A new trade uses the journal's choice:
+  // the starting capital, or the current balance (the server works out the exact balance at its entry).
+  const balanceMode = (journal?.riskCapital ?? journal?.risk_capital) === "balance";
   const capital = Number(
     trade && Object.hasOwn(trade, "capital_basis")
       ? trade.capital_basis
-      : (journal?.startingCapital ?? journal?.starting_capital ?? 0),
+      : balanceMode && (journal?.currentBalance ?? journal?.current_balance) != null
+        ? (journal.currentBalance ?? journal.current_balance)
+        : (journal?.startingCapital ?? journal?.starting_capital ?? 0),
   );
   const customFields = useTradeCustomFields(journalId, { enabled: open });
   const extraCustomFields = customFields.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field));
@@ -339,7 +380,12 @@ export default function TradePanel({
   const notesDirty = useRef(false);
   const [draftContentChanged,setDraftContentChanged]=useState(false);
   const hydratedDraft = useRef(null);
-  const formBaseline=useRef(tradeToDefaults(trade,timezone));
+  // Include time: on by default; a journal can switch the trade's clock off and keep dates only.
+  const {metadata:propertyMeta,setOption:setPropertyOption}=useOptionAppearance('__properties__');
+  const tradeTime=!propertyMeta.entry_datetime?.noTime;
+  const tradeTimeRef=useRef(tradeTime);
+  useLayoutEffect(()=>{tradeTimeRef.current=tradeTime;},[tradeTime]);
+  const formBaseline=useRef(tradeToDefaults(trade,timezone,tradeTime));
   const [draftSource, setDraftSource] = useState({ open, tradeId: trade?.id, mode });
   // A new draft must not retain the previous trade's attachments.
   if (draftSource.open !== open || draftSource.tradeId !== trade?.id || draftSource.mode !== mode) {
@@ -362,8 +408,15 @@ export default function TradePanel({
   // per-field toggles below change only the trade being edited. Older journals without
   // these settings fall back to the table's display unit and the account rating style.
   const unitDefaults = {
-    pnl: ["R", "USD", "PCT"].includes(journal?.entry_pnl_unit) ? journal.entry_pnl_unit : defaultUnit,
-    risk: ["PCT", "USD"].includes(journal?.entry_risk_unit) ? journal.entry_risk_unit : defaultUnit === "USD" ? "USD" : "PCT",
+    pnl: (() => {
+      const unit = ["R", "USD", "PCT"].includes(journal?.entry_pnl_unit) ? journal.entry_pnl_unit : defaultUnit;
+      // A saved money result with no risk cannot be shown in R: open it in money.
+      return unit === "R" && trade && moneyDefaults(trade).pnl_amount !== "" && trade.risk_amount == null ? "USD" : unit;
+    })(),
+    risk: (() => {
+      const unit = ["PCT", "USD"].includes(journal?.entry_risk_unit) ? journal.entry_risk_unit : defaultUnit === "USD" ? "USD" : "PCT";
+      return unit === "PCT" && trade?.risk_input === "AMOUNT" && !(Number(trade.capital_basis) > 0) ? "USD" : unit;
+    })(),
     rating: ["score", "stars"].includes(journal?.rating_style) ? journal.rating_style : auth?.user?.rating_style === "stars" ? "stars" : "score",
   };
   const [pnlUnit, setPnlUnit] = useState(unitDefaults.pnl);
@@ -428,8 +481,8 @@ export default function TradePanel({
     getValues,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
-    resolver: zodResolver(tradeSchema),
-    defaultValues: tradeToDefaults(trade, timezone),
+    resolver: (values, context, options) => zodResolver(tradeSchema)(sameDayExit(values, tradeTime), context, options),
+    defaultValues: tradeToDefaults(trade, timezone, tradeTime),
   });
 
   useEffect(() => {
@@ -443,7 +496,7 @@ export default function TradePanel({
     setRemovedImageIds([]);
     notesDirty.current = false;
     setDraftContentChanged(false);
-    formBaseline.current=tradeToDefaults(trade,timezone);
+    formBaseline.current=tradeToDefaults(trade,timezone,tradeTimeRef.current);
     reset(formBaseline.current);
     if (mode === "edit" && trade?.id && journalId) {
       // The list endpoint doesn't include screenshots; fetch the detail to populate them.
@@ -468,9 +521,6 @@ export default function TradePanel({
 
   const allValues=useWatch({control});
   // Entry and exit can be set together in the entry picker; the choice is remembered in this browser.
-  // Include time: on by default; a journal can switch the trade's clock off and keep dates only.
-  const {metadata:propertyMeta,setOption:setPropertyOption}=useOptionAppearance('__properties__');
-  const tradeTime=!propertyMeta.entry_datetime?.noTime;
   const tradeTimeSwitch={value:tradeTime,onChange:on=>setPropertyOption('entry_datetime',{noTime:!on})};
   const [combinedDates,setCombinedDates]=useState(()=>{try{return localStorage.getItem('nexora_trade_combined_dates')==='1';}catch{return false;}});
   function changeCombinedDates(next){setCombinedDates(next);try{localStorage.setItem('nexora_trade_combined_dates',next?'1':'0');}catch{/* storage unavailable */}}
@@ -488,19 +538,18 @@ export default function TradePanel({
     snapshot:{timezone,values:allValues,sections:notesSections,generalDocument,pnlUnit,riskUnit,removedImageIds,draftInstance:isEdit?String(trade?.id):newDraftInstance},
     getSavedTradeId:()=>savedDraftId.current,
     getHasChanges:()=>tradeChanges.current,
-    onRestore:stored=>{if(!stored||(!isEdit&&stored.draftInstance!==newDraftInstance&&!stored.cloudRevision)){notesDirty.current=false;setDraftContentChanged(false);reset(tradeToDefaults(trade,timezone));setNotesSections(buildSections(trade?.screenshots,trade?.notes_document));setGeneralDocument(trade?.notes_document?.general??documentFromText(trade?.notes));setRemovedImageIds([]);savedDraftId.current=null;return;}notesDirty.current=true;setDraftContentChanged(true);const values={...stored.values};if(stored.timezone&&stored.timezone!==timezone)for(const field of ['entry_datetime','exit_datetime']){const instant=fromInputDt(values[field],stored.timezone);if(instant)values[field]=toInputDt(instant,timezone);}reset(values);setNotesSections(restoreDraftImages(stored.sections));setGeneralDocument(stored.generalDocument);setPnlUnit(stored.pnlUnit);setRiskUnit(stored.riskUnit);setRemovedImageIds(stored.removedImageIds??[]);savedDraftId.current=stored.savedTradeId??null;},
+    onRestore:stored=>{if(!stored||(!isEdit&&stored.draftInstance!==newDraftInstance&&!stored.cloudRevision)){notesDirty.current=false;setDraftContentChanged(false);reset(tradeToDefaults(trade,timezone,tradeTimeRef.current));setNotesSections(buildSections(trade?.screenshots,trade?.notes_document));setGeneralDocument(trade?.notes_document?.general??documentFromText(trade?.notes));setRemovedImageIds([]);savedDraftId.current=null;return;}notesDirty.current=true;setDraftContentChanged(true);const values={...stored.values};if(stored.timezone&&stored.timezone!==timezone)for(const field of ['entry_datetime','exit_datetime']){const instant=fromInputDt(values[field],stored.timezone);if(instant)values[field]=toInputDt(instant,timezone);}reset(values);setNotesSections(restoreDraftImages(stored.sections));setGeneralDocument(stored.generalDocument);setPnlUnit(stored.pnlUnit);setRiskUnit(stored.riskUnit);setRemovedImageIds(stored.removedImageIds??[]);savedDraftId.current=stored.savedTradeId??null;},
   });
   useLayoutEffect(()=>{draftFlush.current=draft.flush;});
 
   const watchedEmotions = useWatch({ control, name: "emotions" }) ?? [];
   const watchedMistakes = useWatch({ control, name: "mistakes" }) ?? [];
   const watchedSide = useWatch({ control, name: "side" });
-  const watchedStatus = useWatch({ control, name: "status" });
   const watchedRisk = useWatch({ control, name: "risk_percent" });
-  const canConvertPnl = riskAmount({ risk_percent: watchedRisk }, capital) !== null;
-  const unresolvedProfit =
-    trade?.pnl_amount != null && trade?.risk_amount == null ? Number(trade.pnl_amount) : null;
-  const effectivePnlUnit = unresolvedProfit !== null && !canConvertPnl ? "USD" : pnlUnit;
+  const watchedRiskAmount = useWatch({ control, name: "risk_amount" });
+  const watchedPnlAmount = useWatch({ control, name: "pnl_amount" });
+  const knownRisk = riskMoney(watchedRisk, watchedRiskAmount, capital);
+  const setMoney = patch => Object.entries(patch).forEach(([key, value]) => setValue(key, value, { shouldDirty: true, shouldValidate: true }));
 
   async function removeCustomField(id) {
     await customFields.remove(id);
@@ -596,18 +645,7 @@ export default function TradePanel({
       side: values.side,
       entry_datetime: entry,
       exit_datetime: exit,
-      risk_percent:
-        values.risk_percent == null ? null : Number(Number(values.risk_percent).toFixed(6)),
-      pnl_r:
-        values.pnl_r == null && unresolvedProfit !== null
-          ? canConvertPnl
-            ? Number(
-                (unresolvedProfit / ((capital * Number(values.risk_percent)) / 100)).toFixed(6),
-              )
-            : trade.pnl_r
-          : values.pnl_r == null
-            ? null
-            : Number(Number(values.pnl_r).toFixed(6)),
+      ...moneyPayload(values, isEdit && trade ? moneyDefaults(trade) : null),
       commission: values.commission ?? null,
       swap: values.swap ?? null,
       reference_timeframe: values.reference_timeframe || null,
@@ -616,7 +654,6 @@ export default function TradePanel({
       entry_timeframe: values.entry_timeframe || null,
       trend_direction: values.trend_direction || null,
       session: values.session || null,
-      status: values.status,
       notes: [values.notes, ...notesSections.flatMap(section => [section.text,...section.images.map(image=>documentText(image.afterContent))])].filter(Boolean).join("\n\n") || null,
       notes_document: { version: 1, general: generalDocument, sections: notesSections.map(section => ({id:String(section.id).slice(0,100),title:section.title.slice(0,100),content:section.content ?? documentFromText(section.text),image_layout:serializeImageLayout(section.images),image_notes:serializeImageNotes(section.images),image_details:serializeImageDetails(section.images)})) },
       custom_fields: values.custom_fields ?? {},
@@ -659,6 +696,8 @@ export default function TradePanel({
       setRemovedImageIds([]);
       await draft.clear();
       if(!isEdit)rotateNewDraft();
+      // In balance mode this trade moved the journal's balance: reload it for the next trade.
+      if((journal?.riskCapital ?? journal?.risk_capital)==="balance")journalContext?.refetchJournals?.();
       onClose();
     } catch (err) {
       const fieldErrors = err?.response?.data?.custom_fields;
@@ -694,7 +733,7 @@ export default function TradePanel({
     await draft.clear();
     notesDirty.current=false;
     setDraftContentChanged(false);
-    reset(tradeToDefaults(trade,timezone));
+    reset(tradeToDefaults(trade,timezone,tradeTimeRef.current));
     setNotesSections(buildSections(trade?.screenshots,trade?.notes_document));
     setGeneralDocument(trade?.notes_document?.general??documentFromText(trade?.notes));
     setRemovedImageIds([]);
@@ -784,8 +823,8 @@ export default function TradePanel({
                 </div>
               )}
               <TradeFieldList hiddenFieldsSlot={hiddenFieldsSlot} propertyType={F} active={customizingSection !== null} customFields={customFields} entryFields={entryFields} errorFields={[...(!allValues.asset?.trim()?['asset']:[]),...(!fromInputDt(allValues.entry_datetime,timezone)?['entry_datetime']:[]),...(!allValues.side?['side']:[]),...Object.keys(errors).flatMap(key=>key==='custom_fields'?Object.keys(errors.custom_fields??{}).map(id=>`custom-${id}`):key==='asset_id'?['asset']:key==='exit_datetime'?['entry_datetime','exit_datetime']:[key])]} values={allValues} onCustomValue={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})} onCustomize={()=>toggleCustomization(customizingSection !== null ? null : "all")} onPendingChange={setPropertySaving} beforeNotes={<div className="trade-field-slot trade-field-wide flex min-w-0 justify-start"><AddCustomFieldButton flat onCreate={customFields.create} disabled={customFields.loading || !!customFields.error} builtIns={[
-                {value:"builtin-screenshots",label:"Trade Screenshots",icon:Images,removed:!entryFields.visible("screenshots"),onAdd:async name=>{if(name!==t("Trade Screenshots"))entryFields.change("screenshots",{label:name});const ok=await entryFields.restore("screenshots");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
-                {value:"builtin-notes",label:"General trade notes",icon:NotebookPen,removed:!entryFields.visible("notes"),onAdd:async name=>{if(name!==t("General trade notes"))entryFields.change("notes",{label:name});const ok=await entryFields.restore("notes");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
+                {value:"builtin-screenshots",label:"Trade Screenshots",icon:fieldIcon("screenshots"),removed:!entryFields.visible("screenshots"),onAdd:async name=>{if(name!==t("Trade Screenshots"))entryFields.change("screenshots",{label:name});const ok=await entryFields.restore("screenshots");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
+                {value:"builtin-notes",label:"General trade notes",icon:fieldIcon("notes"),removed:!entryFields.visible("notes"),onAdd:async name=>{if(name!==t("General trade notes"))entryFields.change("notes",{label:name});const ok=await entryFields.restore("notes");if(!ok)throw new Error(entryFields.error||"Unable to add this field.");}},
               ]}/></div>}>
                 {/* ── Execution ── */}
                 <section>
@@ -880,17 +919,9 @@ export default function TradePanel({
                           label={t("Risk unit")}
                           options={[
                             { value: "PCT", label: "%" },
-                            {
-                              value: "USD",
-                              label: currencyLabel,
-                              disabled: !(capital > 0),
-                              title:
-                                capital > 0
-                                  ? currencyLabel
-                                  : "Set journal starting capital to enter monetary risk",
-                            },
+                            { value: "USD", label: currencyLabel, title: currencyLabel },
                           ]}
-                          value={capital > 0 ? riskUnit : "PCT"}
+                          value={riskUnit}
                           onChange={setRiskUnit}
                         /></EntryFieldActions>
                       }
@@ -899,7 +930,7 @@ export default function TradePanel({
                         name="risk_percent"
                         control={control}
                         render={({ field }) => (
-                          <TradeRiskInput {...field} currencyLabel={currencyLabel} capital={capital} unit={riskUnit} />
+                          <TradeRiskInput percent={field.value} amount={watchedRiskAmount} onChange={setMoney} onBlur={field.onBlur} currencyLabel={currencyLabel} capital={capital} unit={riskUnit} />
                         )}
                       />
                     </F>
@@ -924,7 +955,7 @@ export default function TradePanel({
                   {!flatEntry && <EntrySectionHeader section="performance" title={t("Performance")} active={customizingSection !== null} onToggle={toggleCustomization} />}
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-4 gap-y-4">
                     <F
-                      hint={!canConvertPnl ? t("Set Risk % and journal starting capital to enter $ or %.") : undefined}
+                      hint={t("Type the PnL in R, in money or in % of capital. It is kept as typed; R is worked out once the risk is known.")}
                       label={entryFields.label("pnl_r", t("PnL"))}
                       error={errors.pnl_r?.message}
                       span2
@@ -934,22 +965,13 @@ export default function TradePanel({
                           options={UNIT_OPTIONS.map((option) => ({
                             ...option,
                             label: option.value === "USD" ? currencyLabel : option.label,
-                            disabled:
-                              !canConvertPnl &&
-                              (unresolvedProfit !== null
-                                ? option.value !== "USD"
-                                : option.value !== "R"),
-                            title: !canConvertPnl
-                              ? "Set positive risk and a capital basis for conversion"
+                            // % of the starting capital needs the capital; R and money can always be typed.
+                            disabled: option.value === "PCT" && !(capital > 0),
+                            title: option.value === "PCT" && !(capital > 0)
+                              ? t("Set starting capital in journal settings to enter %.")
                               : option.value === "USD" ? currencyLabel : option.label,
                           }))}
-                          value={
-                            canConvertPnl
-                              ? effectivePnlUnit
-                              : unresolvedProfit !== null
-                                ? "USD"
-                                : "R"
-                          }
+                          value={pnlUnit === "PCT" && !(capital > 0) ? "R" : pnlUnit}
                           onChange={setPnlUnit}
                         /></EntryFieldActions>
                       }
@@ -960,36 +982,26 @@ export default function TradePanel({
                         render={({ field }) => (
                           <TradePnlInput
                             currencyCode={currencyCode}
-                            {...field}
-                            value={
-                              (field.value == null || field.value === "") &&
-                              unresolvedProfit !== null &&
-                              canConvertPnl
-                                ? unresolvedProfit / ((capital * Number(watchedRisk)) / 100)
-                                : field.value
-                            }
-                            risk={watchedRisk}
+                            r={field.value}
+                            amount={watchedPnlAmount}
+                            onChange={setMoney}
+                            onBlur={field.onBlur}
+                            risk={knownRisk}
                             capital={capital}
-                            unit={effectivePnlUnit}
-                            knownProfit={unresolvedProfit}
+                            unit={pnlUnit === "PCT" && !(capital > 0) ? "R" : pnlUnit}
                           />
                         )}
                       />
                     </F>
 
-                    <F label={exitReasonField?.role ? exitReasonField.label : t("Exit reason")} id="trade-exit-reason"
-                      action={exitReasonField?.role ? <EntryFieldActions id="trade-exit-reason" label={exitReasonField.label} maxNameLength={80} onRename={name=>customFields.rename(exitReasonField.id,name)} /> : undefined}>
+                    {entryFields.visible("trade-exit-reason") && (<F label={exitReasonField?.role ? exitReasonField.label : entryFields.label("trade-exit-reason", t("Exit reason"))} id="trade-exit-reason"
+                      action={<EntryFieldActions active={customizingSection !== null} id="trade-exit-reason" label={exitReasonField?.role ? exitReasonField.label : t("Exit reason")} settings={entryFields} maxNameLength={80} onRename={exitReasonField?.role ? name=>customFields.rename(exitReasonField.id,name) : undefined} />}>
                       <TradeExitReason journalId={journalId} customFields={customFields} values={allValues.custom_fields}
                         onChange={(id,value)=>setValue(`custom_fields.${id}`,value,{shouldValidate:true,shouldDirty:true})}
                         onPendingChange={setExitReasonSaving}/>
-                    </F>
+                    </F>)}
 
-                    <F hint={t("Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date and PnL are recorded.")} label={entryFields.label("status", t("Status"))} action={<EntryFieldActions active={customizingSection !== null} id="status" label={t("Status")} settings={entryFields} />} span2>
-                      <OptionCombobox id="trade-status" label={entryFields.label("status", t("Status"))} value={watchedStatus ?? "__auto__"}
-                        onChange={value=>setValue("status",value==="__auto__"?null:value,{shouldValidate:true,shouldDirty:true})}
-                        options={[{value:"__auto__",label:t("Auto")},{value:"WIN",label:"WIN",tone:"bg-emerald-500/20 text-emerald-300"},{value:"LOSS",label:"LOSS",tone:"bg-red-500/20 text-red-300"},{value:"BE",label:"BE",tone:"bg-zinc-600/50 text-zinc-200"}]}
-                        placeholder="Empty" allowClear={false}/>
-                    </F>
+                    {/* Status is not entered: it is worked out from the PnL and shown in the trades list. */}
 
                     {entryFields.visible("commission") && (<F label={entryFields.label("commission", t("Commission"))} action={<EntryFieldActions active={customizingSection !== null} id="commission" label={t("Commission")} settings={entryFields} />} error={errors.commission?.message}>
                       <DollarInput currency={currencyLabel} placeholder="EMPTY" {...register("commission")} />

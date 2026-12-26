@@ -78,14 +78,10 @@ export function breakEvenThresholdR(journal) {
   const value = Number(journal?.breakEvenValue ?? journal?.break_even_value ?? 0);
   if (!Number.isFinite(value) || value <= 0) return 0;
 
+  // Only a threshold in R applies to R. A threshold in money or % of capital is applied by the server,
+  // which sends each trade's effective_status; without it, a trade is classified by its sign.
   const method = journal?.breakEvenMethod ?? journal?.break_even_method ?? "ratio";
-  if (method !== "profit") return value;
-
-  const capital = Number(
-    journal?.startingCapital ?? journal?.starting_capital ?? 0,
-  );
-  if (!Number.isFinite(capital) || capital <= 0) return 0;
-  return round((value / capital) * 100, 2);
+  return method === "ratio" ? value : 0;
 }
 
 export function getRangeBounds(range, customRange = {}, now = zonedDate()) {
@@ -144,9 +140,15 @@ export function filterTrades(trades = [], { range = "ALL", customRange, assets =
 
 export function effectiveStatus(trade, threshold = 0) {
   if (trade?.effective_status) return trade.effective_status;
-  if (Object.hasOwn(trade ?? {}, "exit_datetime") && trade.exit_datetime == null) return "OPEN";
-  if (trade?.status) return trade.status;
-  if (trade?.pnl_r === null || trade?.pnl_r === undefined) return "OPEN";
+  // An exit date or a PnL closes a trade. Without a PnL there is no result to classify.
+  if (trade?.pnl_r == null) {
+    const money = Number(trade?.pnl_amount);
+    if (trade?.pnl_amount != null && Number.isFinite(money)) return money > 0 ? "WIN" : money < 0 ? "LOSS" : "BE";
+    if (trade?.exit_datetime) return "UNKNOWN";
+    const recorded = Object.hasOwn(trade ?? {}, "pnl_r") || Object.hasOwn(trade ?? {}, "exit_datetime");
+    return (!recorded && trade?.status) || "OPEN";
+  }
+  // The result always follows the PnL; a status saved by hand on older trades is not used.
   const pnl = Number(trade.pnl_r);
   if (!Number.isFinite(pnl)) return "OPEN";
   if (threshold > 0 && Math.abs(pnl) <= threshold) return "BE";
@@ -190,6 +192,14 @@ export function availableUnits(trades, startingCapital = 0) {
 }
 
 export function tradeAmount(trade, unit = "R", startingCapital = 0) {
+  // A PnL known only in money (its risk unknown) has no R; it still has a money and % result.
+  if (trade?.pnl_r == null && trade?.pnl_amount != null && Number.isFinite(Number(trade.pnl_amount))) {
+    const money = Number(trade.pnl_amount);
+    const capital = Number(trade.capital_basis ?? startingCapital);
+    if (unit === "USD") return money;
+    if (unit === "PCT") return capital > 0 ? money / capital * 100 : null;
+    return null;
+  }
   if (Object.hasOwn(trade ?? {}, "capital_basis")) {
     const profit = trade.pnl_amount == null ? null : Number(trade.pnl_amount);
     const capital = Number(trade.capital_basis);
@@ -642,7 +652,8 @@ export function computeAnalytics(
       unit,
       closedCount,
       totalTrades: trades.length,
-      openPositions: trades.filter((trade) => trade?.pnl_r == null || effectiveStatus(trade, breakEvenThreshold) === "OPEN").length,
+      openPositions: trades.filter((trade) => effectiveStatus(trade, breakEvenThreshold) === "OPEN").length,
+      closedWithoutResult: trades.filter((trade) => effectiveStatus(trade, breakEvenThreshold) === "UNKNOWN").length,
       wins: wins.length,
       losses: losses.length,
       breakEven: breakEven.length,

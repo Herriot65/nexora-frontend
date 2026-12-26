@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { customFieldOptions } from "../src/lib/tradeCustomFields.js";
 import { tradeSchema } from "../src/schemas/tradeSchema.js";
-import { parseTradeDateTime, toTradeDateTimeInput, fromTradeDateTimeInput, changeTradeDate, changeTradeTime, changeTradeClock } from "../src/lib/tradeDateTime.js";
+import { parseTradeDateTime, toTradeDateTimeInput, fromTradeDateTimeInput, changeTradeDate, changeTradeTime, changeTradeClock, newTradeEntry, sameDayExit } from "../src/lib/tradeDateTime.js";
 const valid = {asset:"EURUSD",side:"BUY",entry_datetime:"2026-11-03T10:00:00.123",exit_datetime:"",emotions:["Calm"],mistakes:[],reference_timeframe:"H4"};
 
 test("timezone conversion preserves instants across midnight, fractional offsets and DST",()=>{
@@ -20,6 +20,8 @@ test("trade score accepts zero/ten, optional blanks, and rejects invalid scores"
  assert.equal(tradeSchema.parse({...valid,trade_score:""}).trade_score,null);
  for(const value of [-1,11,"invalid"]) assert.equal(tradeSchema.safeParse({...valid,trade_score:value}).success,false);
  assert.equal(tradeSchema.parse(valid).reference_timeframe,"H4");
+ const custom={"1":["o_a","o_b"],"2":[4,7],"3":{type:"doc",content:[{type:"paragraph"}]},"4":"2026-12-01/2026-12-05","5":null};
+ assert.deepEqual(tradeSchema.parse({...valid,custom_fields:custom}).custom_fields,custom);
 });
 test("date conversion preserves UTC instants, sub-minute precision, and zero P&L",()=>{
  for(const iso of ["2026-11-03T10:45:32.123Z","2026-11-03T00:15:00+05:30","2026-03-08T01:30:00-05:00"]){
@@ -69,4 +71,17 @@ test("date display formats and 12-hour clock typing", async () => {
   assert.equal(formatClock("00:30", "12"), "12:30 AM");
   assert.equal(formatClock("17:05", "24"), "17:05");
   assert.equal(parseClock("5:05 pm"), "17:05"); assert.equal(parseClock("12am"), "00:00"); assert.equal(parseClock("930"), "09:30");
+});
+
+test("a new trade starts at this minute in the trader's timezone, or today when only dates are kept",()=>{
+ const now="2026-11-03T23:45:32.123Z";
+ assert.equal(newTradeEntry("Africa/Tunis",true,now),"2026-11-04T00:45:00");
+ assert.equal(newTradeEntry("America/New_York",false,now),"2026-11-03T00:00:00");
+});
+
+test("without clocks, an exit on the entry's day counts as the end of that day",()=>{
+ const dates={entry_datetime:"2026-11-03T00:00:00",exit_datetime:"2026-11-03T00:00:00"};
+ assert.equal(sameDayExit(dates,false).exit_datetime,"2026-11-03T23:59:59");
+ assert.equal(sameDayExit(dates,true),dates);
+ const earlier={...dates,exit_datetime:"2026-11-02T00:00:00"};assert.equal(sameDayExit(earlier,false),earlier,"An exit before the entry's day is still refused");
 });

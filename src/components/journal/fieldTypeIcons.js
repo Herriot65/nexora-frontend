@@ -1,4 +1,4 @@
-import { Activity, AlignLeft, ArrowLeftRight, Calendar, CalendarCheck, CalendarClock, CandlestickChart, CircleChevronDown, CircleDot, Clock, Crosshair, Globe, Hash, Image, Images, Link, ListChecks, LogOut, Receipt, Repeat, Shield, Sigma, Smile, SquareCheck, Star, TrendingUp, TriangleAlert, Type } from "lucide-react";
+import { AlignLeft, Calendar, CircleChevronDown, Hash, Image, Link, ListChecks, Sigma, SquareCheck, Star, Type } from "lucide-react";
 
 // One icon per custom field type, for the type lists and wherever a field's type is shown.
 export const FIELD_TYPE_ICONS = {
@@ -7,18 +7,18 @@ export const FIELD_TYPE_ICONS = {
 };
 export const withTypeIcons = types => types.map(type => ({ ...type, icon: FIELD_TYPE_ICONS[type.value] }));
 
-// Icons for the built-in trade fields, shown beside their names like a custom field's type icon.
-export const BUILT_IN_FIELD_ICONS = {
-  asset: CandlestickChart, side: ArrowLeftRight, entry_datetime: CalendarClock, exit_datetime: CalendarCheck,
-  risk_percent: Shield, pnl_r: TrendingUp, status: CircleDot, "trade-exit-reason": LogOut,
-  commission: Receipt, swap: Repeat, reference_timeframe: Clock, opportunity_timeframe: Clock, entry_timeframe: Clock,
-  trade_score: Star, trend_direction: Activity, session: Globe, setup: Crosshair, emotions: Smile, mistakes: TriangleAlert,
-  notes: AlignLeft, screenshots: Images,
+// The type each built-in trade field has, so it shows the same icon as a custom field of that type.
+export const BUILT_IN_FIELD_TYPES = {
+  asset: "select", side: "select", entry_datetime: "date", exit_datetime: "date",
+  risk_percent: "number", pnl_r: "number", status: "select", "trade-exit-reason": "select",
+  commission: "number", swap: "number", reference_timeframe: "select", opportunity_timeframe: "select", entry_timeframe: "select",
+  trade_score: "number", trend_direction: "select", session: "select", setup: "select", emotions: "multiselect", mistakes: "multiselect",
+  notes: "longtext", screenshots: "files",
 };
+// A field's icon always follows its type.
 export function fieldIcon(id, definition) {
-  if (definition?.role === "exit_reason") return LogOut;
   if (definition) return FIELD_TYPE_ICONS[definition.field_type] ?? Type;
-  return BUILT_IN_FIELD_ICONS[id] ?? null;
+  return FIELD_TYPE_ICONS[BUILT_IN_FIELD_TYPES[id]] ?? null;
 }
 
 // Built-in fields whose type can change, with the type their values have today. Changing one copies

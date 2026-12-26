@@ -7,7 +7,7 @@ try {
  browser=await chromium.launch({headless:true});await mkdir('artifacts/trade-columns',{recursive:true});
  for(const width of [1280,390]) {
   const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(()=>localStorage.setItem('nexora_entry_fields:browser:journal:1',JSON.stringify({asset:{label:'Pairs'},opportunity_timeframe:{label:'Opportunity frame'}})));
+  await page.addInitScript(()=>localStorage.setItem('nexora_entry_fields:browser:journal:1',JSON.stringify({asset:{label:'Pairs'},opportunity_timeframe:{label:'Opportunity frame',visible:true,shown:true},...Object.fromEntries(['reference_timeframe','trade_score','entry_timeframe','trend_direction','session','setup','emotions','mistakes','notes','screenshots','trade-exit-reason','commission','swap'].map(id=>[id,{visible:true,shown:true}]))})));
   await page.goto('http://127.0.0.1:4262/tests/trades-list.html?columns=1');await page.getByText('65 trades',{exact:true}).waitFor();
   assert.equal(await page.locator('.trade-table-actions').getByText('65 trades',{exact:true}).count(),0);
   assert.equal(await page.locator('.nx-table').getByText('65 trades',{exact:true}).count(),1);
@@ -25,7 +25,7 @@ try {
   await page.keyboard.press('Escape');
   await page.evaluate(()=>{
    const propertiesKey='nexora_option_appearance:browser:1:__properties__';const propertyValue=JSON.stringify({'trade-exit-reason':{label:'Exit plan'},'custom-103':{label:'Focus'},'custom-105':{hidden:true},setup:{hidden:true}});localStorage.setItem(propertiesKey,propertyValue);window.dispatchEvent(new StorageEvent('storage',{key:propertiesKey,newValue:propertyValue}));
-   const preferencesKey='nexora_entry_fields:browser:journal:1';localStorage.setItem(preferencesKey,JSON.stringify({asset:{label:'Instruments'},session:{visible:false}}));
+   const preferencesKey='nexora_entry_fields:browser:journal:1';localStorage.setItem(preferencesKey,JSON.stringify({asset:{label:'Instruments'},session:{visible:false},notes:{visible:true,shown:true},screenshots:{visible:true,shown:true},'trade-exit-reason':{visible:true,shown:true}}));
    const orderKey='nexora_dropdown_order:browser:1:__trade_fields__';const orderValue=JSON.stringify(['custom-103','trade-exit-reason','asset']);localStorage.setItem(orderKey,orderValue);window.dispatchEvent(new StorageEvent('storage',{key:orderKey,newValue:orderValue}));
   });
   await page.getByRole('button',{name:'Columns',exact:true}).click();await picker.getByRole('checkbox',{name:'Focus',exact:true}).waitFor();await picker.getByRole('checkbox',{name:'Instruments',exact:true}).waitFor();

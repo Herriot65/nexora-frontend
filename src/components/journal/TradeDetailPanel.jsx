@@ -110,7 +110,7 @@ export default function TradeDetailPanel({ trade: summaryTrade, open, onClose })
           </SheetTitle>
           <SheetDescription className="flex items-center gap-2">
             {trade._derivedStatus && (
-              <Badge colorClass={statusColor}>{trade._derivedStatus === "BE" ? "BREAKEVEN" : trade._derivedStatus}</Badge>
+              <Badge colorClass={statusColor}>{trade._derivedStatus === "BE" ? "BREAKEVEN" : trade._derivedStatus === "UNKNOWN" ? t("Closed") : trade._derivedStatus}</Badge>
             )}
             <span className="text-xs text-zinc-500">
               {trade.entry_datetime ? formatDate(zonedDate(trade.entry_datetime).toISOString().slice(0, 10)) : "—"}
@@ -128,7 +128,7 @@ export default function TradeDetailPanel({ trade: summaryTrade, open, onClose })
               <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">{t("Execution")}</h3>
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
                 <Field label={t("Entry")} value={formatDatetime(trade.entry_datetime)} />
-                <Field label={t("Exit")} value={trade.exit_datetime ? formatDatetime(trade.exit_datetime) : "Still open"} />
+                <Field label={t("Exit")} value={trade.exit_datetime ? formatDatetime(trade.exit_datetime) : trade.pnl_r == null ? t("Still open") : "—"} />
                 <Field label={t("Side")} value={trade.side} />
                 <Field label={t("Risk")} value={formatValue(riskDisplayAmount(trade,unit),unit,{signed:false})} />
               </div>
@@ -138,7 +138,7 @@ export default function TradeDetailPanel({ trade: summaryTrade, open, onClose })
             <section>
               <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">{t("Performance")}</h3>
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-                <Field label={t("PnL")} value={formatValue(tradeAmount(trade,unit),unit)} />
+                <Field label={t("PnL")} value={trade.pnl_r == null ? (trade.pnl_amount == null ? "—" : formatValue(tradeAmount(trade,unit) ?? Number(trade.pnl_amount), tradeAmount(trade,unit) == null ? "USD" : unit)) : formatValue(tradeAmount(trade,unit),unit)} />
                 <Field label={t("Commission")} value={trade.commission != null ? String(trade.commission) : null} />
                 <Field label="Swap" value={trade.swap != null ? String(trade.swap) : null} />
               </div>
