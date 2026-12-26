@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/i18n/useLanguage";
 import { translate as t } from "@/i18n/language";
 import { useJournal } from "@/journals/useJournal";
+import { breakEvenSummary } from "@/lib/breakEven";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 export default function JournalSettingsDialog({ open, onClose, journal }) {
@@ -138,34 +139,33 @@ export default function JournalSettingsDialog({ open, onClose, journal }) {
             </div>
           </div>
 
-          {/* Break-Even Method + Threshold */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="journal-settings-be-method" className={labelClass}>{t("Break-Even Method")}</label>
-              <select
-                className={selectClass}
-                id="journal-settings-be-method"
-              value={breakEvenMethod}
-                onChange={(e) => setBreakEvenMethod(e.target.value)}
-              >
-                <option value="ratio">{t("Ratio Based")}</option>
-                <option value="profit">{t("Profit Based")}</option>
-                <option value="percent" disabled={!hasCapital}>{t("% of capital")}</option>
-              </select>
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="journal-settings-be-value" className={labelClass}>{t("BE Threshold") + " "}{breakEvenMethod === "profit" ? `(${currency || "currency"})` : breakEvenMethod === "percent" ? "(%)" : "(R)"}
-              </label>
+          {/* Break-even zone: one value and its unit. */}
+          <div className="space-y-1.5">
+            <label htmlFor="journal-settings-be-value" className={labelClass}>{t("Break-even zone")}</label>
+            <div className="flex gap-2">
               <input
-                className={fieldClass}
+                className={`${fieldClass} min-w-0 flex-1`}
                 type="number"
-                step="0.01"
+                min="0"
+                step="any"
                 id="journal-settings-be-value"
-              value={breakEvenValue}
+                value={breakEvenValue}
                 onChange={(e) => setBreakEvenValue(e.target.value)}
                 placeholder="0"
               />
+              <select
+                className={`${selectClass.replace("w-full", "")} w-24 shrink-0`}
+                id="journal-settings-be-method"
+                aria-label={t("Break-even unit")}
+                value={breakEvenMethod === "percent" && !hasCapital ? "ratio" : breakEvenMethod}
+                onChange={(e) => setBreakEvenMethod(e.target.value)}
+              >
+                <option value="ratio">R</option>
+                <option value="profit">{currency || "USD"}</option>
+                <option value="percent" disabled={!hasCapital}>%</option>
+              </select>
             </div>
+            <p className="text-[11px] leading-4 text-zinc-500">{breakEvenSummary({ method: breakEvenMethod === "percent" && !hasCapital ? "ratio" : breakEvenMethod, value: breakEvenValue, currency: currency || "USD", capital: Number(startingCapital), riskCapital })}</p>
           </div>
           {/* The capital that risk % and % results are measured against. */}
           {journal?.risk_capital !== undefined && (

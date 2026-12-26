@@ -33,9 +33,14 @@ try{
   await dialog.getByText('Every trade uses the starting capital.',{exact:true}).waitFor();
   await basis.selectOption('balance');
   await dialog.getByText(/plus the results of the trades closed before it/).waitFor();
-  await dialog.getByLabel('Break-Even Method',{exact:true}).selectOption('percent');
-  await dialog.getByText('BE Threshold (%)',{exact:true}).waitFor();
-  await dialog.getByLabel(/BE Threshold/).fill('0.1');
+  // The break-even zone is one field: a value and its unit, with a sentence saying what it means.
+  const zone=dialog.getByLabel('Break-even zone',{exact:true}),unit=dialog.getByLabel('Break-even unit',{exact:true});
+  await dialog.getByText('Only a trade at exactly 0 counts as BE.',{exact:true}).waitFor();
+  await zone.fill('0.2');await dialog.getByText('Trades between −0.2R and +0.2R count as BE.',{exact:true}).waitFor();
+  await unit.selectOption('profit');await zone.fill('10');await dialog.getByText('Trades between −$10 and +$10 count as BE.',{exact:true}).waitFor();
+  await unit.selectOption('percent');await zone.fill('0.1');
+  await dialog.getByText("Trades within ±0.1% of the balance at each trade's entry count as BE: ±\u2060$10 on $10,000.",{exact:true}).waitFor();
+  assert.equal(await dialog.getByText('Break-Even Method',{exact:true}).count(),0,'No separate method field');
   await dialog.getByRole('button',{name:/^Save/}).click();await dialog.waitFor({state:'hidden'});
   const saved=writes.at(-1);
   assert.equal(saved.id,1);assert.equal(saved.data.risk_capital,'balance');assert.equal(saved.data.break_even_method,'percent');assert.equal(Number(saved.data.break_even_value),0.1);
