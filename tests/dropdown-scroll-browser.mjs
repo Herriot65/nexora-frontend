@@ -25,11 +25,7 @@ try{
    assert.equal(await page.locator('.trade-panel-body').evaluate(element=>element.scrollTop),before,'Swipe must scroll the menu, not the form');
   }
   await page.keyboard.press('Escape');await panel.waitFor({state:'hidden'});
-  await page.getByRole('button',{name:'Reference TF',exact:true}).click();
-  const list=page.getByRole('dialog',{name:'Reference TF options',exact:true}).locator('[data-option-scroll="options"]');
-  const box=await list.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.wheel(0,400);
-  await page.waitForFunction(()=>document.querySelector('[data-option-scroll="options"]')?.scrollTop>20,undefined,{timeout:3000});
   await page.close();
  }
- console.log('PASS: option list and color settings scroll with wheel at 320/390/1280px; phone swipes scroll the settings menu without moving the trade form.');
+ console.log('PASS: option color settings scroll with wheel at 320/390/1280px; phone swipes scroll the settings menu without moving the trade form.');
 }finally{await browser?.close();await server.close();}

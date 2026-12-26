@@ -7,6 +7,7 @@ try{
  browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(()=>{const own=JSON.stringify(Array.from({length:14},(_,i)=>({id:i+1,section:'setup',label:`Own field ${i+1}`,field_type:['text','number','select'][i%3],options:i%3===2?['One','Two']:[]})));for(const key of ['fixture-custom-definitions','journal_custom_fields_1'])if(!localStorage.getItem(key))localStorage.setItem(key,own);});// The trader's own fields give the core form enough rows to check.
  await page.goto('http://127.0.0.1:4241/tests/trade-form.html?custom=1');
  const side=page.getByRole('combobox',{name:'Side',exact:true});await side.waitFor();
  assert.equal(await page.getByRole('button',{name:'Reorder field Side',exact:true}).isVisible(),false);

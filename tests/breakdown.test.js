@@ -9,24 +9,16 @@ test('category expectancy, payoff and quartiles use closed measurable trades; a 
  assert.equal(row.winRate,50);assert.equal(row.avgWin,2.5);assert.equal(row.avgLoss,-1);
  assert.equal(row.median,1);assert.equal(row.q1,-.25);assert.equal(row.q3,2.25);
 });
-test('multi-tag categories deduplicate per trade, preserve overlaps, and group untagged trades',()=>{
- const {rows,unassigned,overall}=buildBreakdown([trade(2,{emotions:[{label:'Calm'},{label:'Calm'},{label:'Focused'}]}),trade(-1,{emotions:[]})],'emotions');
- assert.equal(rows.length,3);assert.equal(unassigned,0);
- assert.ok(rows.filter(row=>!row.untagged).every(row=>row.n===1&&row.total===2));
- const clean=rows.find(row=>row.untagged);assert.equal(clean.name,'No emotion logged');assert.equal(clean.total,-1);
- assert.equal(overall.n,2);assert.equal(overall.total,1);
+test('side groups trades and a trade without a side is left unassigned',()=>{
+ const {rows,unassigned,overall}=buildBreakdown([trade(2,{side:'BUY'}),trade(-1,{side:'SELL'}),trade(1,{side:'BUY'}),trade(1,{side:null})],'side');
+ assert.deepEqual(rows.map(row=>[row.name,row.n,row.total]).sort(),[['BUY',2,3],['SELL',1,-1]]);
+ assert.equal(unassigned,1);assert.equal(overall.n,4);
 });
 test('win rate is available with and without break-even trades',()=>{
  const {rows,overall}=buildBreakdown([trade(2),trade(-1),trade(0)],'setup');
  assert.equal(Math.round(rows[0].winRate),33);assert.equal(rows[0].decidedWinRate,50);
  assert.equal(overall.decidedWinRate,50);
  const none=buildBreakdown([trade(0)],'setup');assert.equal(none.rows[0].decidedWinRate,null);
-});
-test('mistakes without tags count as clean trades, other fields still omit missing values',()=>{
- const mistakes=buildBreakdown([trade(1,{mistakes:[]}),trade(-1,{mistakes:['Late entry']})],'mistakes');
- assert.deepEqual(mistakes.rows.map(row=>row.name).sort(),['Late entry','No mistake']);
- const trend=buildBreakdown([trade(1,{trend_direction:null})],'trend_direction');
- assert.equal(trend.rows.length,0);assert.equal(trend.unassigned,1);
 });
 test('journal break-even threshold and capital-based R are respected',()=>{
  const {rows}=buildBreakdown([trade(.1),trade(2,{capital_basis:10000,pnl_amount:200,risk_percent:1,risk_amount:100})],'setup',{breakEvenMethod:'ratio',breakEvenValue:.2});

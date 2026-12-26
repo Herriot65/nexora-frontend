@@ -14,50 +14,34 @@ import {
   getRangeBounds,
   monthKey,
   rangeMonthBounds,
-  sessionLabel,
-  setupLabel,
 } from "@/lib/analytics";
 import { useWorkspace } from "@/workspaces/useWorkspace";
 
 import { useAsyncQuery } from "./useAsyncQuery";
 
-const EMPTY_FILTERS = { assets: [], setups: [], sessions: [] };
+const EMPTY_FILTERS = { assets: [] };
 
 function normalizeFilters(filters = EMPTY_FILTERS) {
   return {
     assets: filters.assets ?? [],
-    setups: filters.setups ?? [],
-    sessions: filters.sessions ?? [],
   };
 }
 
 function tradeMatchesFilters(trade, filters) {
   const asset = assetSymbol(trade?.asset);
-  const setup = setupLabel(trade?.setup) || "Unassigned";
-  const session = sessionLabel(trade?.session);
-
-  if (filters.assets.length && !filters.assets.includes(asset)) return false;
-  if (filters.setups.length && !filters.setups.includes(setup)) return false;
-  if (filters.sessions.length && !filters.sessions.includes(session)) return false;
-  return true;
+  return !filters.assets.length || filters.assets.includes(asset);
 }
 
 function buildOptions(trades) {
   const assets = new Set();
-  const setups = new Set();
-  const sessions = new Set();
 
   trades.forEach((trade) => {
     const asset = assetSymbol(trade?.asset);
     if (asset) assets.add(asset);
-    setups.add(setupLabel(trade?.setup) || "Unassigned");
-    sessions.add(sessionLabel(trade?.session));
   });
 
   return {
     assets: [...assets].sort((a, b) => a.localeCompare(b)),
-    setups: [...setups].sort((a, b) => a.localeCompare(b)),
-    sessions: [...sessions].sort((a, b) => a.localeCompare(b)),
   };
 }
 
@@ -196,8 +180,6 @@ export function useJournalAnalytics({
     filters,
     availableOptions,
     availableAssets: availableOptions.assets,
-    availableSetups: availableOptions.setups,
-    availableSessions: availableOptions.sessions,
     analytics,
     monthAnalytics,
     monthBounds,

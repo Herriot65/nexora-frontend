@@ -57,17 +57,6 @@ export function assetSymbol(asset) {
   return String(asset ?? "");
 }
 
-export function setupLabel(setup) {
-  if (typeof setup === "object" && setup !== null) {
-    return setup.label ?? setup.name ?? "";
-  }
-  return String(setup ?? "");
-}
-
-export function sessionLabel(session) {
-  return String(session || "Unassigned");
-}
-
 export function parseTradeDate(value) {
   if (!value) return null;
   const date = value instanceof Date ? value : /T.*(?:Z|[+-]\d\d:\d\d)$/.test(value) ? zonedDate(value) : parseISO(value);
@@ -350,8 +339,6 @@ export function computeAnalytics(
       value: tradeAmount(trade, unit, startingCapital),
       status: effectiveStatus(trade, breakEvenThreshold),
       assetLabel: assetSymbol(trade.asset),
-      setupLabel: setupLabel(trade.setup),
-      sessionLabel: sessionLabel(trade.session),
       sideLabel: String(trade.side ?? "").toUpperCase(),
       date,
       dateKey: date ? dateKey(date) : "",
@@ -488,8 +475,6 @@ export function computeAnalytics(
     Array.from({ length: 24 }, () => emptyBucket()),
   );
   const byAsset = new Map();
-  const bySetup = new Map();
-  const bySession = new Map();
   const byMonth = new Map();
   const calendar = {};
 
@@ -535,26 +520,6 @@ export function computeAnalytics(
     if (trade.status === "WIN") asset.wins += 1;
     else if (trade.status === "LOSS") asset.losses += 1;
     else if (trade.status === "BE") asset.breakEven += 1;
-
-    const setupKey = trade.setupLabel || "Unassigned";
-    if (!bySetup.has(setupKey)) bySetup.set(setupKey, emptyBucket({ label: setupKey }));
-    const setup = bySetup.get(setupKey);
-    setup.count += 1;
-    setup.totalR += trade.pnlR;
-    setup.net += trade.value;
-    if (trade.status === "WIN") setup.wins += 1;
-    else if (trade.status === "LOSS") setup.losses += 1;
-    else if (trade.status === "BE") setup.breakEven += 1;
-
-    const sessionKey = trade.sessionLabel || "Unassigned";
-    if (!bySession.has(sessionKey)) bySession.set(sessionKey, emptyBucket({ label: sessionKey }));
-    const session = bySession.get(sessionKey);
-    session.count += 1;
-    session.totalR += trade.pnlR;
-    session.net += trade.value;
-    if (trade.status === "WIN") session.wins += 1;
-    else if (trade.status === "LOSS") session.losses += 1;
-    else if (trade.status === "BE") session.breakEven += 1;
 
     if (trade.date) {
       const key = monthKey(trade.date.getFullYear(), trade.date.getMonth());
@@ -643,8 +608,6 @@ export function computeAnalytics(
     byHour: byHour.map(summarizeBucket),
     dayHour: dayHour.map((row) => row.map(summarizeBucket)),
     assets: [...byAsset.values()].map(summarizeBucket).sort((a, b) => b.net - a.net),
-    setups: [...bySetup.values()].map(summarizeBucket).sort((a, b) => b.net - a.net),
-    sessions: [...bySession.values()].map(summarizeBucket).sort((a, b) => b.net - a.net),
     months,
     calendar,
     distribution,
@@ -858,8 +821,6 @@ export function tradesToCsv(trades = [], { unit = "R", startingCapital = 0, brea
     "Date",
     "Asset",
     "Side",
-    "Setup",
-    "Session",
     "Status",
     "Risk %",
     "P&L R",
@@ -872,8 +833,6 @@ export function tradesToCsv(trades = [], { unit = "R", startingCapital = 0, brea
       date ? format(date, "yyyy-MM-dd HH:mm") : "",
       assetSymbol(trade.asset),
       trade.side ?? "",
-      setupLabel(trade.setup),
-      trade.session ?? "",
       effectiveStatus(trade, breakEvenThreshold),
       trade.risk_percent ?? "",
       trade.pnl_r ?? "",

@@ -15,11 +15,9 @@ test("timezone conversion preserves instants across midnight, fractional offsets
   assert.equal(fromTradeDateTimeInput("2026-03-08T02:30","America/New_York"),null);
 });
 
-test("trade score accepts zero/ten, optional blanks, and rejects invalid scores",()=>{
- for(const value of [0,10,"7",4.5,7.25]){const result=tradeSchema.parse({...valid,trade_score:value});assert.equal(result.trade_score,Number(value));}
- assert.equal(tradeSchema.parse({...valid,trade_score:""}).trade_score,null);
- for(const value of [-1,11,"invalid"]) assert.equal(tradeSchema.safeParse({...valid,trade_score:value}).success,false);
- assert.equal(tradeSchema.parse(valid).reference_timeframe,"H4");
+test("the form keeps the core fields and the trader's own values; removed fields are dropped",()=>{
+ const parsed=tradeSchema.parse({...valid,trade_score:7,reference_timeframe:"H4",notes:"x"});
+ for(const removed of ["trade_score","reference_timeframe","notes","emotions","setup"]) assert.equal(Object.hasOwn(parsed,removed),false);
  const custom={"1":["o_a","o_b"],"2":[4,7],"3":{type:"doc",content:[{type:"paragraph"}]},"4":"2026-12-01/2026-12-05","5":null};
  assert.deepEqual(tradeSchema.parse({...valid,custom_fields:custom}).custom_fields,custom);
 });

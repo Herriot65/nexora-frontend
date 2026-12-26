@@ -1,5 +1,4 @@
 import {selectAnalyticsRange} from './date-picker-helpers.mjs';
-import { editProperty } from './support/controls.mjs';
 // Real app/providers and routes; intercepted synthetic API responses only.
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
@@ -13,7 +12,7 @@ let browser;
 const journals=[{id:1,name:'Main account',currency:'USD',starting_capital:'10000',journalType:'trading',break_even_method:'ratio',break_even_value:'0'},{id:2,name:'Strategy backtest',currency:'USD',starting_capital:'25000',journalType:'backtest',break_even_method:'ratio',break_even_value:'0'}];
 const rows=Array.from({length:48},(_,i)=>{
  const r=i%7===0?0:i%3===0?-1:1.5,date=new Date();date.setUTCDate(date.getUTCDate()-i);date.setUTCHours(10,15,0,0);
- return {id:i+1,asset:{id:i%3+1,symbol:['EURUSD','GBPUSD','XAUUSD'][i%3]},side:i%2?'SELL':'BUY',entry_datetime:date.toISOString(),exit_datetime:new Date(+date+3600000).toISOString(),pnl_r:String(r),pnl_amount:String(r*100),risk_amount:'100',risk_percent:'1',capital_basis:'10000',effective_status:r===0?'BE':r>0?'WIN':'LOSS',status:null,setup:{id:1,label:'Breakout'},session:'London',emotions:[{id:1,label:'Calm'}],mistakes:[],screenshots:[],custom_fields:{},notes:'A documented trading decision.',trade_score:8};
+ return {id:i+1,asset:{id:i%3+1,symbol:['EURUSD','GBPUSD','XAUUSD'][i%3]},side:i%2?'SELL':'BUY',entry_datetime:date.toISOString(),exit_datetime:new Date(+date+3600000).toISOString(),pnl_r:String(r),pnl_amount:String(r*100),risk_amount:'100',risk_percent:'1',capital_basis:'10000',effective_status:r===0?'BE':r>0?'WIN':'LOSS',status:null,custom_fields:{}};
 });
 const openDate=new Date();openDate.setUTCHours(12,15,0,0);
 rows.push({...rows[0],id:49,entry_datetime:openDate.toISOString(),exit_datetime:null,pnl_r:null,pnl_amount:null,effective_status:'OPEN'});
@@ -95,7 +94,6 @@ try{
  await go('Analytics');await go('Trades');assert.equal(await main.getByLabel('Search assets',{exact:true}).inputValue(),'GBPUSD');
  await main.getByLabel('Search assets',{exact:true}).fill('');await capture('journal-desktop');
  await main.getByRole('button',{name:'New Trade',exact:true}).click();await page.locator('[data-slot="sheet-content"]').waitFor();
- const property=await editProperty(page,'Reference TF');await property.getByRole('combobox',{name:'Dropdown options',exact:true}).click();await page.getByRole('dialog',{name:'Dropdown options options',exact:true}).waitFor();await page.keyboard.press('Escape');await property.getByRole('button',{name:'Cancel',exact:true}).click();
  await page.getByRole('button',{name:'Save Trade',exact:true}).waitFor();await page.getByRole('button',{name:'Cancel',exact:true}).click();
  // Saving a trade must update mounted Overview/Analytics without resetting their filters.
  await main.getByRole('row',{name:'Open trade 1',exact:true}).click();

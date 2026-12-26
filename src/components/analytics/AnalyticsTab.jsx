@@ -90,7 +90,7 @@ function AnalyticsTab({
   const { range, customRange, unit } = useAnalyticsView();
   const setRange = setAnalyticsRange;
   const setCustomRange = setAnalyticsCustomRange;
-  const [filters, setFilters] = useState({ assets: [], setups: [], sessions: [] });
+  const [filters, setFilters] = useState({ assets: [] });
   const [calendarMonth, setCalendarMonth] = useState(null);
   const calendarRef = useRef(null);
 
@@ -117,7 +117,7 @@ function AnalyticsTab({
 
   const isLoading = jLoading || loading;
   const selectedFilterCount =
-    filters.assets.length + filters.setups.length + filters.sessions.length;
+    filters.assets.length;
 
   function toggleFilter(kind, value) {
     setCalendarMonth(null);
@@ -134,7 +134,7 @@ function AnalyticsTab({
 
   function clearFilters() {
     setCalendarMonth(null);
-    setFilters({ assets: [], setups: [], sessions: [] });
+    setFilters({ assets: [] });
   }
 
   function handleRangeChange(nextRange) {

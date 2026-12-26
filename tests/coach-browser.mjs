@@ -143,8 +143,6 @@ try {
   await page.evaluate(() => { window.__speech.error = null; window.SpeechRecognition = window.webkitSpeechRecognition = window.__MockRecognition; });
   await page.getByRole("button",{name:"Dictate message",exact:true}).click();
   await page.getByRole("button",{name:"Stop recording and transcribe",exact:true}).click();
-  await page.getByRole("button",{name:"Add context",exact:true}).click();
-  await page.getByRole("menuitemcheckbox",{name:"Include attached screenshots",exact:true}).click();
   await page.getByRole("button", { name: "Understand my losses", exact: false }).click();
   assert.match(await page.getByLabel("Ask your coach", { exact: true }).inputValue(), /losing trades/);
   assert.equal(await page.getByRole("button", {name:"Analysis settings",exact:true}).count(), 0);
@@ -155,7 +153,7 @@ try {
   await page.getByText("Your recorded mistakes include entering early.", { exact: false }).waitFor();
   assert.equal(chatPayload.configuration.trade_status, undefined);
   assert.equal(chatPayload.configuration.detail, "detailed");
-  assert.equal(chatPayload.configuration.screenshots,true);
+  assert.equal(chatPayload.configuration.screenshots,undefined);
   assert.equal(chatPayload.configuration.sections, undefined);
   assert.equal(chatPayload.configuration.goal, undefined);
   assert.equal(chatPayload.configuration.timezone, "America/New_York");
@@ -166,9 +164,9 @@ try {
   assert.equal(await page.evaluate(() => window.__copiedText),"Your recorded mistakes include entering early. What would help you wait for confirmation?");
   await page.getByText("Supporting trades (1)").click();
   await page.getByRole("button", { name: "#7 · EURUSD", exact: true }).click();
-  await page.getByText("Entered before confirmation", { exact: true }).waitFor();
-  await page.getByText("Wait for a clear signal next time", { exact: true }).waitFor();
-  assert.equal(await page.getByText("Old note mirror", { exact: true }).count(), 0);
+  // Trade notes were removed from Nexora: the detail shows the trade's own fields only.
+  await page.getByRole("dialog").getByRole("heading", { name: "Performance", exact: true }).waitFor();
+  assert.equal(await page.getByText("Entered before confirmation", { exact: true }).count(), 0);
   await page.getByRole("button", { name: "Close", exact: true }).click();
   // Conversation actions and a real trade picker, without knowing a trade ID.
   assert.equal(await page.getByRole("button", {name:"Explain simply",exact:true}).count(),0,"Follow-up questions now use the shared composer");

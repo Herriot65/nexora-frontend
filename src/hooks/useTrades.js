@@ -4,7 +4,7 @@ import { fetchTrades } from "@/api/trades.api";
 import { useWorkspace } from "@/workspaces/useWorkspace";
 import { useAsyncQuery } from "./useAsyncQuery";
 
-export function useTrades({ page = 1, search = "", asset = "", setup = "", status = "", ordering = "-entry_datetime,-id", journalId } = {}) {
+export function useTrades({ page = 1, search = "", asset = "", status = "", ordering = "-entry_datetime,-id", journalId } = {}) {
   const { activeWorkspace } = useWorkspace();
   const workspaceId = journalId ?? activeWorkspace?.id;
 
@@ -14,14 +14,13 @@ export function useTrades({ page = 1, search = "", asset = "", setup = "", statu
         page,
         ...(search ? { search } : {}),
         ...(asset ? { asset } : {}),
-        ...(setup ? { setup } : {}),
         ...(status ? { status } : {}),
         ordering,
       }),
-    [workspaceId, page, search, asset, setup, status, ordering]
+    [workspaceId, page, search, asset, status, ordering]
   );
 
-  return useAsyncQuery(queryFn, [workspaceId, page, search, asset, setup, status, ordering], {
+  return useAsyncQuery(queryFn, [workspaceId, page, search, asset, status, ordering], {
     enabled: !!workspaceId,
     keepPreviousData: true,
   });

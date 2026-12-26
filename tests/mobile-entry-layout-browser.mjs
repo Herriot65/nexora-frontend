@@ -9,6 +9,7 @@ try {
  for(const width of [320,390,600]) {
   const page=await browser.newPage({viewport:{width,height:900}});
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>{const own=JSON.stringify(Array.from({length:14},(_,i)=>({id:i+1,section:'setup',label:`Own field ${i+1}`,field_type:['text','number','select'][i%3],options:i%3===2?['One','Two']:[]})));for(const key of ['fixture-custom-definitions','journal_custom_fields_1'])if(!localStorage.getItem(key))localStorage.setItem(key,own);});// The trader's own fields give the core form enough rows to check.
   await page.goto('http://127.0.0.1:4230/tests/trade-form.html?custom=1');
   assert.equal(await page.getByRole('button',{name:'Customize fields',exact:true}).count(),0);
   assert.equal(await page.getByRole('heading',{name:'Execution',exact:true}).count(),0);

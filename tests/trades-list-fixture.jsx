@@ -13,13 +13,7 @@ const rows = Array.from({ length: 65 }, (_, i) => ({
   pnl_r: String(i < 40 ? -1 : i - 39),
   status: null,
   effective_status: i < 40 ? "LOSS" : "WIN",
-  reference_timeframe: "H4",
-  session: "London",
-  setup: "Breakout",
-  trade_score: 8,
   custom_fields: {"101":"TP", "102":"BUY LIMIT", "103":"Patient", "104":false, "105":0},
-  emotions: [],
-  mistakes: [],
 }));
 window.__tradeRequests = [];
 window.__columnFields = new URLSearchParams(location.search).has('columns') ? [

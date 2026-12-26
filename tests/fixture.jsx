@@ -11,6 +11,7 @@ let rows = values.map((r, i) => ({
   pnl_r: r,
   entry_datetime: `2025-01-${String(i + 1).padStart(2, "0")}T10:00:00`,
   asset: i === 0 ? "GBPJPY" : i % 2 ? "EURUSD" : "USDJPY",
+  side: i % 2 ? "BUY" : "SELL",
   risk_percent: 2,
 }));
 rows.push({
@@ -18,6 +19,7 @@ rows.push({
   pnl_r: 7,
   entry_datetime: "2026-09-04T12:00:00",
   asset: "EURUSD",
+  side: "BUY",
   risk_percent: 2,
 });
 // A larger deterministic dataset for design screenshots; unrelated to the saved sample journal.
@@ -40,6 +42,7 @@ if (new URLSearchParams(location.search).has("dense")) {
       pnl_r: result,
       entry_datetime: date.toISOString(),
       asset: ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD", "NAS100"][i % 5],
+      side: i % 3 ? "BUY" : "SELL",
       risk_percent: 1,
     };
   });
@@ -58,7 +61,7 @@ api.defaults.adapter = async (config) => {
   const detailId = config.url.match(/\/trades\/(\d+)\/$/)?.[1];
   return {
     data: detailId
-      ? { ...rows.find(row => String(row.id) === detailId), notes: "Full notes loaded on demand", screenshots: [] }
+      ? { ...rows.find(row => String(row.id) === detailId) }
       : { results: rows.map(row => ({...row, analytics_only: true})), count: rows.length },
     status: 200, statusText: "OK", headers: { "content-type": "application/json" }, config,
   };
