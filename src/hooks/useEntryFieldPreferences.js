@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { JournalContext } from "@/journals/JournalContext";
+import { deleteBuiltInFields } from "@/api/tradeCustomFields.api";
 import { useAuth } from "@/auth/useAuth";
 export const fields = {
  execution: [["asset","Asset"],["side","Side"],["entry_datetime","Entry date/time"],["exit_datetime","Exit date/time"],["risk_percent","Risk"]],
@@ -14,6 +16,11 @@ export const removableFields = new Set([...fields.setup, ...fields.psychology, .
 const shown = item => item?.shown === true && item.visible !== false;
 export function useEntryFieldPreferences(journalId) {
  const auth = useAuth();
+ const journals = useContext(JournalContext);
+ const [deletedNow, setDeletedNow] = useState([]);
+ const journal = journals?.journals?.find(item => String(item.id) === String(journalId));
+ const deletedList = [...new Set([...(journal?.deletedFields ?? journal?.deleted_fields ?? []), ...deletedNow])];
+ const isDeleted = id => deletedList.includes(id);
  const owner = auth?.user?.id ?? auth?.user?.email ?? 'browser';
  const legacyKey = `nexora_entry_fields:${owner}`;
  const key = `${legacyKey}:journal:${journalId ?? 'none'}`;
@@ -68,7 +75,15 @@ export function useEntryFieldPreferences(journalId) {
  };
  return {preferences, dirty, discard, save, saving, error, accountBacked:!!auth?.updatePreferences,
   label: (id, fallback) => typeof preferences[id]?.label === 'string' && preferences[id].label.trim() || fallback,
-  visible: id => !removableFields.has(id) || shown(preferences[id]),
+  visible: id => !removableFields.has(id) || (!isDeleted(id) && shown(preferences[id])),
+  deleted: isDeleted,
+  journalId,
+  // Delete optional built-in fields with every value saved in them; dryRun only counts what would go.
+  deleteFields: async (ids, {dryRun = false} = {}) => {
+   const result = await deleteBuiltInFields(journalId, ids, {dryRun});
+   if (!dryRun) { setDeletedNow(previous => [...new Set([...previous, ...ids])]); journals?.refetchJournals?.(); }
+   return result;
+  },
   change: (id, patch) => update({...preferences, [id]: {...preferences[id], ...patch, ...('visible' in patch ? {shown:patch.visible} : {}), ...(!removableFields.has(id) ? {visible:true} : {})}}),
   // Bring a removed field back and save that at once, for the Hidden fields list under the form.
   restore: async id => { const next = {...preferences, [id]: {...preferences[id], visible: true, shown: true}}; update(next); return save('journal', next); },

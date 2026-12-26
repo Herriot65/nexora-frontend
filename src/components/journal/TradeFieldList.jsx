@@ -8,7 +8,9 @@ import TradeNotesEditor from './TradeNotesEditor';
 import EntryFieldPreferences from './EntryFieldPreferences';
 import { useOptionAppearance } from '@/hooks/useOptionAppearance';
 import { createPortal } from 'react-dom';
-import { EyeOff } from 'lucide-react';
+import { EyeOff, Trash2 } from 'lucide-react';
+import DeleteHiddenFieldsDialog from './DeleteHiddenFieldsDialog';
+import { removableFields } from '@/hooks/useEntryFieldPreferences';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { WIDE_FIELD_TYPES, findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
 
@@ -17,6 +19,7 @@ export default function TradeFieldList({children,propertyType,active,customField
  const {order,saveOrder}=useEntryFieldOrder();
  const {metadata,setOption,copyAppearance}=useOptionAppearance('__properties__');
  const optionRegistry=useRef(new Map());
+ const [deleting,setDeleting]=useState(false);
  const [,setOptionVersion]=useState(0);
  // Any field can be hidden. A hidden field that blocks saving (an empty Asset, say) shows again with its error.
  const drag=useRef(null),[dragging,setDragging]=useState(null),[target,setTarget]=useState(null),[announcement,setAnnouncement]=useState('');
@@ -115,9 +118,16 @@ export default function TradeFieldList({children,propertyType,active,customField
   {/* Hidden and removed fields come back from a small button in the form header, always in reach. */}
   {(()=>{
    const hidden=fields.filter(field=>metadata[field.id]?.hidden);
-   const removed=entryFields?Object.values(ENTRY_FIELDS).flat().filter(([id])=>!entryFields.visible(id)):[];
+   const removed=entryFields?Object.values(ENTRY_FIELDS).flat().filter(([id])=>!entryFields.visible(id)&&!entryFields.deleted?.(id)):[];
    const count=hidden.length+removed.length;
    if(!count||active)return null;
+   // Built-in optional fields and the trader's own fields can be deleted; hidden core fields only hide.
+   const deletable={
+    builtIns:entryFields?.deleteFields?removed.filter(([id])=>removableFields.has(id)).map(([id,label])=>({id,label:entryFields.label(id,t(label))})):[],
+    custom:hidden.map(field=>({field,definition:customFields?.fields?.find(item=>`custom-${item.id}`===field.id)})).filter(({definition})=>definition&&!definition.role)
+     .map(({field,definition})=>({id:field.id,definitionId:definition.id,label:metadata[field.id]?.label??definition.label})),
+   };
+   const canDelete=deletable.builtIns.length+deletable.custom.length>0;
    const menu=<DropdownMenu>
     <DropdownMenuTrigger asChild>
      <button type="button" aria-label={count===1?t('1 hidden field'):t('{count} hidden fields',{count})} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-zinc-800 px-2 text-xs text-zinc-400 hover:border-zinc-700 hover:text-zinc-200">
@@ -133,8 +143,10 @@ export default function TradeFieldList({children,propertyType,active,customField
      {removed.map(([id,label])=><DropdownMenuItem key={id} disabled={entryFields.saving} onSelect={event=>{event.preventDefault();entryFields.restore(id);}} className="justify-between gap-3">
       <span className="min-w-0 truncate">{entryFields.label(id,t(label))}</span><span className="text-xs font-medium text-primary">{t('Show')}</span>
      </DropdownMenuItem>)}
+     {canDelete&&<><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={()=>setDeleting(true)}><Trash2 />{t('Delete hidden fields…')}</DropdownMenuItem></>}
     </DropdownMenuContent>
    </DropdownMenu>;
-   return hiddenFieldsSlot?createPortal(menu,hiddenFieldsSlot):<div className="mt-4">{menu}</div>;
+   const content=<>{menu}{deleting&&<DeleteHiddenFieldsDialog open onOpenChange={setDeleting} builtIns={deletable.builtIns} custom={deletable.custom} entryFields={entryFields} customFields={customFields} />}</>;
+   return hiddenFieldsSlot?createPortal(content,hiddenFieldsSlot):<div className="mt-4">{content}</div>;
   })()}</>;
 }
