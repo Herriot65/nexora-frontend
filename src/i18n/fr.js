@@ -477,7 +477,6 @@ export default {
   "Delete this journal": "Supprimer ce journal",
   "Delete": "Supprimer",
   "Delete “": "Supprimer «",
-  "Deleting…": "Suppression…",
   "Deleting...": "Suppression...",
   "All trades, analytics, and catalog data will be permanently deleted. This action cannot be undone.": "Tous les trades, analyses et données du catalogue seront définitivement supprimés. Cette action est irréversible.",
   "All trades, analytics, and catalog data in this journal will be permanently deleted. This action cannot be undone.": "Tous les trades, analyses et données du catalogue de ce journal seront définitivement supprimés. Cette action est irréversible.",
