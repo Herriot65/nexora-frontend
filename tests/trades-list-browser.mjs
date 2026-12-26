@@ -10,7 +10,7 @@ try {
  await page.getByText("65 trades",{exact:true}).waitFor();
  assert.equal(await page.locator("tbody tr").count(),20);
  await page.getByRole("button",{name:"Columns",exact:true}).click();
- assert.equal(await page.getByRole("checkbox",{name:"Trade Screenshots",exact:true}).count(),1,"Each column is listed once");
+ assert.equal(await page.getByRole("checkbox",{name:"Asset",exact:true}).count(),1,"Each column is listed once");
  await page.keyboard.press("Escape");
  assert.equal(await page.locator("tbody").getByText("LOSS",{exact:true}).count(),20);
  await page.getByRole("button",{name:"Next",exact:true}).click();await page.getByText("Page 2 of 4",{exact:true}).waitFor();

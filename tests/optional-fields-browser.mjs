@@ -1,5 +1,5 @@
-// The trade form starts with the core fields only (product decision, 2026-12-25). Every other field is
-// added by the trader from the hidden fields button and can be removed again; Status is never entered.
+// The trade form holds the core fields only; the optional built-in fields were removed from Nexora
+// on 2026-12-26 and Status is never entered.
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {chromium} from './support/browser.mjs';
@@ -17,25 +17,19 @@ try{
   assert.deepEqual((await slots()).sort(),[...CORE].sort(),'Only the core fields are on a new form');
   assert.equal(await page.getByRole('combobox',{name:'Status',exact:true}).count(),0,'Status is worked out, never entered');
   for(const label of ['Asset','Side','Risk','PnL']){const menu=await propertyMenu(page,label);assert.equal(await menu.getByRole('menuitem',{name:'Delete property',exact:true}).getAttribute('data-disabled'),'',`${label} stays fixed`);await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}
-  // The trader adds the fields they want from the hidden fields button.
-  const hidden=page.getByRole('button',{name:'14 hidden fields',exact:true});await hidden.click();
-  for(const label of ['Exit reason','Setup','Emotion','General trade notes','Commission'])await page.getByRole('menuitem',{name:new RegExp(label)}).waitFor();
-  assert.equal(await page.getByRole('menuitem',{name:/^Status/}).count(),0);
-  await page.getByRole('menuitem',{name:/Exit reason/}).click();await page.keyboard.press('Escape');
-  const exitReason=page.getByRole('combobox',{name:'Exit reason',exact:true});await exitReason.waitFor();
-  assert.deepEqual((await slots()).sort(),[...CORE,'trade-exit-reason'].sort());
-  // And can take it off again.
-  const menu=await propertyMenu(page,'Exit reason');await menu.getByRole('menuitem',{name:'Delete property',exact:true}).click();await page.getByRole('button',{name:'Remove field',exact:true}).click();
-  assert.equal(await exitReason.count(),0);await page.getByRole('button',{name:'14 hidden fields',exact:true}).waitFor();
+  // The optional built-in fields were removed (2026-12-26): there is nothing hidden to add back.
+  assert.equal(await page.getByRole('button',{name:/hidden field/}).count(),0);
+  assert.equal(await page.getByRole('textbox',{name:'General trade notes',exact:true}).count(),0);
   // A trade saved from the core form sends no status: its result follows the PnL.
   await page.getByRole('combobox',{name:'Asset',exact:true}).click();await page.getByRole('option',{name:'EURUSD',exact:true}).click();
   await page.getByRole('combobox',{name:'Side',exact:true}).click();await page.getByRole('option',{name:'BUY',exact:true}).click();
   await page.getByRole('spinbutton',{name:'Risk (%)',exact:true}).fill('1');await page.getByRole('spinbutton',{name:'PnL (R)',exact:true}).fill('2');
-  // Removing a field is a layout change, offered for saving with the trade.
-  await page.getByRole('button',{name:'Save Trade',exact:true}).click();await page.getByRole('dialog',{name:'Unsaved layout changes',exact:true}).getByRole('button',{name:'Save configuration',exact:true}).click();
+  await page.getByRole('button',{name:'Save Trade',exact:true}).click();
   await page.locator('[data-slot="sheet-content"]').waitFor({state:'hidden'});
-  const saved=JSON.parse(await page.getByTestId('saved-trade').innerText());assert.equal('status' in saved,false);assert.equal(saved.pnl_r,2);
+  const saved=JSON.parse(await page.getByTestId('saved-trade').innerText());assert.equal('status' in saved,false);
+  for(const removed of ['commission','swap','trade_score','reference_timeframe','session','setup_id','emotion_ids','mistake_ids','notes','notes_document'])assert.equal(removed in saved,false,removed);
+  assert.equal(saved.pnl_r,2);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);await page.close();
  }
- console.log('PASS: a new trade form has only the core fields and no Status, optional fields are added and removed from the hidden fields button, and the saved trade sends no status at 390/1280px.');
+ console.log('PASS: the trade form has only the core fields, no Status and nothing hidden to add back, and the saved trade sends no status or removed field at 390/1280px.');
 }finally{await browser?.close();await server.close();}

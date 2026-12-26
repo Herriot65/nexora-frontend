@@ -1,13 +1,9 @@
-import { effectiveStatus, tradeAmount, setupLabel, sessionLabel, breakEvenThresholdR } from './analytics.js';
+import { effectiveStatus, tradeAmount, breakEvenThresholdR } from './analytics.js';
 import { computeFormula, fieldConfig, formatCustomValue } from './tradeCustomFields.js';
 
-export const BREAKDOWN_FIELDS = [
-  ['setup', 'Setup'], ['emotions', 'Emotion'], ['mistakes', 'Mistake'],
-  ['session', 'Session'], ['entry_timeframe', 'Entry timeframe'],
-  ['opportunity_timeframe', 'Opportunity timeframe'], ['reference_timeframe', 'Reference timeframe'],
-  ['trend_direction', 'Trend'], ['side', 'Side'],
-];
-export const UNTAGGED = { mistakes: 'No mistake', emotions: 'No emotion logged' };
+// Built-in fields that group trades; the trader's own fields join them below.
+export const BREAKDOWN_FIELDS = [['side', 'Side']];
+export const UNTAGGED = {};
 // Custom fields whose values group trades: choices, checkboxes, ratings, dates and numbers.
 export const BREAKDOWN_CUSTOM_TYPES = new Set(['select', 'multiselect', 'boolean', 'rating', 'date', 'number', 'formula']);
 export const customBreakdownFields = (fields = []) => fields.filter(field => BREAKDOWN_CUSTOM_TYPES.has(field.field_type) && !field.role).map(field => [`custom:${field.id}`, field.label, {...field, allFields: fields}]);
@@ -33,8 +29,6 @@ function customLabels(trade, field) {
 const label = value => typeof value === 'object' && value !== null ? value.label ?? value.name : value;
 export function categoryLabels(trade, field, definition) {
   if (definition) return customLabels(trade, definition);
-  if (field === 'setup') return [setupLabel(trade.setup) || 'Unassigned'];
-  if (field === 'session') return [trade.session ? sessionLabel(trade.session) : 'Unassigned'];
   const value = trade[field];
   const labels = [...new Set((Array.isArray(value) ? value : [value]).map(label).filter(v => v !== null && v !== undefined && v !== '').map(String))];
   // Untagged trades form their own row, so tagged trades can be compared with clean ones.

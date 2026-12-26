@@ -12,9 +12,6 @@ export const TRADE_VARIABLES = {
   'PnL $': trade => num(trade.pnl_amount),
   'Risk %': trade => num(trade.risk_percent),
   'Risk $': trade => num(trade.risk_amount),
-  'Commission': trade => num(trade.commission),
-  'Swap': trade => num(trade.swap),
-  'Trade score': trade => num(trade.trade_score),
   'Hold minutes': trade => holdMinutes(trade),
   'Hold hours': trade => { const minutes = holdMinutes(trade); return minutes === null ? null : minutes / 60; },
 };

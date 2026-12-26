@@ -23,7 +23,7 @@ try {
         return tx;
       };
     });
-    await page.goto('http://127.0.0.1:4256/tests/trade-form.html?edit=1');
+    await page.goto('http://127.0.0.1:4256/tests/trade-form.html?edit=1&plan=1');
     const risk = page.getByRole('spinbutton', { name: 'Risk (%)', exact: true });
     await risk.waitFor();
     await page.waitForFunction(() => !document.querySelector('#trade-risk').disabled && !document.querySelector('#trade-risk').closest('fieldset').disabled);
@@ -60,7 +60,7 @@ try {
     assert.equal(await picker.isVisible(), true);
     assert.equal(await search.inputValue(), 'EUR');
     await page.keyboard.press('Escape');
-    const notes = page.getByRole('textbox', { name: 'General trade notes', exact: true });
+    const notes = page.getByRole('textbox', { name: 'Trade plan', exact: true });
     await notes.fill('');
     const originalNotes = await notes.elementHandle();
     await notes.pressSequentially('Plan for this trade', { delay: 60 });
@@ -68,7 +68,7 @@ try {
     assert.equal(await originalNotes.evaluate(node => node.isConnected && node === document.activeElement), true, 'Notes retain focus across autosave');
     assert.equal(await notes.innerText(), 'Plan for this trade');
     await page.reload();
-    await page.waitForFunction(() => document.querySelector('[aria-label="General trade notes"]')?.textContent === 'Plan for this trade');
+    await page.waitForFunction(() => document.querySelector('[aria-label="Trade plan"]')?.textContent === 'Plan for this trade');
     assert.equal(await risk.inputValue(), '3', 'Autosave still recovers the edited fields after reload');
     assert.deepEqual(errors, []);
     await page.close();

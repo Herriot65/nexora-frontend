@@ -53,6 +53,9 @@ const customMode = new URLSearchParams(location.search).has("custom");
 let definitions = customMode
   ? JSON.parse(localStorage.getItem("fixture-custom-definitions") || "[]")
   : [];
+// "plan" adds a trader-made long text field, for checks that type into the form.
+if (new URLSearchParams(location.search).has("plan") && !definitions.some((field) => field.label === "Trade plan"))
+  definitions = [...definitions, { id: 900, section: "setup", label: "Trade plan", field_type: "longtext", options: [] }];
 if (customMode && localStorage.getItem("fixture-custom-trade"))
   stored = JSON.parse(localStorage.getItem("fixture-custom-trade"));
 window.__tradeSaves = 0;
@@ -163,8 +166,6 @@ api.defaults.adapter = async (config) => {
       ...stored,
       ...payload,
       asset: { id: payload.asset_id, symbol: "EURUSD" },
-      emotions: payload.emotion_ids.map((id) => ({ id, label: id === 1 ? "Calm" : "Focused" })),
-      mistakes: [],
     };
     if (customMode) localStorage.setItem("fixture-custom-trade", JSON.stringify(stored));
   }

@@ -71,7 +71,7 @@ try {
   await page.getByRole('combobox', { name: 'Breakdown attribute' }).waitFor();
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [label, option] of [['Breakdown attribute', 'Session']]) {
+    for (const [label, option] of [['Breakdown attribute', 'Side']]) {
       const trigger = page.getByRole('combobox', { name: label });
       await trigger.click();
       const list = page.getByRole('listbox');

@@ -49,7 +49,7 @@ export default function JournalWelcome() {
           {
             step: "2",
             title: "Log your trades",
-            desc: "Record entries, exits, emotions, and setups as you trade.",
+            desc: "Record entries, exits, risk and results as you trade.",
           },
           {
             step: "3",

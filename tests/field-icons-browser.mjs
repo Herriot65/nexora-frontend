@@ -15,7 +15,7 @@ const definitions=[
  {id:8,section:'setup',label:'Slippage',field_type:'number',options:[]},
  {id:9,section:'setup',label:'Remark',field_type:'text',options:[]},
 ];
-const icons={Asset:'circle-chevron-down',Side:'circle-chevron-down',Commission:'hash',Session:'circle-chevron-down',Setup:'circle-chevron-down',Emotion:'list-checks',Mistake:'list-checks','Entry date/time':'calendar',Risk:'hash','General trade notes':'text-align-start','Trade Screenshots':'image',
+const icons={Asset:'circle-chevron-down',Side:'circle-chevron-down','Entry date/time':'calendar',Risk:'hash',PnL:'hash',
  Tags:'list-checks',Review:'text-align-start',Charts:'image',Grade:'star','Reviewed on':'calendar','Plan followed':'square-check',Regime:'circle-chevron-down',Slippage:'hash',Remark:'type'};
 const server=await createServer({define:{'import.meta.env.VITE_USE_MOCK':JSON.stringify('false')},server:{host:'127.0.0.1',port:4291,strictPort:true}});await server.listen();let browser;
 try{
@@ -35,7 +35,7 @@ try{
   for(const [label,icon] of Object.entries(icons))assert.match(shown[label]??'',new RegExp(`lucide-${icon}(\\s|$)`),`${width}px: ${label}`);
   for(const [label,icon] of Object.entries(shown))assert.ok(icon,`${width}px: ${label} has no icon`);
   // Every value sits level with its field name, and the rating's total stays inside the form.
-  const offsets=await page.evaluate(()=>['Side','Session','Commission'].map(name=>{const label=document.querySelector(`[aria-label="Property settings for ${name}"]`).getBoundingClientRect(),row=document.querySelector(`[aria-label="Property settings for ${name}"]`).closest('.trade-property'),value=row.querySelector('.trade-property-value input,.trade-property-value button').getBoundingClientRect();return Math.abs(label.top+label.height/2-value.top-value.height/2);}));
+  const offsets=await page.evaluate(()=>['Side','Regime','Slippage'].map(name=>{const label=document.querySelector(`[aria-label="Property settings for ${name}"]`).getBoundingClientRect(),row=document.querySelector(`[aria-label="Property settings for ${name}"]`).closest('.trade-property'),value=row.querySelector('.trade-property-value input,.trade-property-value button').getBoundingClientRect();return Math.abs(label.top+label.height/2-value.top-value.height/2);}));
   assert.ok(offsets.every(offset=>offset<=1.5),`${width}px: values out of line ${offsets}`);
   assert.ok(await page.locator('.trade-property-value output').last().evaluate(output=>output.getBoundingClientRect().right<=innerWidth),`${width}px: rating cut off`);
   // The unfilled Remark is edited so the form has something to save beside the list and document values.

@@ -126,7 +126,7 @@ export default function BreakdownTab({ journal, active, syntheticEnabled }) {
   const [now] = useState(() => Date.now());
   const { analyticsVersion } = useJournal();
   const { range, customRange, includeBreakEven } = useAnalyticsView();
-  const [field, setField] = useState("setup");
+  const [field, setField] = useState("side");
   const [sort, setSort] = useState({ key: "total", dir: "desc" });
   const [expanded, setExpanded] = useState(false);
 
@@ -160,7 +160,7 @@ export default function BreakdownTab({ journal, active, syntheticEnabled }) {
   const maxAbs = Math.max(0, ...rows.map((row) => Math.abs(row.total)), Math.abs(overall?.total ?? 0));
   const diverging = rows.some((row) => row.total < 0) || (overall?.total ?? 0) < 0;
   const fieldLabel = (attributes.find(([id]) => id === field) ?? BREAKDOWN_FIELDS[0])[1];
-  const multi = field === "emotions" || field === "mistakes" || definition?.field_type === "multiselect";
+  const multi = definition?.field_type === "multiselect";
   const bounds = getRangeBounds(range, customRange, zonedDate(now, timezone));
   const rangeLabel = range === "ALL" ? t("All time") : `${formatDateLabel(bounds.start, "MMM d, yyyy")} \u2013 ${formatDateLabel(bounds.end, "MMM d, yyyy")}`;
 

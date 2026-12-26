@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { fetchTradeCustomFields, createTradeCustomField, deleteTradeCustomField, updateTradeCustomFieldOptions, renameTradeCustomField, updateTradeCustomField, updateTradeCustomFieldConfig, convertBuiltInField } from "@/api/tradeCustomFields.api";
+import { fetchTradeCustomFields, createTradeCustomField, deleteTradeCustomField, updateTradeCustomFieldOptions, renameTradeCustomField, updateTradeCustomField, updateTradeCustomFieldConfig } from "@/api/tradeCustomFields.api";
 import { useAsyncQuery } from "./useAsyncQuery";
 import { optionPayload } from "@/lib/tradeCustomFields";
 export function useTradeCustomFields(journalId,{enabled=true,version=0}={}) {
@@ -16,6 +16,5 @@ export function useTradeCustomFields(journalId,{enabled=true,version=0}={}) {
   const rename=async(id,label)=>{const field=await renameTradeCustomField(journalId,id,label);query.refetch();return field;};
   const updateConfig=async(id,config)=>{const field=await updateTradeCustomFieldConfig(journalId,id,config);query.refetch();return field;};
   const update=async(id,changes)=>{const result=await updateTradeCustomField(journalId,id,changes);query.refetch();return result;};
-  const convert=async payload=>{const result=await convertBuiltInField(journalId,payload);query.refetch();return result;};
-  return {...query,fields:query.data??[],create,remove,updateOptions,rename,updateConfig,update,convert};
+  return {...query,fields:query.data??[],create,remove,updateOptions,rename,updateConfig,update};
 }

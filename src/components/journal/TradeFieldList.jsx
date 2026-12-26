@@ -4,15 +4,13 @@ import { Children, Fragment, isValidElement, useRef, useState, useEffect, useLay
 import { useEntryFieldOrder } from '@/hooks/useEntryFieldOrder';
 import { FieldReorderContext } from './fieldReorderContext';
 import TradeCustomFields from './TradeCustomFields';
-import TradeNotesEditor from './TradeNotesEditor';
 import EntryFieldPreferences from './EntryFieldPreferences';
 import { useOptionAppearance } from '@/hooks/useOptionAppearance';
 import { createPortal } from 'react-dom';
 import { EyeOff, Trash2 } from 'lucide-react';
 import DeleteHiddenFieldsDialog from './DeleteHiddenFieldsDialog';
-import { removableFields } from '@/hooks/useEntryFieldPreferences';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { WIDE_FIELD_TYPES, findRoleField, optionId, optionLabel } from '@/lib/tradeCustomFields';
+import { WIDE_FIELD_TYPES, optionId, optionLabel } from '@/lib/tradeCustomFields';
 
 // Flatten the old form groups into stable, independently reorderable React slots.
 export default function TradeFieldList({children,propertyType,active,customFields,values,onCustomValue,onCustomize,onPendingChange,beforeNotes,errorFields=[],entryFields,hiddenFieldsSlot}){
@@ -56,9 +54,6 @@ export default function TradeFieldList({children,propertyType,active,customField
    for(const field of node.props.fields.filter(field=>!node.props.section||field.section===node.props.section))fields.push({id:`custom-${field.id}`,label:field.label,node:<TradeCustomFields {...node.props} section={undefined} fields={[field]} showAdd={false}/>,wide:WIDE_FIELD_TYPES.has(field.field_type)});return;
   }
   if(node.type===EntryFieldPreferences){restore.push(node);return;}
-  if(node.type==='section'&&Children.toArray(node.props.children).some(child=>isValidElement(child)&&child.type===TradeNotesEditor)){
-   fields.push({id:'screenshots',label:'Trade Screenshots',node,wide:true});return;
-  }
   if(typeof node.type==='string')walk(node.props.children);
  });}
  walk(children);
@@ -70,10 +65,10 @@ export default function TradeFieldList({children,propertyType,active,customField
  function move(from,to){if(from===to)return;const ids=fields.map(field=>field.id),a=ids.indexOf(from),b=ids.indexOf(to);if(a<0||b<0)return;ids.splice(a,1);ids.splice(b,0,from);saveOrder([...ids,...order.filter(id=>!ids.includes(id))]);setAnnouncement(`${fields.find(field=>field.id===from).label} moved to position ${b+1}`);}
  useLayoutEffect(()=>{moveRef.current=move;});
  async function duplicate(field){
-  const definition=customFields.fields.find(item=>`custom-${item.id}`===field.id)||(field.id==='trade-exit-reason'?findRoleField(customFields.fields,'exit_reason'):null);
+  const definition=customFields.fields.find(item=>`custom-${item.id}`===field.id)||null;
   let value=definition?optionLabel(definition,values.custom_fields?.[String(definition.id)]):values[field.id];
   const registered=optionRegistry.current.get(field.id)?.config;
-  let field_type=definition?.field_type??(['risk_percent','pnl_r','commission','swap','trade_score'].includes(field.id)?'number':'text');
+  let field_type=definition?.field_type??(['risk_percent','pnl_r'].includes(field.id)?'number':'text');
   let options=definition?.options??[];
   if(!definition&&registered&&!registered.multiple){field_type='select';options=registered.options.map(option=>typeof option==='string'?option:option.label).filter(value=>typeof value==='string'&&value.length>0);const selected=registered.options.find(option=>typeof option==='string'?option===registered.value:option.value===registered.value);value=selected?(typeof selected==='string'?selected:selected.label):registered.value??'';}
   if(Array.isArray(value))value=value.join(', ');
@@ -90,7 +85,7 @@ export default function TradeFieldList({children,propertyType,active,customField
  }
  function property(field){return {
   id:field.id,active,label:field.label,displayLabel:metadata[field.id]?.label,comment:metadata[field.id]?.description??'',hidden:!!metadata[field.id]?.hidden,
-  canHide:true,canDuplicate:field.id!=='screenshots',
+  canHide:true,canDuplicate:true,
   setComment:description=>setOption(field.id,{description}),setLocalLabel:label=>setOption(field.id,{label}),
   setHidden:hidden=>setOption(field.id,{hidden}),duplicate:()=>duplicate(field),customize:onCustomize,
   placeAfter:newId=>{const ids=fields.map(item=>item.id).filter(item=>item!==newId);ids.splice(ids.indexOf(field.id)+1,0,newId);saveOrder([...ids,...order.filter(item=>!ids.includes(item))]);},
@@ -111,19 +106,18 @@ export default function TradeFieldList({children,propertyType,active,customField
  };}
  return <><span className="sr-only" role="status" aria-live="polite">{announcement}</span><div ref={listRef} className="trade-field-list">
   {(()=>{const shown=fields.filter(field=>active||!metadata[field.id]?.hidden||errorFields.includes(field.id));
-   // The Add custom field button sits before the notes, or the screenshots when notes are deleted, or last.
-   const anchor=['notes','screenshots'].find(id=>shown.some(field=>field.id===id));
-   return <>{shown.map(field=><Fragment key={field.id}>{field.id===anchor&&beforeNotes}<FieldReorderContext.Provider value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider></Fragment>)}{!anchor&&beforeNotes}</>;})()}
+   // The Add custom field button sits after the fields.
+   return <>{shown.map(field=><Fragment key={field.id}><FieldReorderContext.Provider value={property(field)}><div data-trade-field={field.id} data-field-drop-target={target===field.id||undefined} className={`trade-field-slot min-w-0${field.wide?' trade-field-wide':''}${dragging===field.id||metadata[field.id]?.hidden?' opacity-50':''}`}>{field.node}</div></FieldReorderContext.Provider></Fragment>)}{beforeNotes}</>;})()}
  </div>{active&&restore.length>0&&<div className="mt-4 space-y-2">{restore.map((node,index)=><div key={node.props.section??index}>{node}</div>)}</div>}
   {/* Hidden and removed fields come back from a small button in the form header, always in reach. */}
   {(()=>{
    const hidden=fields.filter(field=>metadata[field.id]?.hidden);
-   const removed=entryFields?Object.values(ENTRY_FIELDS).flat().filter(([id])=>!entryFields.visible(id)&&!entryFields.deleted?.(id)):[];
+   const removed=entryFields?Object.values(ENTRY_FIELDS).flat().filter(([id])=>!entryFields.visible(id)):[];
    const count=hidden.length+removed.length;
    if(!count||active)return null;
-   // Built-in optional fields and the trader's own fields can be deleted; hidden core fields only hide.
+   // The trader's own hidden fields can be deleted; hidden core fields only hide.
    const deletable={
-    builtIns:entryFields?.deleteFields?removed.filter(([id])=>removableFields.has(id)).map(([id,label])=>({id,label:entryFields.label(id,t(label))})):[],
+    builtIns:[],
     custom:hidden.map(field=>({field,definition:customFields?.fields?.find(item=>`custom-${item.id}`===field.id)})).filter(({definition})=>definition&&!definition.role)
      .map(({field,definition})=>({id:field.id,definitionId:definition.id,label:metadata[field.id]?.label??definition.label})),
    };

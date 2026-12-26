@@ -13,16 +13,20 @@ test('a field with a role keeps its feature after a rename', () => {
 });
 
 test('fields without a role are still matched by their original label', () => {
-  assert.equal(fieldRole(select(1, ' Exit Reason ')), 'exit_reason');
   assert.equal(fieldRole(select(2, 'BUY side labels')), 'side_buy');
   assert.equal(fieldRole({ id: 3, label: 'Exit reason', field_type: 'text' }), null);
   assert.equal(fieldRole(select(4, 'Setup quality')), null);
 });
 
+test('a field the trader names Exit reason is their own (the built-in was removed)', () => {
+  assert.equal(fieldRole(select(1, ' Exit Reason ')), null);
+  assert.equal(isExitReasonField(select(1, 'Exit reason')), false);
+});
+
 test('the field carrying the role wins over an older field with the same label', () => {
-  const fields = [select(1, 'Exit reason'), select(2, 'Close reason', { role: 'exit_reason' })];
-  assert.equal(findRoleField(fields, 'exit_reason').id, 2);
-  assert.equal(findRoleField([select(1, 'Exit reason')], 'exit_reason').id, 1);
+  const fields = [select(1, 'SELL side labels'), select(2, 'Short labels', { role: 'side_sell' })];
+  assert.equal(findRoleField(fields, 'side_sell').id, 2);
+  assert.equal(findRoleField([select(1, 'SELL side labels')], 'side_sell').id, 1);
   assert.equal(findRoleField([], 'side_sell'), null);
   assert.equal(sideRole('SELL'), 'side_sell');
   assert.equal(sideRole('BUY'), 'side_buy');

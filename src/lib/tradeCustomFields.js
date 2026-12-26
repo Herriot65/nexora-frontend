@@ -79,10 +79,11 @@ export function customFieldOptions(text) {
 
 // Built-in features find their custom field by role, so a renamed field stays connected.
 // Fields from a backend without roles (or created by an older client) are still matched
-// by their original label until they are given a role.
-const LEGACY_LABELS = {exit_reason:'exit reason', side_buy:'buy side labels', side_sell:'sell side labels'};
+// by their original label until they are given a role. The exit reason built-in was removed
+// (2026-12-26): a field the trader names "Exit reason" is their own, and only a field that
+// still carries the old role is left off until the erase removes it.
+const LEGACY_LABELS = {side_buy:'buy side labels', side_sell:'sell side labels'};
 export const ROLE_FIELDS = {
-  exit_reason: {section:'performance', label:'Exit reason'},
   side_buy: {section:'execution', label:'BUY side labels'},
   side_sell: {section:'execution', label:'SELL side labels'},
 };

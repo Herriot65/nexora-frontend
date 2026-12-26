@@ -13,7 +13,7 @@ try{
   const status=page.getByRole('combobox',{name:'Side',exact:true});await status.waitFor();assert.equal(await page.getByRole('combobox',{name:'Status',exact:true}).count(),0);
   await page.getByRole('button',{name:'Add custom field',exact:true}).click();await page.getByRole('textbox',{name:'Field name',exact:true}).fill('Review tag');await page.getByRole('button',{name:'Add field',exact:true}).click();await page.getByRole('textbox',{name:'Review tag',exact:true}).fill('Patient');
   const fields=await page.locator('[data-trade-field]').evaluateAll(fields=>fields.map(field=>field.dataset.tradeField));
-  assert.equal(new Set(fields).size,fields.length);assert.ok(fields.length>=20);
+  assert.equal(new Set(fields).size,fields.length);assert.ok(fields.length>=7);// The core fields and the trader's own field.
   const casing=await page.locator('.trade-property-heading > label').evaluateAll(labels=>labels.map(label=>getComputedStyle(label).textTransform));
   assert.ok(casing.length&&casing.every(value=>value==='none'),'Field names keep their own casing');
   assert.equal(await page.getByText('Outcome calculated from PnL and the journal’s break-even threshold. Open until an exit date or a PnL is recorded.',{exact:true}).count(),0);

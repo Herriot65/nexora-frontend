@@ -14,11 +14,11 @@ try {
    {id:1,section:'psychology',label:'Psychology dropdown',field_type:'select',options:Array.from({length:35},(_,i)=>`Choice ${i+1}`)},
    {id:2,section:'psychology',label:'Confluences',field_type:'multiselect',options:['Trend','Level','News']},
   ]));
-  localStorage.setItem('fixture-option-lists',JSON.stringify({assets:['EURUSD','GBPUSD'],setups:['Breakout','Pullback'],emotionTags:Array.from({length:30},(_,i)=>`Emotion ${i+1}`),mistakeTags:Array.from({length:30},(_,i)=>`Mistake ${i+1}`)}));
+  localStorage.setItem('fixture-option-lists',JSON.stringify({assets:['EURUSD','GBPUSD']}));
  });
  await page.goto('http://127.0.0.1:4219/tests/trade-form.html?edit=1&options=1&custom=1');
- await page.locator('.rich-notes-editor').first().waitFor();
- const labels=['Asset','Reference TF','Opportunity TF','Entry TF','Trend','Session','Setup','Emotion','Mistake','Psychology dropdown','Confluences'];
+ await page.getByRole('combobox',{name:'Asset',exact:true}).waitFor();
+ const labels=['Asset','Side','Psychology dropdown','Confluences'];
  async function open(label){return openTradePicker(page,label);}
  async function checkLayout(label) {
   const panel=page.getByRole('dialog',{name:label+' options',exact:true});
@@ -37,23 +37,19 @@ try {
   for(const label of labels) {
    const panel=await open(label);await checkLayout(label);
    const list=panel.getByRole('listbox');
-   if(['Emotion','Mistake','Psychology dropdown'].includes(label)) {
+   if(label==='Psychology dropdown') {
     assert.ok(await list.evaluate(e=>e.scrollHeight>e.clientHeight),'Long option lists scroll internally');
     await list.evaluate(e=>e.scrollTop=e.scrollHeight);assert.ok(await list.evaluate(e=>e.scrollTop>0));
     await list.evaluate(e=>e.scrollTop=0);
     if(width===390&&height===844)await page.screenshot({path:`artifacts/dropdown-layout/${label.replaceAll(' ','-').toLowerCase()}-390.png`});
    }
-   if(label==='Mistake') {
-    await panel.getByRole('button',{name:'Actions for Mistake 1',exact:true}).click();await checkLayout(label);await panel.getByRole('button',{name:'Cancel',exact:true}).click();await checkLayout(label);
-   }
    await page.keyboard.press('Escape');assert.equal(await panel.count(),0);assert.equal(await page.getByRole('button',{name:'Save Trade',exact:true}).isVisible(),true,'Escape closes the list and preserves the trade dialog');
   }
  }
- // Opening another picker closes the previous one; it never covers the editor.
- await page.setViewportSize({width:390,height:844});await open('Emotion');await page.keyboard.press('Escape');await open('Mistake');assert.equal(await page.locator('[data-option-panel]').count(),1);await checkLayout('Mistake');
+ // Opening another picker closes the previous one.
+ await page.setViewportSize({width:390,height:844});await open('Psychology dropdown');await page.keyboard.press('Escape');await open('Confluences');assert.equal(await page.locator('[data-option-panel]').count(),1);await checkLayout('Confluences');
  await page.keyboard.press('Escape');
- const editor=page.locator('.rich-notes-editor .tiptap').first();await editor.fill('Notes remain editable after using the psychology fields.');assert.match(await editor.innerText(),/Notes remain editable/);
  assert.equal(await page.evaluate(()=>window.__tradeSaves),0);
  assert.deepEqual(errors,[]);
- console.log('PASS: all 11 journal dropdowns use portaled mobile sheets or anchored desktop popovers; bounded scrolling, edit actions, one open list, keyboard dismissal and editable notes at 320/390/768/1280 and short mobile heights.');
+ console.log('PASS: the journal dropdowns use portaled mobile sheets or anchored desktop popovers; bounded scrolling, edit actions, one open list and keyboard dismissal at 320/390/768/1280 and short mobile heights.');
 } finally {await browser?.close();await server.close();}

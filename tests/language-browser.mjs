@@ -66,7 +66,6 @@ try {
   await page.getByRole('button',{name:'Changer de journal',exact:true}).getByText('Dashboard',{exact:true}).waitFor();
   await page.locator('#app-navigation').getByRole('link',{name:'Trades',exact:true}).click();
   await page.getByRole('button',{name:'Nouveau trade',exact:true}).click();
-  await page.getByRole('button',{name:'UT de référence',exact:true}).waitFor();
   await page.getByRole('button',{name:'Date et heure d’entrée',exact:true}).click();
   await page.getByLabel('Date et heure d’entrée – Heure',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Terminé',exact:true}).click();

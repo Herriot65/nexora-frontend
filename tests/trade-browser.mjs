@@ -10,16 +10,11 @@ try {
  const page=await browser.newPage({viewport:{width:1280,height:900},timezoneId:"America/New_York"});page.setDefaultTimeout(10000);
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.goto("http://127.0.0.1:4180/tests/trade-form.html?edit=1");
- await page.getByRole("button",{name:"Reference TF",exact:true}).waitFor();
+ await page.getByRole("button",{name:"Entry date/time",exact:true}).waitFor();
  const sheet=page.locator('[data-slot="sheet-content"]');
  assert.equal(await sheet.evaluate(el=>getComputedStyle(el).position),"fixed","Trade sheet must stay fixed to the viewport");
  const bounds=await sheet.boundingBox();
  assert.ok(bounds&&bounds.y===0&&Math.abs(bounds.x+bounds.width-1280)<2,"Trade sheet must be visible at the right edge");
- assert.equal(await page.getByRole("slider",{name:"Trade score",exact:true}).inputValue(),"0");
- await page.getByRole("button",{name:"Reference TF",exact:true}).click();
- await page.getByRole("button",{name:"Select H4",exact:true}).click();
- await page.getByRole("slider",{name:"Trade score",exact:true}).focus();
- await page.keyboard.press("End");
  await page.getByRole("button",{name:"Entry date/time",exact:true}).click();
  assert.equal(await page.getByText("Times are shown in UTC. Stored in UTC.").count(),0);
  await setClock(page, 'Entry date/time', '09:45');
@@ -31,12 +26,9 @@ try {
  await page.getByRole("button",{name:"Save Trade",exact:true}).click();
  await page.getByRole("dialog").waitFor({state:"hidden"});
  const payload=await page.evaluate(()=>window.__tradePayload);
- assert.equal(payload.reference_timeframe,"H4");assert.equal(payload.trade_score,10);
  assert.equal(payload.entry_datetime,"2026-11-03T09:45:32.123Z");
  assert.equal(payload.exit_datetime,"2026-12-05T11:30:00.000Z");
  await page.getByRole("button",{name:"Edit saved trade",exact:true}).click();
- assert.match(await page.getByRole("button",{name:"Reference TF",exact:true}).innerText(),/H4/);
- assert.equal(await page.getByRole("slider",{name:"Trade score",exact:true}).inputValue(),"10");
  await mkdir("artifacts/trade-form",{recursive:true});
  for(const width of [320,390,768,1280]) {
   await page.setViewportSize({width,height:844});
@@ -45,33 +37,19 @@ try {
   const bounds=await popover.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width+1,`Calendar overflows at ${width}`);
   await page.screenshot({path:`artifacts/trade-form/calendar-${width}.png`,fullPage:true});
   await closeDatePicker(page);
-  await page.getByRole("button",{name:"Reference TF",exact:true}).scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Form overflows at ${width}`);
   await page.screenshot({path:`artifacts/trade-form/setup-${width}.png`,fullPage:true});
  }
- // New trades use the same controls and preserve a score/P&L of zero.
+ // New trades use the same controls and preserve a P&L of zero.
  await page.getByRole("button",{name:"Cancel",exact:true}).click();
  await page.getByRole("button",{name:"New trade",exact:true}).click();
  await page.getByRole("combobox",{name:"Asset",exact:true}).click();await page.getByRole("option",{name:"EURUSD",exact:true}).click();await page.getByRole("combobox",{name:"Side",exact:true}).click();await page.getByRole("option",{name:"BUY",exact:true}).click();await page.getByRole("spinbutton",{name:"Risk (%)",exact:true}).fill("1");
  assert.match(await page.getByRole("button",{name:"Entry date/time",exact:true}).innerText(),/\d{4}/,"New trades start with the entry date filled");
  await page.getByRole("spinbutton",{name:"PnL (R)",exact:true}).fill("0");
- await page.getByRole("button",{name:"Reference TF",exact:true}).click();
- await page.getByRole("button",{name:"Select W1",exact:true}).click();
- await page.getByRole("button",{name:"Set trade rating",exact:true}).click();await page.getByRole("slider",{name:"Trade score",exact:true}).focus();
- await page.keyboard.press("End");await page.keyboard.press("Home");
- await page.getByRole("combobox",{name:"Emotion",exact:true}).click();await page.getByRole("option",{name:"Calm",exact:true}).click();await page.keyboard.press("Escape");
  await page.getByRole("button",{name:"Save Trade",exact:true}).click();
  await page.getByRole("dialog").waitFor({state:"hidden"});
  const created=await page.evaluate(()=>window.__tradePayload);
- assert.equal(created.trade_score,0);assert.equal(created.reference_timeframe,"W1");assert.equal(created.pnl_r,0);assert.equal(created.exit_datetime,null);
- // Check clearing optional values and a nested keyboard-driven menu.
- await page.getByRole("button",{name:"Edit saved trade",exact:true}).click();
- await page.getByRole("button",{name:"Clear trade rating",exact:true}).click();
- await page.getByRole("button",{name:"Reference TF",exact:true}).click();
- await page.getByRole("button",{name:"Not set",exact:true}).click();
- await page.getByRole("button",{name:"Save Trade",exact:true}).click();
- await page.getByRole("dialog").waitFor({state:"hidden"});
- const cleared=await page.evaluate(()=>window.__tradePayload);assert.equal(cleared.trade_score,null);assert.equal(cleared.reference_timeframe,null);
+ assert.equal(created.pnl_r,0);assert.equal(created.exit_datetime,null);
  assert.deepEqual(errors,[]);
- console.log("Trade form browser checks passed: custom selects, score/reference persistence, UTC editing and responsive calendar.");
+ console.log("Trade form browser checks passed: fixed sheet, date persistence, UTC editing and responsive calendar.");
 } finally {await browser?.close();await server.close();}

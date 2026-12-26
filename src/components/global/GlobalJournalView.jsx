@@ -21,7 +21,7 @@ import '@/components/journal/trades-toolbar.css';
 const PAGE_SIZE = 20;
 const TYPES = [{value:'trading',label:'Trading'},{value:'backtest',label:'Backtesting'},{value:'all',label:'All types'}];
 const STATUS_FILTERS = [{value:'',label:'All'},{value:'OPEN',label:'Open'},{value:'WIN',label:'Wins'},{value:'LOSS',label:'Losses'},{value:'BE',label:'Break Even'}];
-const DRILL_FILTERS = {asset:'Clear asset filter',setup:'Clear setup filter',side:'Clear side filter',session:'Clear session filter',trend_direction:'Clear trend filter'};
+const DRILL_FILTERS = {asset:'Clear asset filter',side:'Clear side filter'};
 const SORT_FIELDS = {date:'entry_datetime',asset:'asset__symbol',r:'pnl_r'};
 
 // Trades from every active journal, in R. Each trade still opens in its own journal's editor.
@@ -47,7 +47,7 @@ export default function GlobalJournalView() {
     </div>
     <div className="space-y-4">
       <div className="nx-toolbar trades-toolbar">
-        <TradeSearchInput onSearch={onSearch} initialValue={params.search??''} label="Search trades" placeholder="Search asset or notes..."/>
+        <TradeSearchInput onSearch={onSearch} initialValue={params.search??''} label="Search trades" placeholder="Search asset..."/>
         <div className="min-[640px]:hidden">
           <SelectField label={t('Trade status')} value={params.status||'ALL'} allowClear={false} translateOptions
             options={STATUS_FILTERS.map(filter=>({value:filter.value||'ALL',label:filter.value?filter.label:'All statuses'}))}

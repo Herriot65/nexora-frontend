@@ -80,19 +80,3 @@ export async function updateTradeCustomField(journalId,id,changes) {
   const {data:{value=null,...field}}=await api.patch(`/journals/${journalId}/custom-fields/${id}/`,changes);
   return {field:normalizeField(field),value};
 }
-
-// Gives a built-in field another type: the server copies its values, converted, into a new custom field
-// and leaves the built-in values as they are. 409 with `lost` works as for updateTradeCustomField.
-export async function convertBuiltInField(journalId,payload) {
-  if(USE_MOCK) throw new Error("Changing a built-in field's type needs the server.");
-  const {data:{value=null,cleared=0,...field}}=await api.post(`/journals/${journalId}/custom-fields/from-built-in/`,payload);
-  return {field:normalizeField(field),value,cleared};
-}
-
-// Deletes optional built-in fields of a journal with every value saved in them. With dryRun the
-// server only counts the trades and screenshots that would lose something.
-export async function deleteBuiltInFields(journalId,fields,{dryRun=false}={}) {
-  if(USE_MOCK) return dryRun?{trades:0,screenshots:0}:{trades:0,screenshots:0,deleted_fields:fields};
-  const {data}=await api.post(`/journals/${journalId}/built-in-fields/delete/`,{fields,dry_run:dryRun});
-  return data;
-}

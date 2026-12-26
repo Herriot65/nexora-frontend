@@ -10,10 +10,7 @@ export const withTypeIcons = types => types.map(type => ({ ...type, icon: FIELD_
 // The type each built-in trade field has, so it shows the same icon as a custom field of that type.
 export const BUILT_IN_FIELD_TYPES = {
   asset: "select", side: "select", entry_datetime: "date", exit_datetime: "date",
-  risk_percent: "number", pnl_r: "number", status: "select", "trade-exit-reason": "select",
-  commission: "number", swap: "number", reference_timeframe: "select", opportunity_timeframe: "select", entry_timeframe: "select",
-  trade_score: "number", trend_direction: "select", session: "select", setup: "select", emotions: "multiselect", mistakes: "multiselect",
-  notes: "longtext", screenshots: "files",
+  risk_percent: "number", pnl_r: "number", status: "select",
 };
 // A field's icon always follows its type.
 export function fieldIcon(id, definition) {
@@ -21,11 +18,3 @@ export function fieldIcon(id, definition) {
   return FIELD_TYPE_ICONS[BUILT_IN_FIELD_TYPES[id]] ?? null;
 }
 
-// Built-in fields whose type can change, with the type their values have today. Changing one copies
-// its values into a new custom field and hides it; core fields that charts need keep their type.
-export const CONVERTIBLE_BUILT_INS = {
-  commission: "number", swap: "number", trade_score: "number",
-  reference_timeframe: "select", opportunity_timeframe: "select", entry_timeframe: "select",
-  trend_direction: "select", session: "select", setup: "select",
-  emotions: "multiselect", mistakes: "multiselect", notes: "longtext",
-};

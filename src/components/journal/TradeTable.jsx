@@ -18,7 +18,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 // ─── Column definitions ───────────────────────────────────────────────────────
 
 // Stable IDs preserve existing visibility choices while the dialog registry supplies fields.
-const COLUMN_IDS = {entry_datetime:"entryDate",exit_datetime:"exitDate",opportunity_timeframe:"oppTf",entry_timeframe:"entryTf",trend_direction:"trend",risk_percent:"riskPercent",pnl_r:"pnl"};
+const COLUMN_IDS = {entry_datetime:"entryDate",exit_datetime:"exitDate",risk_percent:"riskPercent",pnl_r:"pnl"};
 const SORT_KEYS = {asset:"asset",entry_datetime:"date",pnl_r:"r"};
 
 const DEFAULT_VISIBLE = {
@@ -26,14 +26,9 @@ const DEFAULT_VISIBLE = {
   entryDate: true,
   exitDate: true,
   side: true,
-  oppTf: false,
-  entryTf: false,
-  trend: false,
   riskPercent: true,
   pnl: true,
   status: true,
-  commission: false,
-  swap: false,
 };
 
 function readCols(journalId) {
@@ -216,11 +211,9 @@ export default memo(function TradeTable({
   const {metadata:properties}=useOptionAppearance("__properties__");
   const {order:fieldOrder}=useEntryFieldOrder();
   const definitions = useTradeCustomFields(journalId, {enabled: !!journalId && !showJournal, version: fieldsVersion});
-  const exitReasonDefinition = findRoleField(definitions.fields,'exit_reason');
   const allColumns = [
-    ...Object.values(ENTRY_FIELDS).flat().filter(([field])=>field!=="trade-exit-reason").map(([field,label])=>({id:COLUMN_IDS[field]??field,propertyId:field,field,label:preferences.label(field,t(label)),sortKey:SORT_KEYS[field]})),
+    ...Object.values(ENTRY_FIELDS).flat().map(([field,label])=>({id:COLUMN_IDS[field]??field,propertyId:field,field,label:preferences.label(field,t(label)),sortKey:SORT_KEYS[field]})),
     {id:"status",propertyId:"status",label:t("Status")},
-    {id:"exitReason",propertyId:"trade-exit-reason",field:"trade-exit-reason",label:exitReasonDefinition?.role?exitReasonDefinition.label:t("Exit reason"),definition:exitReasonDefinition},
     ...definitions.fields.filter(field=>!isExitReasonField(field)&&!sideFieldDirection(field)).map(field=>({id:`custom:${field.id}`,propertyId:`custom-${field.id}`,label:field.label,definition:field})),
   ];
   const columns = allColumns.filter(col=>!properties[col.propertyId]?.hidden&&(!col.field||preferences.visible(col.field)))
@@ -229,7 +222,7 @@ export default memo(function TradeTable({
   function fieldValue(trade,col) {
     const definition=col.definition;
     // Custom values read as their type shows them; formulas are worked out from the trade.
-    const value=definition?(definition.field_type==='formula'?formatCustomValue(definition,computeFormula(definition,trade,definitions.fields)):['select','text'].includes(definition.field_type)?optionLabel(definition,trade.custom_fields?.[String(definition.id)]):definition.field_type==='boolean'?trade.custom_fields?.[String(definition.id)]:formatCustomValue(definition,trade.custom_fields?.[String(definition.id)])):col.id==='exitReason'?null:trade[col.field];
+    const value=definition?(definition.field_type==='formula'?formatCustomValue(definition,computeFormula(definition,trade,definitions.fields)):['select','text'].includes(definition.field_type)?optionLabel(definition,trade.custom_fields?.[String(definition.id)]):definition.field_type==='boolean'?trade.custom_fields?.[String(definition.id)]:formatCustomValue(definition,trade.custom_fields?.[String(definition.id)])):trade[col.field];
     if(value===null||value===undefined||value==='')return <Dash />;
     if(typeof value==='boolean')return t(value?'Yes':'No');
     if(Array.isArray(value))return value.map(item=>typeof item==='object'?item.label??item.name??'':item).join(', ')||<Dash />;
@@ -322,8 +315,6 @@ export default memo(function TradeTable({
         return <PnlCell pnlR={trade.pnl_r==null?null:showJournal?Number(trade.pnl_r):tradeAmount(trade,displayUnit)} status={trade._status} unit={displayUnit}/>;
       }
       case "status": return <StatusBadge status={trade._status} label={statusAppearance[trade._status]?.label}/>;
-      case "commission": case "swap": return showJournal?`${trade.journal?.currency} ${trade[col.id]??"—"}`:`$${trade[col.id]??"0.00"}`;
-      case "screenshots": return Array.isArray(trade.screenshots)?trade.screenshots.length:<Dash/>;
       default: return <span className="line-clamp-3">{fieldValue(trade,col)}</span>;
     }
   }

@@ -9,7 +9,7 @@ export function cloudDraftTransport(journalId,scope) {
     async hydrate(record) {
       if(!record?.data)return null;
       const data=structuredClone(record.data);
-      data.sections=await Promise.all(data.sections.map(async section=>({...section,images:await Promise.all(section.images.map(async image=>{
+      data.sections=await Promise.all((data.sections??[]).map(async section=>({...section,images:await Promise.all(section.images.map(async image=>{
         if(!image.cloudFile)return image;
         const {digest,name,type,lastModified}=image.cloudFile;
         const response=await api.get(root+`images/${digest}/`,{responseType:'blob',timeout:12000});
@@ -19,7 +19,7 @@ export function cloudDraftTransport(journalId,scope) {
     },
     async put(record,revision) {
       const data={...record};delete data.cloudRevision;delete data.syncedAt;
-      data.sections=await Promise.all(record.sections.map(async section=>({...section,images:await Promise.all(section.images.map(async image=>{
+      data.sections=await Promise.all((record.sections??[]).map(async section=>({...section,images:await Promise.all(section.images.map(async image=>{
         const result={...image,file:null};delete result.cloudFile;
         if(image.file) {
           const {file}=image.cloudFile?{file:image.file}:await prepareImage(image.file);

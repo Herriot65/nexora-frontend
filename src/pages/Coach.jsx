@@ -126,7 +126,7 @@ function CoachWorkspace({ journal, accountTimezone }) {
   function chooseTrade(trade) {
     setConfiguration(previous => ({ ...previous, trade_id: trade.id }));
     setSelectedTrade(trade); setPickerOpen(false);
-    setInput(`Help me understand this ${trade.asset?.symbol || trade.asset} ${trade.side} trade. Use my journal notes and distinguish my decision quality from the outcome. What did I do well and what is one thing to improve?`);
+    setInput(`Help me understand this ${trade.asset?.symbol || trade.asset} ${trade.side} trade. Distinguish my decision quality from the outcome. What did I do well and what is one thing to improve?`);
     setError(""); promptRef.current?.focus();
   }
   async function send(prompt = input) {
@@ -135,7 +135,7 @@ function CoachWorkspace({ journal, accountTimezone }) {
     const request = new AbortController(); controller.current = request;
     const instruction = prompt.trim();
     const editingMessage = editingIndex === null ? null : messages[editingIndex];
-    const sentConfiguration = editingMessage?.configuration || { timezone: accountTimezone, detail: configuration.detail, screenshots: configuration.screenshots, ...(configuration.trade_id ? { trade_id: configuration.trade_id } : {}) };
+    const sentConfiguration = editingMessage?.configuration || { timezone: accountTimezone, detail: configuration.detail, ...(configuration.trade_id ? { trade_id: configuration.trade_id } : {}) };
     const contextMessages = editingIndex === null ? messages : messages.slice(0, editingIndex);
     setStreamOutput("");
     setInput(instruction); setPendingPrompt(instruction); setError(""); setNotice(""); setBusy(true);
@@ -191,7 +191,7 @@ function CoachWorkspace({ journal, accountTimezone }) {
     setEvidenceTrade({ loading: true, id: trade.id });
     try {
       const data = await fetchTrade(journal.id, trade.id);
-      const detail = { ...data, _derivedStatus: effectiveStatus(data), emotion: (data.emotions || []).map(item => item.label).join(", "), mistake: (data.mistakes || []).map(item => item.label).join(", ") };
+      const detail = { ...data, _derivedStatus: effectiveStatus(data) };
       if (mounted.current) setEvidenceTrade(previous => previous?.id === trade.id ? detail : previous);
     } catch (err) { if (mounted.current) setEvidenceTrade(previous => previous?.id === trade.id ? { error: apiError(err), id: trade.id } : previous); }
   }
@@ -245,7 +245,6 @@ function CoachWorkspace({ journal, accountTimezone }) {
                   <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon-sm" className="coach-input-action" aria-label={t("Add context")} title={t("Add context")} disabled={busy || dictation.listening}><Plus /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent align="start">
                     <DropdownMenuItem onSelect={() => setPickerOpen(true)}><Search className="size-4" />{selectedTrade ? t("Change trade") : t("Choose a trade")}</DropdownMenuItem>
-                    <DropdownMenuItem role="menuitemcheckbox" aria-checked={configuration.screenshots} onSelect={() => setConfiguration(previous => ({ ...previous, screenshots: !previous.screenshots }))}><Check className={`size-4 ${configuration.screenshots ? "text-primary" : "opacity-0"}`} />{t("Include attached screenshots")}</DropdownMenuItem>
                     <DropdownMenuLabel>{t("Response length")}</DropdownMenuLabel>
                     {[["brief", t("Brief")], ["detailed", t("Detailed")]].map(([value, label]) => <DropdownMenuItem key={value} role="menuitemradio" aria-checked={configuration.detail === value} onSelect={() => setConfiguration(previous => ({ ...previous, detail: value }))}><AlignLeft className="size-4" />{t(label)}{configuration.detail === value && <Check className="ml-auto size-3.5" />}</DropdownMenuItem>)}
                   </DropdownMenuContent>
